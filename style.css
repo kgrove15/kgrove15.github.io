@@ -126,16 +126,17 @@ header.few{--r:276px}
 .sky .woods{bottom:calc(var(--r)*.36);height:calc(var(--r)*.42)}
 .sky .meadow{bottom:0;height:calc(var(--r)*.34)}
 @media(min-width:600px){
-  header.few{--r:clamp(196px,min(100svh - 104px,33vw + 44px),460px);padding-inline:max(4vw,50vw - 580px)}
+  header.few{--hills:.42;--r:clamp(196px,min(100svh - 104px,33vw + 44px),460px);padding-inline:max(4vw,50vw - 580px)}
   .few .bar{max-width:none;padding-inline:0}
   .few .hero{display:flex;justify-content:space-between}
-  .few .hello{width:45%;margin:0;padding-inline:0;padding-bottom:0}
+  /* The space under the words keeps them above the darker hills and the flowers */
+  .few .hello{width:45%;margin:0;padding-inline:0;padding-bottom:calc(var(--r)*var(--hills))}
   .few nav{width:55%;margin:0;padding-inline:0;align-self:flex-end}
   .few #grove{padding-bottom:22px}
   .few #grove a{min-height:0}
   .few #grove li:nth-child(odd){padding-bottom:0}
   .few .sky .front{height:calc(var(--r)*.27)}
-  .few .sky .mid{height:calc(var(--r)*.42)}
+  .few .sky .mid{height:calc(var(--r)*var(--hills))}
   .few .sky .far{bottom:calc(var(--r)*.32);height:calc(var(--r)*.34)}
   .few .sky .woods{bottom:calc(var(--r)*.27);height:calc(var(--r)*.32)}
   .few .sky .meadow{height:calc(var(--r)*.27)}
@@ -143,12 +144,12 @@ header.few{--r:276px}
 }
 @media(max-height:500px) and (min-width:600px){
   .bar{padding-top:8px}
+  header.few{--hills:.29}
   .few .hello{padding-top:10px}
   .few h1{font-size:34px}
   .few .hello p{margin-top:8px;font-size:16px;line-height:1.4}
   .few #grove{padding-bottom:12px}
   .few .sky .front{height:calc(var(--r)*.2)}
-  .few .sky .mid{height:calc(var(--r)*.29)}
   .few .sky .woods{bottom:calc(var(--r)*.17);height:calc(var(--r)*.2)}
   .few .sky .far{bottom:calc(var(--r)*.2);height:calc(var(--r)*.25)}
   .few .sky .meadow{height:calc(var(--r)*.2)}
@@ -159,7 +160,7 @@ header.three{--r:clamp(200px,41vw + 72px,276px)}
 @media(max-width:599px){.three #grove span{font-size:14px;padding:6px 7px}}
 @media(min-width:600px){
   header.three{--r:clamp(196px,min(100svh - 104px,max(300px,22vw + 60px)),460px)}
-  .three .hello{padding-bottom:0}
+  .three .hello{padding-bottom:calc(var(--r)*var(--hills))}
   .three .hero{min-height:var(--r)}
 }
 @media(min-width:680px) and (max-width:999px){
