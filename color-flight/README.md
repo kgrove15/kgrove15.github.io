@@ -1,0 +1,23 @@
+# Color Flight
+
+Fly through every color a screen can show, in CIELAB or as an RGB cube. It runs in the browser on a phone or a computer, with nothing to install.
+
+## How to play
+
+- **Start:** drag to turn the shape, then tap **Fly inside**. It plays best with the phone held sideways.
+- **Fly on a phone:** the left thumb flies and the right thumb looks around. **View** holds the switches for brands, the cube outline and **Flip look**, which reverses the right thumb. **Full** hides the browser's bars where the browser allows it.
+- **Fly on a computer:** W A S D to fly, E and Q for up and down, Shift for speed, drag to look, scroll to zoom.
+- **Match a color:** fly from gray to the target. The clock starts on your first move, and you match at a CIEDE2000 difference of 1 or less.
+- **Slice:** cut the shape by lightness, chroma and hue.
+- **Brands:** tap a brand's marker to glide to its color.
+
+Your best times and the Flip look setting stay in your own browser.
+
+## Files
+
+These files work from any folder of a website.
+
+- `index.html` is the whole game. To update it, replace this one file.
+- `OFL.txt` is the license of the font built into the page, IBM Plex Sans Condensed.
+
+This is a personal hobby project, not a commercial one. Brand names belong to their owners, who have no connection to it. The small icons were drawn for this game and aren't company logos, and the brand colors are approximate.

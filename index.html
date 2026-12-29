@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kevin Grove's projects</title>
+<meta name="description" content="Games and other hobby projects by Kevin Grove.">
+<meta name="theme-color" content="#8fd8d4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071a2c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip to the projects</a>
+
+<header id="top">
+  <div class="bar">
+    <!-- SITE NAME: this is the only place it appears. Change the words on the next line. -->
+    <a class="brand" href="#top">Kevin's Grove</a>
+    <a class="jump" href="#projects">Projects</a>
+  </div>
+
+  <div class="hero">
+  <div class="hello">
+    <h1>Welcome to the grove</h1>
+    <p>I'm Kevin Grove. This is where I plant my hobby projects and ideas. Tap a tree to see what's growing on it.</p>
+  </div>
+
+  <nav aria-label="Trees"><ul id="grove"></ul></nav>
+  </div>
+
+  <div class="sky" id="sky" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="floor" id="projects">
+    <h2>What's growing</h2>
+    <!-- The cards come from projects.js. Open that file to add or change one. -->
+    <div id="cards"></div>
+    <noscript><p>The projects need JavaScript turned on to show here.</p></noscript>
+  </section>
+
+  <section class="soil">
+    <h2>The bigger the tree, the closer it is to ready</h2>
+    <div id="sizes" aria-hidden="true"></div>
+    <ol id="stages"></ol>
+  </section>
+</main>
+
+<footer>
+  <p>Planted by Kevin Grove</p>
+  <a href="#top">Back to the top</a>
+</footer>
+
+<script src="projects.js"></script>
+<script src="grove.js"></script>
+</body>
+</html>

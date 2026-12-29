@@ -1,0 +1,162 @@
+/* Draws the trees, the cards and the sky. You don't need to edit this to add a project: see projects.js. */
+{
+const STAGES = ["Planning", "Building", "Testing", "Ready"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const stageOf = p => Math.min(4, Math.max(1, Math.round(p.stage) || 1));
+const colorOf = p => /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#57ab74";
+const mix = (hex, to, t) => "#" + [1, 3, 5].map(i => {
+  const a = parseInt(hex.slice(i, i + 2), 16), b = parseInt(to.slice(i, i + 2), 16);
+  return Math.round(a + (b - a) * t).toString(16).padStart(2, "0");
+}).join("");
+const dark = (c, t = .22) => mix(c, "#12243a", t), light = (c, t = .28) => mix(c, "#fff6c9", t);
+const at = (x, y, s, art, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${art}</g>`;
+const disc = (x, y, r, c, more = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${more}/>`;
+const oval = (x, y, rx, ry, c, more = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" ${more}/>`;
+const box = (x, y, w, h, r, c, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${more}/>`;
+const shape = (d, c, more = "") => `<path d="${d}" fill="${c}" ${more}/>`;
+const line = (d, c, w = 2, more = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+let uid = 0;
+
+/* ---------- small things, each about 26 units wide and centered on 0,0 ---------- */
+const starPath = "M0 -13L3.8 -4.6L12.9 -3.8L6 2.3L8.1 11.2L0 6.5L-8.1 11.2L-6 2.3L-12.9 -3.8L-3.8 -4.6Z";
+const star = c => shape(starPath, c, `stroke="${c}" stroke-width="3" stroke-linejoin="round"`);
+const duck = (flip, c = "#ffd84a") => `<g transform="scale(${flip ? -1 : 1} 1)">`
+  + shape("M-15 -4C-12 -3 -9 -3 -6 -3.500C-2 -4 3 -3 6 -5C11 -5 13 0 11 4C9 9 3 10 -3 10C-10 10 -14 5 -15 -4Z", c)
+  + shape("M-14 1C-11 7 -2 8 3 7C8 6.500 11 4 11.600 1.500C11 8 4 10 -3 10C-9 10 -13 6 -14 1Z", dark(c, .16))
+  + disc(7.500, -8.500, 6, c) + shape("M12.300 -10C16 -9.800 18 -8.500 18.500 -7.200C17 -6 14.500 -5.600 12.200 -5.800Z", "#ff8a3c")
+  + disc(9.200, -9.800, 1.150, "#26313a") + line("M-7 2C-4 5 1 5 4 1.500", dark(c, .28), 1.500) + "</g>";
+const cube = c => shape("M0 -14L12 -7L0 0L-12 -7Z", light(c, .5)) + shape("M-12 -7L0 0V14L-12 7Z", c) + shape("M12 -7L0 0V14L12 7Z", dark(c, .28));
+const bread = shape("M-12 1C-16 -9 -7 -12 0 -11C7 -12 16 -9 12 1L11 11H-11Z", "#c98a45") + shape("M-9 0C-12 -7 -6 -9 0 -8C6 -9 12 -7 9 0L8.500 8.500H-8.500Z", "#ffe2a8");
+const FRUIT = {
+  colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
+  stars: i => star(["#ffd84a", "#ffffff"][i % 2]),
+  ducks: () => bread
+};
+
+/* ---------- trees, on a 160 by 200 sheet, standing at 80,192 ---------- */
+const CROWN = {
+  round: ['<circle cx="80" cy="76" r="60"/>', [[50, 62], [84, 38], [112, 70], [76, 82], [54, 106], [102, 110]]],
+  cloud: ['<circle cx="46" cy="94" r="35"/><circle cx="114" cy="92" r="36"/><circle cx="80" cy="56" r="45"/><circle cx="80" cy="106" r="34"/>', [[56, 48], [98, 42], [36, 92], [78, 82], [122, 88], [80, 120]]],
+  tall: ['<path d="M80 2C112 34 126 76 122 108C119 136 102 144 80 144C58 144 41 136 38 108C34 76 48 34 80 2Z"/>', [[80, 34], [62, 66], [97, 72], [76, 98], [54, 114], [104, 116]]],
+  wide: ['<ellipse cx="80" cy="66" rx="70" ry="38"/><ellipse cx="44" cy="88" rx="38" ry="24"/><ellipse cx="116" cy="88" rx="38" ry="24"/>', [[48, 56], [88, 46], [122, 66], [30, 88], [74, 82], [116, 98]]],
+  pine: ['<path d="M80 4C90 26 100 40 112 52C104 56 102 56 98 56C106 72 116 82 128 92C118 97 112 97 106 96C114 110 124 120 138 130C112 142 48 142 22 130C36 120 46 110 54 96C48 97 42 97 32 92C44 82 54 72 62 56C58 56 56 56 48 52C60 40 70 26 80 4Z"/>', [[80, 42], [66, 78], [96, 82], [48, 122], [82, 114], [112, 124]]]
+};
+const sprout = (x, y, s = 1) => at(x, y, s, line("M0 0C-1 -14 1 -24 0 -36", "#4f9a48", 5)
+  + shape("M0 -30C-6 -48 -26 -52 -38 -46C-34 -30 -18 -22 0 -30Z", "#6cc05a") + shape("M0 -34C4 -54 24 -62 38 -56C36 -38 20 -26 0 -34Z", "#93d96b")
+  + line("M-4 -32C-12 -38 -20 -42 -29 -43M4 -37C12 -43 20 -49 29 -51", "#3f8a44", 1.8));
+function tree(p, big) {
+  const stage = stageOf(p), c = colorOf(p), art = FRUIT[p.art] ? p.art : "stars";
+  const shade = oval(74, 192, 18 + stage * 11, 6, "#052019", 'opacity=".28"');
+  if (stage === 1) return shade + shape("M44 193C52 176 108 176 116 193Z", "#6b4029") + `<g class="sway">${sprout(80, 184, .95)}</g>`;
+  const [crown, spots] = CROWN[p.tree] || CROWN.round, id = "crown" + uid++, s = [0, 0, .58, .79, 1][stage];
+  const fruit = stage === 2 ? spots.slice(1, 4) : spots;
+  const trunk = shape("M62 193C71 186 74 170 74 92L86 92C86 170 89 186 99 193Z", "#8a5433") + shape("M62 193C71 186 74 170 74 92L79 92C79 170 77 187 73 193Z", "#643921")
+    + line("M80 142C90 134 96 128 100 116", "#8a5433", 5);
+  const pond = art === "ducks" ? oval(80, 190, 74, 11, "#4cc3d9") + oval(86, 188, 58, 7, "#8fe3ec") + at(34, 180, .95, duck()) + at(122, 183, 1.1, duck(1)) + at(76, 190, .7, duck(1)) : "";
+  return shade + `<g transform="translate(80 192) scale(${s}) translate(-80 -192)">${trunk}<g class="sway">
+    <clipPath id="${id}">${crown}</clipPath><g fill="${dark(c)}">${crown}</g>
+    <g clip-path="url(#${id})"><g fill="${c}" transform="translate(13 -11)">${crown}</g><g fill="${light(c)}" transform="translate(38 -38)">${crown}</g></g>
+    ${fruit.map(([x, y], i) => at(x, y, big ? 1.15 : 1, FRUIT[art](i), [-14, 10, 16, -6, 8, -12][i])).join("")}</g></g>` + pond;
+}
+const treeSvg = (p, big) => `<svg viewBox="0 0 160 200" aria-hidden="true">${tree(p, big)}</svg>`;
+
+/* ---------- card pictures, on a 400 by 236 sheet ---------- */
+const sparkle = (x, y, s, c = "#fff") => at(x, y, s, shape("M0 -10C1.500 -2.500 2.500 -1.500 10 0C2.500 1.500 1.500 2.500 0 10C-1.500 2.500 -2.500 1.500 -10 0C-2.500 -1.500 -1.500 -2.500 0 -10Z", c));
+const SCENE = {
+  ducks(c) {
+    const wave = (x, y, w) => line(`M${x} ${y}q${w / 4} -6 ${w / 2} 0t${w / 2} 0`, "#fff", 3, 'opacity=".55"');
+    return box(0, 0, 400, 80, 0, "#c9f1e4") + shape("M0 80V52C40 34 90 58 140 46S250 30 300 50S370 40 400 52V80Z", "#58b27a") + box(0, 78, 400, 158, 0, c) + shape("M0 78H400V96C300 88 120 104 0 92Z", light(c, .4))
+      + wave(24, 118, 60) + wave(250, 112, 48) + wave(150, 150, 60) + wave(320, 172, 60) + wave(26, 188, 50)
+      + [[92, 118, 1.5, 0], [214, 112, 1.300, 0], [150, 174, 2.900, 0], [54, 158, 1.700, 0], [262, 190, 2.100, 1], [196, 214, 1.100, 0]].map(([x, y, s, f]) => oval(x, y + 9 * s, 17 * s, 4 * s, dark(c, .25), 'opacity=".5"') + at(x, y, s, duck(f))).join("")
+      + at(330, 124, 1, shape("M-30 4C-42 -22 -16 -30 0 -26C18 -32 42 -20 30 4L27 26H-27Z", "#c98a45", 'transform="rotate(14)"') + shape("M-24 4C-34 -16 -14 -23 0 -20C16 -25 34 -15 24 4L21 21H-21Z", "#ffe2a8", 'transform="rotate(14)"'));
+  },
+  colors(c) {
+    // Real screen colors, each placed where it sits in CIELAB, the shape you fly through in the game.
+    const lin = v => v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92, f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const N = 9, place = rgb => {
+      const [r, g, b] = rgb.map(v => lin(v / N));
+      const x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089);
+      const L = 116 * y - 66, A = 500 * (x - y), B = 200 * (y - z);
+      const turn = .12, side = A * Math.cos(turn) + B * Math.sin(turn), near = B * Math.cos(turn) - A * Math.sin(turn);
+      return [236 + side * 1.3, 124 + (near * .36 - L * .93) * 1.75, near * .93 + L * .36];
+    };
+    const tiles = [];
+    for (let axis = 0; axis < 3; axis++) for (const side of [0, N]) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const corner = (u, v) => { const c = [u, v]; c.splice(axis, 0, side); return c; };
+      const q = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)].map(place);
+      const hue = "#" + corner(i + .5, j + .5).map(v => Math.round(v / N * 255).toString(16).padStart(2, "0")).join("");
+      tiles.push([q.reduce((t, p) => t + p[2], 0), `<path d="M${q.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}Z" fill="${hue}" stroke="${hue}" stroke-width=".8"/>`]);
+    }
+    tiles.sort((p, q) => p[0] - q[0]);
+    const night = mix(c, "#120b2b", .86);
+    return box(0, 0, 400, 236, 0, night) + disc(206, 116, 150, c, 'opacity=".18"') + disc(206, 116, 112, c, 'opacity=".2"')
+      + [[30, 40], [66, 96], [24, 150], [92, 28], [352, 60], [380, 128], [318, 26], [364, 196], [58, 206], [388, 24]].map(([x, y], i) => disc(x, y, 1.3 + i % 3 * .5, "#fff", 'opacity=".8"')).join("")
+      + tiles.map(t => t[1]).join("")
+      + line("M22 176C34 142 48 124 70 108", "#fff", 3, 'stroke-dasharray="1 9" opacity=".8"')
+      + at(108, 82, 1.55, shape("M-22 6L26 -18L4 18L-4 8Z", "#fff") + shape("M-4 8L26 -18L-8 5Z", "#cfc4ea") + shape("M-4 8L-6 20L4 14Z", "#a394c9"))
+      + sparkle(338, 74, 1.2) + sparkle(62, 56, .9);
+  },
+  stars(c, p) {
+    return disc(200, 210, 150, light(c, .3)) + shape("M0 188C100 160 300 160 400 188V236H0Z", dark(c, .4)) + at(112, 8, 1.050, tree({ ...p, stage: 3, art: "stars" }, 1)) + sparkle(70, 70, 1.700) + sparkle(330, 84, 2) + sparkle(296, 36, 1.100);
+  }
+};
+const leaves = n => `<svg viewBox="0 0 92 20" aria-hidden="true">${[0, 1, 2, 3].map(i => `<path d="M${i * 23 + 2} 17C${i * 23} 6 ${i * 23 + 8} 1 ${i * 23 + 20} 2C${i * 23 + 21} 13 ${i * 23 + 13} 19 ${i * 23 + 2} 17Z" fill="var(--leaf${i < n ? "on" : "off"})"/>`).join("")}</svg>`;
+
+/* ---------- put it on the page ---------- */
+const list = typeof PROJECTS === "undefined" ? [] : PROJECTS;
+$("grove").innerHTML = list.map(p => `<li><a href="#${esc(p.id)}">${treeSvg(p)}<span>${esc(p.name)}</span></a></li>`).join("");
+$("cards").innerHTML = list.map(p => {
+  const n = stageOf(p), c = colorOf(p), link = String(p.link || "").trim();
+  return `<article id="${esc(p.id)}"${link ? ' class="play"' : ""}><div class="pic" style="background:${c}"><svg viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(SCENE[p.art] || SCENE.stars)(c, p)}</svg></div>
+  <div class="info"><h3>${esc(p.name)}</h3><p class="kind">${esc(p.kind)}</p><p class="text">${esc(p.text)}</p><p class="stage">${leaves(n)}${STAGES[n - 1]}</p>${link && !/^\s*javascript:/i.test(link) ? `<a class="go" href="${esc(link)}">${esc(p.button || "Open it")}</a>` : ""}</div></article>`;
+}).join("");
+// The four sizes stand on one ground line, with their names underneath.
+$("sizes").innerHTML = STAGES.map((s, i) => `<div>${treeSvg({ stage: i + 1, color: "#8fcf6a", tree: "cloud", art: "stars" })}</div>`).join("");
+$("stages").innerHTML = STAGES.map((s, i) => `<li><b>${s}</b></li>`).join("");
+// With very large text, all four names shrink by the same amount so each stays on one line.
+const fitNames = () => {
+  const names = $("stages");
+  names.style.removeProperty("--fit");
+  const fit = Math.min(...[...names.querySelectorAll("b")].map(b => b.clientWidth / b.scrollWidth));
+  if (fit < 1) names.style.setProperty("--fit", (fit * .99).toFixed(3));
+};
+fitNames();
+addEventListener("resize", fitNames);
+document.fonts?.ready.then(fitNames);
+
+const n = Math.max(1, list.length), across = most => { const c = Math.min(most, n); return [c, Math.ceil(n / c)]; };
+const [phone, tablet, wide] = [across(3), across(n > 5 ? 4 : 5), across(8)];
+const few = n <= 3;
+document.querySelector("header").classList.toggle("few", few);
+document.querySelector("header").style.cssText = `--c1:${phone[0]};--r1:${phone[1]};--c2:${tablet[0]};--r2:${tablet[1]};--c3:${wide[0]};--r3:${wide[1]}`;
+const hill = (cls, d, c) => `<svg class="${cls}" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`;
+// With only a few projects, a quiet wood and a meadow fill in around their trees.
+const woods = () => {
+  const pine = (h, c) => shape(`M0 ${-h}L${h * .2} ${-h * .62}H${h * .11}L${h * .27} ${-h * .32}H${h * .15}L${h * .32} 0V60H${-h * .32}V0L${-h * .15} ${-h * .32}H${-h * .27}L${-h * .11} ${-h * .62}H${-h * .2}Z`, c);
+  const leafy = (h, c) => box(-3, -h * .4, 6, h * .4 + 60, 0, c) + oval(0, -h * .62, h * .3, h * .38, c);
+  return `<svg class="woods" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">${Array.from({ length: 34 }, (_, i) => {
+    const h = 44 + rnd(i + 11) * 46;
+    return `<g transform="translate(${(i * 36 + rnd(i + 70) * 20).toFixed(0)} 112)">${(i * 7 % 5 < 3 ? pine : leafy)(h, `var(--wood${i % 2 + 1})`)}</g>`;
+  }).join("")}</svg>`;
+};
+const meadow = () => {
+  const flower = (x, y, c) => line(`M${x} ${y}v-15`, "var(--stem)", 2.500) + [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-4.500" rx="2.900" ry="4.300" fill="${c}" transform="translate(${x} ${y - 17}) rotate(${a})"/>`).join("") + disc(x, y - 17, 2.400, "#ffd84a");
+  const tuft = (x, y) => line(`M${x} ${y}q-1 -9 -8 -14M${x} ${y}v-18M${x} ${y}q1 -9 8 -13`, "var(--stem)", 2.500);
+  const colors = ["#ffffff", "#ff9ec4", "#ffb27a", "#c9b0ff"];
+  return `<svg class="meadow" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMax slice">${Array.from({ length: 30 }, (_, i) => {
+    const x = Math.round(18 + i * 40 + rnd(i + 31) * 18), y = Math.round(70 + rnd(i + 77) * 52);
+    return i % 3 ? flower(x, y, colors[i % 4]) : tuft(x, y);
+  }).join("")}</svg>`;
+};
+const rnd = i => { const v = Math.sin(i * 127.1 + 3) * 43758.5453; return v - Math.floor(v); };
+$("sky").innerHTML = `<svg class="stars" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 90 }, (_, i) => disc((rnd(i) * 1200).toFixed(0), (rnd(i + 200) * 420).toFixed(0), (1 + rnd(i + 400) * 1.8).toFixed(1), "#fff", `opacity="${(.35 + rnd(i + 600) * .6).toFixed(2)}"`)).join("")}</svg>
+  <svg class="orb" viewBox="0 0 200 200">${disc(100, 100, 98, "var(--halo)", 'opacity=".35"')}${disc(100, 100, 76, "var(--halo)", 'opacity=".6"')}${disc(100, 100, 52, "var(--orb)")}</svg>
+  <svg class="clouds" viewBox="0 0 1200 160">${[[800, 62, 1], [1010, 124, .6], [640, 140, .55]].map(([x, y, s]) => at(x, y, s, shape("M0 0C-26 0 -26 -30 2 -30C6 -58 52 -60 62 -34C84 -46 108 -26 100 -8C120 -8 118 0 108 0Z", "#fff", 'opacity=".8"'))).join("")}</svg>`
+  + hill("far", "M0 90C140 20 260 30 400 80S640 110 780 50S1040 10 1200 70V200H0Z", "var(--far)")
+  + (few ? woods() : "")
+  + hill("mid", "M0 40C200 0 360 12 560 34S960 60 1200 8V200H0Z", "var(--mid)")
+  + hill("front", "M0 40C160 70 340 74 560 44S980 6 1200 44V200H0Z", "var(--front)")
+  + (few ? meadow() : "")
+  + `<svg class="flies" style="bottom:0" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 26 }, (_, i) => `<circle class="fly" cx="${(rnd(i + 50) * 1200).toFixed(0)}" cy="${(80 + rnd(i + 90) * 330).toFixed(0)}" r="3.200" fill="#ffe97a"/>`).join("")}</svg>`;
+}

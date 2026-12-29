@@ -1,0 +1,53 @@
+/* ============================================================
+   YOUR PROJECTS. This is the only file you need to edit to add one.
+
+   TO ADD A PROJECT
+   1. Copy one whole block below, from { to the }, with its comma.
+   2. Paste it where you want it. The order here is the order on the page.
+   3. Change the words between the quotes and save.
+   The page grows a new tree and a new card for it by itself.
+
+   WHAT EACH LINE MEANS
+   id      A short name with no spaces. Must be different for every project.
+   name    The project's name.
+   kind    What it is, such as "Roblox game" or "Web game".
+   text    One sentence about it.
+   stage   How far along it is, and how big its tree is:
+             1 = Planning    2 = Building    3 = Testing    4 = Ready
+   link    Where the button goes. Leave it as "" for no button.
+             For a web game with its own repository, or its own folder in
+             this one, use its name between slashes: "/feed-the-ducks/".
+             For anything else, use the full address ("https://...").
+   button  The words on the button, such as "Play it".
+   color   The color of its tree and card.
+   tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
+   art     The picture: "ducks", "colors" or "stars". Use "stars" for
+             anything new.
+   ============================================================ */
+
+const PROJECTS = [
+  {
+    id: "feed-the-ducks",
+    name: "Feed the Ducks",
+    kind: "Web game",
+    text: "Sit on a bench by the lake, hold out a snack and see how many ducks waddle over.",
+    stage: 4,
+    link: "/feed-the-ducks/",
+    button: "Feed them",
+    color: "#35b8a6",
+    tree: "round",
+    art: "ducks"
+  },
+  {
+    id: "color-flight",
+    name: "Color Flight",
+    kind: "Web game",
+    text: "Fly through every color a screen can show, find famous brand colors, then race the clock to match one.",
+    stage: 3,
+    link: "/color-flight/",
+    button: "Fly in",
+    color: "#a566e0",
+    tree: "pine",
+    art: "colors"
+  }
+];
