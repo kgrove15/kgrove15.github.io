@@ -8,6 +8,7 @@ Fly a little UFO, suck up everything smaller than you and grow. You start in a b
 - **Grow:** anything smaller than your UFO gets pulled up. Bigger snacks make you grow faster.
 - **Move on:** fill the bar at the top to jump to the next place. There are nine: bedroom, neighborhood, city, state, country, planets, solar systems, galaxies and universe. A full run takes about ten minutes.
 - **Pause:** the pause button (or P) has the volume sliders, the music, three vacuum sounds and a way to jump to any place. M turns all sound on or off.
+- **Full screen:** the button with four corners (or F) fills the screen, where the browser allows it.
 
 Each place has its own tune. Pick one in the pause menu to keep it on everywhere, or **Match each place** to go back.
 

@@ -20,6 +20,11 @@ function button(id, label, x, y, w, h, fill, fn, o = {}) {
 }
 const iconPause = (x, y, r) => { cx.fillStyle = INK; for (const k of [-1, 1]) { cx.beginPath(); cx.roundRect(x + k * r * .55 - r * .28, y - r, r * .56, r * 2, 2); cx.fill(); } };
 const iconSound = (x, y, r) => { cx.fillStyle = cx.strokeStyle = INK; cx.beginPath(); cx.moveTo(x - r * 1.1, y - r * .4); cx.lineTo(x - r * .5, y - r * .4); cx.lineTo(x + r * .1, y - r); cx.lineTo(x + r * .1, y + r); cx.lineTo(x - r * .5, y + r * .4); cx.lineTo(x - r * 1.1, y + r * .4); cx.fill(); cx.lineWidth = r * .24; cx.lineCap = 'round'; if (snd.on) { for (const k of [.5, .95]) { cx.beginPath(); cx.arc(x + r * .15, y, r * k, -.8, .8); cx.stroke(); } } else { cx.beginPath(); cx.moveTo(x + r * .5, y - r * .4); cx.lineTo(x + r * 1.2, y + r * .4); cx.moveTo(x + r * 1.2, y - r * .4); cx.lineTo(x + r * .5, y + r * .4); cx.stroke(); } };
+// full screen, where the browser has it (iPhone browsers don't)
+const FS = document.documentElement, fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const full = { ok: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), toggle() { if (!full.ok) return; const p = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (FS.requestFullscreen || FS.webkitRequestFullscreen).call(FS, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { full.ok = false; }); } };
+const iconFull = (x, y, r) => { const a = r * (fsOn() ? .35 : .95), b = r * (fsOn() ? .95 : .35); cx.strokeStyle = INK; cx.lineWidth = r * .3; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { cx.moveTo(x + i * b, y + j * a); cx.lineTo(x + i * a, y + j * a); cx.lineTo(x + i * a, y + j * b); } cx.stroke(); };
+const fullButton = (x, y) => { if (full.ok) button('full', '', x, y, 44, 40, CREAM, full.toggle, { icon: iconFull }); };
 const comma = n => Math.round(n).toLocaleString('en-US');
 function sizeText(m) {
   const inch = m / .0254; if (inch < 23.5) return `${Math.max(1, Math.round(inch))} inches`; const ft = m / .3048; if (ft < 5000) return `${ft < 10 ? ft.toFixed(1) : comma(ft < 200 ? ft : Math.round(ft / 10) * 10)} feet`;
@@ -46,14 +51,14 @@ function drawUI(ctx, dt) {
     if (G.lv < 8) txt('Next: ' + PLACES[G.lv + 1].name.toLowerCase(), W / 2, by + bh + 11 * k, 12.5 * k, { fill: '#fff' });
     // chips: what you can take now
     const c = toast.chips[0]; if (c && G.mode === 'play') { c.t += dt * (toast.chips.length > 2 ? 1.9 : 1); const q = c.t / 2.1, y = by + bh + 40 * k, z = q < .1 ? backOut(q / .1) : q > .88 ? 1 - (q - .88) / .12 : 1, label = 'Big enough for: ' + c.txt; cx.font = `${15 * k}px ${FONT}`; const w = cx.measureText(label).width + 28 * k; cx.save(); cx.translate(W / 2, y); cx.scale(Math.max(.01, z), Math.max(.01, z)); box(-w / 2, -13 * k, w, 26 * k, 14, SUN, 3); txt(label, 0, 1, 15 * k, { fill: INK, stroke: 0 }); cx.restore(); if (q >= 1) toast.chips.shift(); if (toast.chips.length > 4) toast.chips.splice(1, 1); }
-    const b = 44; button('pause', '', right - b, top, b, b - 4, CREAM, () => { G.paused = true; UI.panel = 'pause'; UI.focus = -1; }, { icon: iconPause }); button('sound', '', right - b * 2 - 10, top, b, b - 4, CREAM, () => { snd.toggle(); snd.click(); }, { icon: iconSound });
+    const b = 44; button('pause', '', right - b, top, b, b - 4, CREAM, () => { G.paused = true; UI.panel = 'pause'; UI.focus = -1; }, { icon: iconPause }); button('sound', '', right - b * 2 - 10, top, b, b - 4, CREAM, () => { snd.toggle(); snd.click(); }, { icon: iconSound }); fullButton(right - b * 3 - 20, top);
   }
   if (G.flash > 0) { cx.fillStyle = `rgba(255,250,235,${G.flash * .85})`; cx.fillRect(0, 0, W, H); }
   // thumb stick, only while touching
   if (UI.stick && G.mode === 'play' && !G.paused) { const s = UI.stick; cx.globalAlpha = .5; cx.beginPath(); cx.arc(s.x0, s.y0, 52, 0, TAU); cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.stroke(); cx.fillStyle = 'rgba(43,24,64,.25)'; cx.fill(); cx.globalAlpha = .85; cx.beginPath(); cx.arc(s.x0 + G.stick.x * 52, s.y0 + G.stick.y * 52, 22, 0, TAU); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = INK; cx.stroke(); cx.globalAlpha = 1; }
   // place name
   const bn = toast.banner; if (bn) { bn.t += dt; const q = bn.t / bn.life, z = bn.t < .22 ? backOut(bn.t / .22) : q > .86 ? 1 - (q - .86) / .14 : 1; if (z > .01) { cx.save(); cx.translate(W / 2, H * (bn.sub === undefined ? .3 : .3)); cx.scale(z, z); cx.rotate(-.03); txt(bn.txt, 0, 0, 54 * k, { fill: SUN, max: W * .84 }); if (bn.sub) txt(bn.sub, 0, 42 * k, 20 * k, { fill: '#fff' }); cx.restore(); } if (q >= 1) toast.banner = null; }
-  if (G.mode === 'title') title(k); if (G.mode === 'end') ending(dt, k); if (UI.panel === 'pause') pauseMenu(k);
+  if (G.mode === 'title') title(k); if (G.mode === 'end') ending(dt, k); if (!play) fullButton(W - 56 - sr, 10 + st); if (UI.panel === 'pause') pauseMenu(k);
 }
 function title(k) {
   const { W, H } = UI, wide = W > H * 1.15, x = wide ? Math.max(W * .3, 180 * k + UI.safe[3]) : W / 2, y = wide ? H * .27 : H * .15, s = (wide ? Math.min(66 * k, W * .1) : W * .15), sv = UI.saved, bob = Math.sin(UI.t * 2) * 3;

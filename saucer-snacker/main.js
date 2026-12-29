@@ -23,7 +23,7 @@
   const KEY = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
   const steer = () => { const x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), y = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), L = Math.hypot(x, y) || 1; if (pid === null) { G.stick.x = x / L; G.stick.y = y / L; } };
   window.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return; const menu = UI.panel || G.mode === 'title' || G.mode === 'end';
+    if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'f' || e.key === 'F') { if (!e.repeat) full.toggle(); return; } const menu = UI.panel || G.mode === 'title' || G.mode === 'end';
     if (menu) { const n = UI.btns.length; if (e.key === 'Tab' || KEY[e.key]) { e.preventDefault(); const back = e.shiftKey || KEY[e.key] === 'l' || KEY[e.key] === 'u'; UI.focus = UI.focus < 0 ? 0 : (UI.focus + (back ? n - 1 : 1)) % n; return; } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = UI.btns[Math.max(0, UI.focus)]; if (b && (UI.panel !== 'pause' || UI.focus >= 0)) { snd.init(); snd.play(true); if (!b.slide) { snd.click(); if (!b.stay) UI.focus = -1; } b.fn(); } return; } }
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (UI.panel) { UI.panel = null; G.paused = false; } else if (G.mode === 'play') { G.paused = true; UI.panel = 'pause'; UI.focus = -1; } return; }
     if (e.key === 'm' || e.key === 'M') { snd.toggle(); return; }

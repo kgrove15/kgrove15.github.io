@@ -24,6 +24,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:-5px;box-shadow:inset
 <canvas id="c" aria-hidden="true"></canvas>
 <div id="tray" role="group" aria-label="Snacks to hold out"></div>
 <button id="mute" type="button" aria-label="Sound" aria-pressed="true"></button>
+<button id="full" type="button" aria-label="Full screen" hidden></button>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 {
@@ -42,6 +43,7 @@ const RUB_EVERY = [5,7], RUB_SECS = [3.2,4.6];       // about one meal in this m
 
 /* ---------- setup ---------- */
 const $ = id => document.getElementById(id);
+const FS = document.documentElement, fsOn = () => !!(document.fullscreenElement||document.webkitFullscreenElement);
 const cv = $('c'), X = cv.getContext('2d');
 const TAU = Math.PI*2, {sin,cos,abs,min,max,hypot,sqrt,PI,atan2,floor,ceil,round} = Math;
 const rnd = (a=1,b)=> b===undefined ? Math.random()*a : a+Math.random()*(b-a);
@@ -660,7 +662,7 @@ function drawLap(){                                 // your own bench and knees,
 }
 
 /* ---------- the snack shelf: a bench plank along the bottom ---------- */
-let cells=[], plank=null, muteAt={x:0,y:0,r:22};
+let cells=[], plank=null, muteAt={x:0,y:0,r:22}, fullAt=muteAt;
 function buildTray(){
   const c=document.createElement('canvas'),h=trayH+8;c.width=round(W*D);c.height=round(h*D);const g=c.getContext('2d');g.scale(D,D);seed=5;
   g.fillStyle='rgba(30,20,10,.25)';g.fillRect(0,0,W,10);
@@ -671,6 +673,7 @@ function buildTray(){
   const base=H-(H-VH-0); 
   cells.forEach((q,i)=>{const b=btns[i].style;b.left=q.x+'px';b.top=q.y+'px';b.width=q.w+'px';b.height=(trayH-safeB)+'px'});
   const m=$('mute').style;muteAt={x:W-32,y:safeT+32,r:21};m.left=W-56+'px';m.top=safeT+8+'px';m.width=m.height='48px';
+  const u=$('full').style;fullAt={x:W-32,y:safeT+82,r:21};u.left=W-56+'px';u.top=safeT+58+'px';u.width=u.height='48px';
 }
 let safeB=0, iconC=[];
 function icon(i,px){ const key=round(px*D);if(iconC[i]?.key===key)return iconC[i].c;const c=document.createElement('canvas');c.width=c.height=key;const g=c.getContext('2d');g.translate(key/2,key/2);g.scale(key*.92,key*.92);drawFood(g,FOODS[i].id);iconC[i]={key,c};return c }
@@ -691,6 +694,9 @@ function drawHud(){
   const m=muteAt;X.fillStyle='rgba(58,36,22,.72)';X.beginPath();X.arc(m.x,m.y,m.r,0,TAU);X.fill();X.strokeStyle='#fff6e2';X.fillStyle='#fff6e2';X.lineWidth=2.6;X.lineCap='round';X.lineJoin='round';
   X.beginPath();X.moveTo(m.x-10,m.y-4);X.lineTo(m.x-5,m.y-4);X.lineTo(m.x+1,m.y-9);X.lineTo(m.x+1,m.y+9);X.lineTo(m.x-5,m.y+4);X.lineTo(m.x-10,m.y+4);X.closePath();X.fill();X.beginPath();
   if(muted){X.moveTo(m.x+5,m.y-4);X.lineTo(m.x+12,m.y+4);X.moveTo(m.x+12,m.y-4);X.lineTo(m.x+5,m.y+4)}else{X.arc(m.x+2,m.y,6,-.8,.8);X.moveTo(m.x+2+10.5*cos(-.8),m.y+10.5*sin(-.8));X.arc(m.x+2,m.y,10.5,-.8,.8)}X.stroke();
+  if(!$('full').hidden){                             // four corners: pointing out to fill the screen, pointing in to leave it
+    const q=fullAt,a=fsOn()?3.5:9,b=fsOn()?9:3.5;X.fillStyle='rgba(58,36,22,.72)';X.beginPath();X.arc(q.x,q.y,q.r,0,TAU);X.fill();
+    X.beginPath();for(const i of [-1,1])for(const j of [-1,1]){X.moveTo(q.x+i*b,q.y+j*a);X.lineTo(q.x+i*a,q.y+j*a);X.lineTo(q.x+i*a,q.y+j*b)}X.stroke()}
   titleA=lerp(titleA,!everFed&&!food&&hand.mode==='idle'?1:0,.2);
   if(titleA>.02){X.globalAlpha=titleA;const px=clamp(W*.105,34,54);text('Feed the ducks',20,safeT+px*1.02+6,px,'#fffaf0','#3a4a3a',px*.16,'left');X.globalAlpha=1}
   const tip=!everPet&&ducks.some(d=>d.rubbing), show=!food&&hand.mode==='idle'&&(tip||(everFed?emptyT>5:T>.6)), say2=tip?'Stroke a duck to pet it':everFed?'Hold out another snack':'Pick a snack to hold out'; if(show&&hintS!==say2&&hintA<.05||!hintS)hintS=say2;hintA=lerp(hintA,show&&hintS===say2?1:0,.1);
@@ -805,7 +811,10 @@ function frame(t){ const dt=min(.05,(t-last)/1000||.016);last=t;if(!document.hid
 /* ---------- input ---------- */
 const btns=FOODS.map((o,i)=>{const b=document.createElement('button');b.type='button';b.id='food-'+o.id;b.setAttribute('aria-label',`Hold out: ${o.name}`);b.addEventListener('click',()=>choose(i));$('tray').appendChild(b);return b});
 $('mute').addEventListener('click',()=>{startSound();setMute(!muted)});
-addEventListener('keydown',e=>{const i=+e.key-1;if(FOODS[i]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)choose(i);if(e.key==='m')$('mute').click()});
+addEventListener('keydown',e=>{const i=+e.key-1;if(FOODS[i]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)choose(i);if(e.key==='m')$('mute').click();if(e.key==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('full').hidden)$('full').click()});
+$('full').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);   // some browsers, such as iPhone ones, have no full screen
+$('full').addEventListener('click',()=>{ const p=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(FS.requestFullscreen||FS.webkitRequestFullscreen).call(FS,{navigationUI:'hide'}); p?.catch?.(()=>{$('full').hidden=true}) });
+for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,()=>$('full').setAttribute('aria-label',fsOn()?'Leave full screen':'Full screen'));
 // Stroke a duck with a finger or the mouse. The P key pets the nearest one.
 const strokeTo=(x,y,first)=>{
   const p=petting, dist=first?0:hypot(x-p.x,y-p.y); let d=duckAt(x,y,p.d?1.05:1); if(p.d&&ducks.includes(p.d)&&(!d||duckAt(x,y,1.5)===p.d)){const h=P(...p.d.hd);if(hypot(x-h.x,y-h.y)<.42*h.s)d=p.d}
