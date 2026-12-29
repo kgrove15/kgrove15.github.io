@@ -15,8 +15,8 @@
    stage   How far along it is, and how big its tree is:
              1 = Planning    2 = Building    3 = Testing    4 = Ready
    link    Where the button goes. Leave it as "" for no button.
-             For a web game with its own repository, or its own folder in
-             this one, use its name between slashes: "/feed-the-ducks/".
+             For a web game, use its folder's name between slashes:
+             "/feed-the-ducks/".
              For anything else, use the full address ("https://...").
    button  The words on the button, such as "Play it".
    color   The color of its tree and card.
