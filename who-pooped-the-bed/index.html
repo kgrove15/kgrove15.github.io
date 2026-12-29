@@ -568,7 +568,7 @@ function bring(i){const t=G.t[i];mem={i,k:null};const s=claim(i);
 function enter(){const i=mem.i;mem={i,k:null,pop:{}};dlg=null;say(`The ${ROOMS[claim(i).room]}, the way ${NAME(i)} remembers it. Touch anything.`);go('mem','back')}
 function touch(k){const i=mem.i,L=log(i),s=claim(i),first=!L.asked[k];mem.k=k;L.asked[k]=1;if(first){mem.pop[k]=now;save()}
   const v=varOf(i,s.room),q=k==='who'?ASKWHO[v]:k==='self'?ASKSELF[v]:ASK[thing(s.room,k)][v];speak([{by:5,t:q},{by:i,t:quote(i,k)}]);mem.q=q;dlg.i=1;mem.lean=false;sfx(first?'find':'tap');announce()}
-function lean(){const i=mem.i,k=mem.k;log(i).lean[k]=1;if(slipped(i,k)){log(i).wob[k]=1}mem.lean=true;kick=1;mem.q='I leaned in. The lamp leaned with me.';speak([{by:i,t:leanLine(i,k)}]);sfx('lean');save();announce()}
+function lean(){const i=mem.i,k=mem.k;log(i).lean[k]=1;if(slipped(i,k)){log(i).wob[k]=1}mem.lean=true;kick=1;speak([{by:i,t:leanLine(i,k)}]);sfx('lean');save();announce()}
 // ---------- the board
 // one cell: who says it, what about, and what they say
 function cell(r,k,col){ // room page
@@ -630,6 +630,9 @@ function panel(h,bg){ctx.fillStyle=bg||'#0b1413';if(SIDE)h=H;ctx.fillRect(0,H-h,
 function dialogue(l,y,pal,w){const x=cx-w/2;let n=shown(l);
   if(l.by==null)return text(l.t,cx,y+26,`400 17px ${TYPE}`,pal.q,{w:w-10,lh:23,n,al:'center'});
   const f=l.by===5?`400 18px ${TYPE}`:fnt(l.by);ctx.drawImage(headPic(l.by,24),x,y,48,48);text(l.by===5?'Mudge':NAME(l.by),x+58,y+13,`800 16px ${HEAD}`,pal.q);return text(l.t,x+58,y+37,f,pal.ink,{w:w-60,lh:24,n})}
+// The detective's question in a memory: his own dark strip across the top of the panel, as tall as the words need. Returns where it ends, so the answer starts below it.
+function asked(label,q,f,pw){const x=cx-pw/2,y=f+(SIDE?0:4),fq=`400 18px ${TYPE}`,w=pw-54,n=wrap(q,fq,w).length,h=42+n*22;ctx.fillStyle=C.ink;ctx.fillRect(SIDE?4:0,y,W,h);ctx.drawImage(headPic(5,22),x-2,y+h/2-22,44,44);
+  text(label,x+54,y+21,squeeze(label,800,16,HEAD,w),C.lamp);text(q,x+54,y+43,fq,C.paper,{w,lh:22});return y+h}
 function topBar(t,sub,fn,lab='Back',col='#f0e6cd'){if(t&&scr==='room'&&!SIDE){const q=ctx.createLinearGradient(0,0,0,74);q.addColorStop(0,'rgba(5,10,10,.95)');q.addColorStop(.7,'rgba(5,10,10,.7)');q.addColorStop(1,'rgba(5,10,10,0)');ctx.fillStyle=q;ctx.fillRect(0,0,W,74)}if(fn){ctx.save();ctx.fillStyle='rgba(5,10,10,.62)';rr(8,8,46,44,8);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=3.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(35,19);ctx.lineTo(25,30);ctx.lineTo(35,41);ctx.stroke();ctx.restore();hit(4,4,54,52,fn,lab)}
   const x=fn?64:16,room=W-x-(canFull()?110:58);if(t)text(t,x,29,squeeze(t,800,23,HEAD,room),col);if(sub)text(sub,x,48,squeeze(sub,400,14,TYPE,room),col==='#f0e6cd'?C.dim:col)}
 const squeeze=(t,w,z,f,room)=>{for(;;z-=.5){ctx.font=`${w} ${z}px ${f}`;if(z<11||ctx.measureText(t).width<=room)return ctx.font=`${w} ${z}px ${f}`}};
@@ -677,7 +680,7 @@ const SCREENS={
   const pal={ink:C.paper,q:C.dim};dialogue(l,f+(SIDE?50:34),pal,Math.min(W-32,540));const last=dlg.i===dlg.lines.length-1;
   if(!last||shown(l)<l.t.length||dlg.then){hit(-ox,60,W+ox,H-60,advance,'Next');btn(dlg.then&&last?'Go on':'Next',cx+Math.min(W-24,540)/2-120,H-(SIDE?66:60),120,SIDE?56:48,advance)}
   else{const bs=[[back==='board'?'Back to the board':'The board',()=>{dlg=null;sel=[];page=claim(mem.i).room;go('board')},{bg:'#29403b',ink:C.paper}]];if(G.out[mem.i]!=='silent')bs.push([isReal(mem.i)?'See what really happened':'Take me back there',enter,{bg:C.lamp,z:22}]);row(bs,H-60)}})},
- mem(){const i=mem.i,st=STY[i],s=claim(i),L=log(i),pal=PAN[i],ph=212;split(ph,f=>{const sc=Math.max(.8,Math.min(W/420,f/450)),px=cx-210*sc,py=f-506*sc;
+ mem(){const i=mem.i,st=STY[i],s=claim(i),L=log(i),pal=PAN[i],ph=256;split(ph,f=>{const sc=Math.max(.8,Math.min(W/420,f/450)),px=cx-210*sc,py=f-506*sc;
   const val=[0,1,2].map(k=>L.asked[k]?s.val[k]:null),fr=calm||i!==2?0:Math.floor(now*3)%2,key=['mem',i,s.room,val.join(),L.asked.who?s.who.join('+')||'none':'?',fr,Math.round(W),Math.round(H)].join('|');
   for(const k in store)if(k.startsWith('mem|')&&!k.startsWith(['mem',i,s.room,val.join(),L.asked.who?s.who.join('+')||'none':'?'].join('|')))delete store[k];
   const pic=keep(key,W,f,g=>{g.translate(px,py);g.scale(sc,sc);memory(g,st,ROOMS[s.room],{val,who:L.asked.who?s.who:null,self:i},-px/sc,(W-px)/sc,506,1+fr*7)},Math.min(2.4,PX()));
@@ -695,7 +698,7 @@ const SCREENS={
   topBar('','',()=>{speak([{by:i,t:askedN(i)<5?'We done? There\'s more in there, you know.':'That\'s everything I remember.'}]);back='hub';go('room','wake')},'Back to the lamp');corner();
   const pw=Math.min(W-28,540),x=cx-pw/2;
   if(mem.k==null){text(isReal(i)?'This one is true. Go over it again.':WHO[i].blurb,cx,f+44,fnt(i,1.08),pal.ink,{al:'center',w:pw,lh:25});text('Touch anything. They have to talk about it.',cx,f+82,`400 15px ${TYPE}`,pal.q,{al:'center',w:pw});row([['Back to the lamp',()=>{speak([{by:i,t:'We done?'}]);back='hub';go('room','wake')},{bg:pal.acc,ink:pal.on}]],H-64,{max:300})}
-  else{const l=dlg.lines[dlg.i];text(mem.q,x,f+28,`400 15.5px ${TYPE}`,pal.q,{w:pw,lh:19});text(l.t,x,f+60,fnt(i,1.1),pal.ink,{w:pw,lh:26,n:shown(l)});
+  else{const l=dlg.lines[dlg.i];const y=asked(mem.lean?'I leaned in. The lamp leaned with me.':'Mudge asks',mem.q,f,pw)+30;text(l.t,x,y,fnt(i,1.1),pal.ink,{w:pw,lh:26,n:shown(l)});
    if(shown(l)<l.t.length)hit(0,f,W,ph-66,()=>{dlg.at=-1e6},'Show all');
    const bs=[];if(mem.k!=='self'){const done=log(i).lean[mem.k]&&!mem.lean;bs.push([mem.lean?'Hear it again':'Lean on it',mem.lean?()=>touch(mem.k):lean,{bg:pal.acc,ink:pal.on}]);bs.push(['Check the board',()=>{page=mem.k==='who'?4:s.room;sel=[mem.k==='who'?whereCell(i,i):{i,r:s.room,k:mem.k,v:s.val[mem.k],wob:L.wob[mem.k]}];brd='mem';go('board')},{bg:pal.ink,ink:pal.bg}])}else bs.push(['Back to the lamp',()=>{speak([{by:i,t:'We done?'}]);back='hub';go('room','wake')},{bg:pal.acc,ink:pal.on}]);row(bs,H-60)}})},
  bed(){const ph=250;split(ph,f=>{const L=lampRoom(f,{by:SIDE?64:Math.min(110,f*.24)});const k=Math.min(1.1,W/470,f/400);const pic=keep('bed',500,560,g=>bedArt(g,500,400),Math.min(3,PX()));const y0=f*.62-200*k;ctx.drawImage(pic,cx-250*k,y0,500*k,560*k);
