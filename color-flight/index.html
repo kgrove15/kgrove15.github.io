@@ -49,7 +49,22 @@ table{border-collapse:collapse}th{font-weight:500;color:var(--mute);text-align:l
 #duel table{width:calc(100% - 24px);margin:6px 12px 7px;line-height:17px}
 #duel thead th{text-align:right;font-size:13px}#duel tbody td:last-child{color:#fff;font-weight:600}#duel table{table-layout:fixed}#duel tr>:first-child{width:14%}
 
-#matchBtn{top:calc(var(--t) + 100px);left:var(--l);display:flex;align-items:center;gap:9px;padding:0 16px 0 12px;background:#fff;color:var(--ink);box-shadow:none}
+#acts{position:fixed;top:calc(var(--t) + 100px);left:var(--l);display:flex;gap:8px;transition:opacity .28s ease,visibility .28s}
+#acts button{border-radius:12px}
+#matchBtn{display:flex;align-items:center;gap:9px;padding:0 16px 0 12px;background:#fff;color:var(--ink)}
+#findBtn{width:46px;padding:0;display:grid;place-items:center;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
+#find{top:calc(var(--t) + var(--down,0px));left:var(--l);width:min(400px,calc(100% - var(--l) - var(--r)));max-height:min(calc(var(--room,100vh) - var(--t) - 8px),430px);display:flex;flex-direction:column;padding:6px;z-index:3;background:#1d1d1d;transition:opacity .15s}
+#find .row{gap:6px}
+#q{flex:1;min-height:44px;border:0;border-radius:8px;padding:0 12px;font:500 17px/1 Plex,"Arial Narrow",system-ui,sans-serif;color:var(--text);background:rgba(255,255,255,.1);-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#q::placeholder{color:var(--mute);opacity:1}#q::-webkit-search-cancel-button{display:none}#q:focus-visible{outline-offset:-2px}
+#findClose{width:46px;padding:0;display:grid;place-items:center}
+#foundT{padding:7px 10px 1px;color:var(--mute)}
+#found{flex:1;overflow-y:auto;overscroll-behavior:contain;margin-top:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));grid-auto-rows:44px;touch-action:pan-y}
+#found:empty{display:none}
+#found button{display:flex;align-items:center;gap:10px;padding:0 10px;background:none;font-weight:500;text-align:left;line-height:1.1;touch-action:pan-y}
+@media(hover:hover){#found button:hover{background:rgba(255,255,255,.12)}}
+#found button:focus-visible{outline-offset:-2px}
+#found i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
 #goIn{position:fixed;right:var(--r);bottom:var(--b);display:flex;align-items:center;gap:9px;min-height:52px;padding:0 22px 0 16px;font-size:17px;border-radius:12px;transition:opacity .28s ease,visibility .28s}
 body:not(.out) #goIn,.out #map{display:none}
 .out #matchBtn{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--hair)}
@@ -108,7 +123,7 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   body{font-size:15px}
   #read h2{width:196px;font-size:15px;line-height:20px}#read tr{line-height:19px}#read th,#read td{width:49px}#read #sw{width:66px}
   #duel{width:270px}#duel table{line-height:19px}#map{width:128px}#mapC{width:120px;height:120px}
-  #tools button{width:68px}#matchBtn{top:calc(var(--t) + 112px)}#result{width:270px}#slicer{width:324px;padding:12px 16px 14px}.ctl{margin-top:8px}#hues{margin:8px -4px 4px}
+  #tools button{width:68px}#acts{top:calc(var(--t) + 112px)}#result{width:270px}#slicer{width:324px;padding:12px 16px 14px}.ctl{margin-top:8px}#hues{margin:8px -4px 4px}
 }
 @media(max-width:620px){
   #intro{left:24px;right:24px;width:auto;top:auto;bottom:calc(var(--b) + 34px);transform:none}#intro h1{font-size:52px}#intro p{font-size:17px}#intro button{flex:1;padding:0 8px;white-space:nowrap}
@@ -136,8 +151,9 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   #views{top:calc(100% + 6px);right:0}#views button{min-width:62px}
   #read #sw{width:40px}#read div{padding:5px 10px 6px}#read h2{width:158px;margin-bottom:1px}#read th{width:38px}#read td{width:40px}#read tr{line-height:16px}
   body:not(.slicing) #read tr:last-child{display:none}
-  #matchBtn{top:calc(var(--t) + 70px)}
-  .slicing #matchBtn{display:none}
+  #acts{top:calc(var(--t) + 70px)}
+  .slicing #acts{display:none}
+  #find{width:auto;right:var(--r);max-height:min(calc(var(--room,100vh) - var(--t) - 6px),236px)}
   #stick{width:100px;height:100px;left:calc(var(--l) + 14px)}
   #map{top:calc(var(--t) + 56px);width:80px;padding:3px}#mapC{width:74px;height:74px}
   /* the match: both patches at the left, the numbers beside them */
@@ -195,7 +211,11 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   <p id="foot"><span id="hint"></span><span id="de"></span><span id="time"></span></p>
 </section>
 
-<button id="matchBtn" class="panel explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>Match a color</button>
+<div id="acts" class="explore"><button id="matchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>Match a color</button><button id="findBtn" aria-label="Search brands" aria-expanded="false" aria-controls="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button></div>
+<section id="find" class="panel" role="search" aria-label="Search brands">
+  <div class="row"><input id="q" type="search" aria-label="Brand name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="findClose" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="foundT"></p><div id="found"></div>
+</section>
 <button id="goIn" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg>Fly inside</button>
 <nav id="tools" class="panel">
   <div class="seg" role="group" aria-label="Which color space to show"><button id="labBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500L9.500 5l6 2.200L21 16l-9 2.500z"/><path d="M9.500 5L12 18.500l3.500-11.300"/></svg>CIELAB</button><button id="rgbBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200z"/><path d="M3.500 7.200L12 12l8.500-4.800M12 12v9.500"/></svg>RGB cube</button></div>
@@ -332,13 +352,97 @@ const BRAND_LIST = [
   ['WhatsApp teal','#075E54','chat'],['Yahoo purple','#410093','envelope'],['Yelp red','#AF0606','pin'],
   ['Puma red','#BA2026','shoe'],['Amazon blue','#146EB4','box'],['Kickstarter green','#2BDE73',''],
   ['Tumblr navy','#35465C','chat'],['Uber teal','#1FBAD6','car'],
-  ['Pizza Hut green','#00A160','pizza'],['Burger King orange','#ED7902','burger'],['Mastercard navy','#000066','card']
+  ['Pizza Hut green','#00A160','pizza'],['Burger King orange','#ED7902','burger'],['Mastercard navy','#000066','card'],
+  // added Dec 29; where each color was read is in brand-sources.tsv
+  ['New Balance red','#CF0A2C','shoe'],['Nike black','#111111','shoe'],['Adidas black','#000000','shoe'],['Reebok red','#E41D1B','shoe'],
+  ['H&M red','#E50010','shirt'],['Uniqlo red','#FF0000','shirt'],['Etsy orange','#F16521','tag'],['Shopify green','#7AB55C','bag'],
+  ['Aldi blue','#2490D7','cart'],['Lidl blue','#0050AA','cart'],['Carrefour blue','#004E9F','cart'],['Tesco blue','#00539F','cart'],
+  ['Instacart green','#43B02A','cart'],['DoorDash red','#FF3008','bag'],['Uber Eats green','#06C167','bag'],['Uber black','#000000','car'],
+  ['Lyft pink','#FF00BF','car'],['Grubhub red','#F63440','bag'],['Deliveroo turquoise','#00CCBC','bag'],['Just Eat orange','#FF8000','bag'],
+  ['KFC red','#F40027','bucket'],['Taco Bell purple','#38096C','taco'],['Red Bull red','#DB0A40','can'],['Heineken green','#008200','bottle'],
+  ['Wendy\'s red','#E2203D','burger'],['Wendy\'s blue','#199FDA','burger'],['Five Guys red','#ED174F','burger'],['Culver\'s blue','#005696','burger'],
+  ['Toyota red','#EB0A1E','car'],['Honda red','#E40521','car'],['Nissan red','#C3002F','car'],['Subaru blue','#013C74','car'],
+  ['Mitsubishi red','#E60012','car'],['Hyundai blue','#002C5E','car'],['Kia black','#05141F','car'],['BMW blue','#0066B1','car'],
+  ['Audi red','#BB0A30','car'],['Volkswagen blue','#151F5D','car'],['Porsche red','#B12B28','racecar'],['Volvo blue','#003057','car'],
+  ['Tesla red','#CC0000','car'],['Chevrolet gold','#CD9834','car'],['General Motors blue','#0170CE','car'],['Fiat red','#941711','car'],
+  ['Renault yellow','#FFCC33','car'],['Citroën red','#DA291C','car'],['Skoda green','#00800D','car'],['Aston Martin green','#00665E','racecar'],
+  ['Maserati blue','#0C2340','racecar'],['McLaren red','#FF0000','racecar'],['Yamaha red','#E60012','motorbike'],['Suzuki red','#E30613','motorbike'],
+  ['Ducati red','#CC0000','motorbike'],['KTM orange','#FF6600','motorbike'],['Caterpillar yellow','#FFCD11','tractor'],['DeWalt yellow','#FEBD17','wrench'],
+  ['Bosch red','#EA0016','wrench'],['Fiskars orange','#FF8E00','wrench'],['Staples red','#CC0000','briefcase'],['3M red','#FF0000','briefcase'],
+  ['General Electric blue','#0870D8','bulb'],['Siemens teal','#009999','bulb'],['Hitachi red','#E60027','bulb'],['Shell yellow','#FFD500','fuel'],
+  ['American Airlines blue','#0078D2','plane'],['United Airlines navy','#002244','plane'],['Southwest Airlines blue','#304CB2','plane'],['Delta navy','#003366','plane'],
+  ['Lufthansa blue','#05164D','plane'],['Emirates red','#D71921','plane'],['KLM blue','#00A1DE','plane'],['Ryanair blue','#073590','plane'],
+  ['Ryanair yellow','#F1C933','plane'],['easyJet orange','#FF6600','plane'],['Air France navy','#002157','plane'],['Qantas red','#E40000','plane'],
+  ['JetBlue navy','#001E59','plane'],['Turkish Airlines red','#C70A0C','plane'],['Qatar Airways burgundy','#5C0D34','plane'],['Aer Lingus green','#008374','plane'],
+  ['Expedia navy','#191E3B','globe'],['Booking.com blue','#003A9A','house'],['Booking.com yellow','#FEBA02','house'],['Marriott red','#A70023','house'],
+  ['Hotels.com red','#EF3346','house'],['Discord blurple','#5865F2','chat'],['Slack aubergine','#4A154B','chat'],['Twitch purple','#9146FF','video'],
+  ['Reddit orange','#FF4500','chat'],['Twitter blue','#1D9BF0','chat'],['Telegram blue','#26A5E4','chat'],['Signal blue','#3B45FD','chat'],
+  ['Messenger blue','#0866FF','chat'],['WeChat green','#07C160','chat'],['LINE green','#00C300','chat'],['Viber purple','#7360F2','chat'],
+  ['Zoom blue','#0B5CFF','video'],['Microsoft Teams purple','#6264A7','people'],['Microsoft orange','#F65314','laptop'],['Microsoft green','#7CBB00','laptop'],
+  ['Microsoft yellow','#FFBB00','laptop'],['Windows blue','#0078D4','laptop'],['Firefox purple','#331E54','globe'],['Brave orange','#FB542B','globe'],
+  ['DuckDuckGo orange','#DE5833','search'],['Bing yellow','#FFB900','search'],['WordPress blue','#21759B','globe'],['Blogger orange','#FF5722','globe'],
+  ['Quora red','#B92B27','chat'],['Stack Overflow orange','#F58025','code'],['GitHub black','#181717','code'],['GitLab orange','#FC6D26','code'],
+  ['Docker blue','#6172FF','code'],['Python blue','#3776AB','code'],['Python yellow','#FFDE57','code'],['JavaScript yellow','#F7DF1E','code'],
+  ['Raspberry Pi red','#C7053D','chip'],['Raspberry Pi green','#8CC04B','chip'],['Figma red','#F24E1E','brush'],['Adobe red','#FF0000','brush'],
+  ['Photoshop blue','#31A8FF','brush'],['Illustrator orange','#FF9A00','brush'],['Canva turquoise','#00C4CC','brush'],['Trello blue','#0052CC','briefcase'],
+  ['Asana coral','#F06A6A','briefcase'],['Evernote green','#00A82D','briefcase'],['Todoist red','#E44332','briefcase'],['Salesforce blue','#00A1E0','cloud'],
+  ['HubSpot orange','#FF7A59','briefcase'],['Mailchimp yellow','#FFE01B','envelope'],['Cloudflare orange','#F38020','cloud'],['Oracle red','#F80000','cloud'],
+  ['SAP blue','#0FAAFF','cloud'],['Cisco blue','#1BA0D7','cloud'],['Duolingo green','#58CC02','cap'],['Khan Academy green','#14BF96','cap'],
+  ['Coursera blue','#0056D2','cap'],['Udemy purple','#A435F0','cap'],['Nintendo red','#E60012','controller'],['Minecraft green','#3C8527','controller'],
+  ['Sega blue','#0089CF','controller'],['Atari red','#E4202E','controller'],['Riot Games red','#EB0029','controller'],['Valorant red','#FA4454','controller'],
+  ['League of Legends gold','#C28F2C','controller'],['Razer green','#00FF00','controller'],['SteelSeries orange','#FF5200','controller'],['Logitech blue','#00B8FC','controller'],
+  ['Alienware teal','#49C0B6','controller'],['LG red','#A50034','tv'],['Huawei red','#FF0000','phone'],['Xiaomi orange','#FF6900','phone'],
+  ['OnePlus red','#F5010C','phone'],['OPPO green','#2D683D','phone'],['Lenovo red','#E2231A','laptop'],['Acer green','#83B81A','laptop'],
+  ['Dell green','#7AB800','laptop'],['AMD red','#ED1C24','chip'],['Qualcomm blue','#3253DC','chip'],['Blackberry blue','#005387','phone'],
+  ['Verizon red','#CD040B','phone'],['Sprint yellow','#FFE100','phone'],['Orange orange','#FF7900','phone'],['O2 blue','#0050FF','phone'],
+  ['PayPal blue','#002991','card'],['Venmo blue','#008CFF','card'],['Cash App green','#00C244','card'],['Zelle purple','#6D1ED4','card'],
+  ['Stripe purple','#635BFF','card'],['Mastercard red','#EB001B','card'],['Mastercard orange','#FF9900','card'],['Discover orange','#FF6000','card'],
+  ['Visa gold','#F7B600','card'],['Chase blue','#117ACA','bank'],['Bank of America blue','#012169','bank'],['Wells Fargo red','#D71E28','bank'],
+  ['Capital One blue','#004977','bank'],['Capital One red','#D03027','bank'],['Wise green','#9FE870','bank'],['Coinbase blue','#0052FF','bank'],
+  ['Robinhood green','#CCFF00','bank'],['Western Union yellow','#FFDD00','bank'],['State Farm red','#E1261C','house'],['Hulu green','#1CE783','tv'],
+  ['Paramount+ blue','#0064FF','tv'],['NBC yellow','#E1AC26','tv'],['CBS navy','#033963','tv'],['CNN red','#CC0000','tv'],
+  ['National Geographic yellow','#FFCC00','camera'],['Roku purple','#662D91','tv'],['Crunchyroll orange','#FF5E00','tv'],['Plex yellow','#EBAF00','tv'],
+  ['IMDb yellow','#F5C518','popcorn'],['Rotten Tomatoes red','#FA320A','popcorn'],['Apple Music red','#FA243C','note'],['Pandora blue','#224099','note'],
+  ['SoundCloud orange','#FF5500','note'],['Deezer purple','#A238FF','note'],['Shazam blue','#0088FF','note'],['Audible orange','#F8991C','headphones'],
+  ['JBL orange','#FF3300','headphones'],['iHeartRadio red','#C6002B','mic'],['Barnes & Noble green','#2A5934','cap'],['Penguin Books orange','#FF6900','cap'],
+  ['USPS blue','#333366','envelope'],['USPS red','#E71921','envelope'],['DHL yellow','#FFCC00','truck'],['NBA blue','#253B73','trophy'],
+  ['MLB navy','#041E42','trophy'],['Formula 1 red','#E10600','racecar'],['NASCAR yellow','#FFD659','racecar'],['WWE red','#D7182A','trophy'],
+  ['Strava orange','#FC4C02','shoe'],['Fitbit teal','#00B0B9','heart'],['Garmin blue','#007CC3','heart'],['Nikon yellow','#FFE100','camera'],
+  ['Fujifilm red','#FB0020','camera'],['Kodak red','#ED0000','camera'],['Canon red','#BC0024','camera'],['Epson blue','#003399','printer'],
+  ['Tinder coral','#FF6B6B','heart'],['Patreon coral','#F96854','heart'],['Ko-fi orange','#FF6433','coffee'],['GoFundMe green','#00B964','heart'],
+  ['Eventbrite orange','#F05537','ticket'],['Meetup red','#ED1C40','people'],['Ticketmaster blue','#026CDF','ticket'],['StubHub navy','#003168','ticket'],
+  ['Zillow blue','#006AFF','house'],['Redfin red','#A02021','house'],['Waze blue','#33CCFF','car'],['AccuWeather orange','#FF6600','cloud'],
+  ['The Weather Channel blue','#003399','cloud'],['World Health Organization blue','#0093D5','heart'],['American Red Cross red','#ED1B2E','heart'],['Unilever blue','#1F36C7','box'],
+  ['Pfizer blue','#0093D0','heart'],['CVS red','#CC0000','heart'],['Walgreens red','#E31837','heart'],['Accenture purple','#A100FF','briefcase'],
+  ['Macy\'s red','#E21A2C','bag'],['eBay red','#E53238','tag'],['eBay yellow','#F5AF02','tag'],['AliExpress red','#FF4747','bag'],
+  ['Rakuten red','#BF0000','bag'],['Newegg orange','#E05E00','chip'],['Threadless blue','#0099FF','shirt'],['Substack orange','#FF6719','envelope'],
+  ['Bluesky blue','#1185FE','chat'],['Mastodon purple','#6364FF','chat'],['Clubhouse yellow','#FFE450','mic'],['Yandex yellow','#FFCC00','search'],
+  ['Chupa Chups red','#CF103E','choco'],['London Underground blue','#000099','train'],['Deutsche Bahn red','#F01414','train'],['SNCF red','#CA0939','train'],
+  ['Ubuntu orange','#DD4814','laptop'],['Ubuntu purple','#77216F','laptop'],['Fendi yellow','#F9B949','bag'],['Houzz green','#7AC142','house'],
+  ['Trulia green','#5EAB1F','house'],['Imgur green','#85BF25','camera'],['Flickr pink','#FF0084','camera'],['Flickr blue','#0063DC','camera'],
+  ['Zendesk green','#00363D','chat'],['Groupon green','#82B548','tag'],['Instagram pink','#C13584','camera'],['Instagram orange','#F77737','camera'],
+  ['Dunkin\' orange','#FF671F','coffee'],['Dunkin\' pink','#E0218A','coffee'],['Krispy Kreme green','#008A3B','coffee'],['Popeyes orange','#F28C28','bucket'],
+  ['Shake Shack green','#4CB748','burger'],['Barbie pink','#E46FB1','heart'],['Planet Fitness purple','#792981','heart'],['7-Eleven orange','#F4811F','soda'],
+  ['7-Eleven green','#008163','soda'],['Lowe\'s blue','#012169','hammer']
 ];
 
 function rr(x, c, y, w, h, r) { x.beginPath(); x.roundRect ? x.roundRect(c, y, w, h, r) : x.rect(c, y, w, h); }
 function poly(x, pts) { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); }
 function circ(x, a, b, r) { x.beginPath(); x.arc(a, b, r, 0, Math.PI * 2); }
 const ICONS = {
+  shirt(x) { poly(x,[[36,18],[64,18],[88,34],[78,50],[70,45],[70,84],[30,84],[30,45],[22,50],[12,34]]); x.fill(); x.globalCompositeOperation='destination-out'; circ(x,50,16,9); x.fill(); x.globalCompositeOperation='source-over'; },
+  bucket(x) { [[36,30],[50,24],[64,30],[43,36],[57,36]].forEach(([a,b])=>{circ(x,a,b,10);x.fill();}); poly(x,[[24,42],[76,42],[68,86],[32,86]]); x.fill(); x.globalCompositeOperation='destination-out'; poly(x,[[42,50],[48,50],[47,80],[43,80]]); x.fill(); poly(x,[[54,50],[60,50],[57,80],[53,80]]); x.fill(); x.globalCompositeOperation='source-over'; },
+  taco(x) { [[28,44],[40,34],[52,31],[64,35],[74,46]].forEach(([a,b])=>{circ(x,a,b,9);x.fill();}); x.beginPath(); x.arc(50,74,37,Math.PI,0); x.closePath(); x.fill(); x.globalCompositeOperation='destination-out'; x.lineWidth=4; x.beginPath(); x.arc(50,74,31,Math.PI*1.05,Math.PI*1.95); x.stroke(); x.globalCompositeOperation='source-over'; },
+  bottle(x) { rr(x,43,10,14,8,2); x.fill(); poly(x,[[44,20],[56,20],[57,36],[66,48],[66,88],[34,88],[34,48],[43,36]]); x.fill(); x.globalCompositeOperation='destination-out'; x.fillRect(34,56,32,16); x.globalCompositeOperation='source-over'; },
+  motorbike(x) { x.lineWidth=7; circ(x,24,66,13); x.stroke(); circ(x,76,66,13); x.stroke(); poly(x,[[24,64],[36,44],[60,42],[70,50],[56,66]]); x.fill(); x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.moveTo(76,66); x.lineTo(62,30); x.lineTo(52,28); x.stroke(); rr(x,22,38,24,8,4); x.fill(); },
+  wrench(x) { x.save(); x.translate(50,50); x.rotate(.7); rr(x,-7,-14,14,54,6); x.fill(); circ(x,0,-24,18); x.fill(); x.globalCompositeOperation='destination-out'; x.fillRect(-7,-46,14,24); x.restore(); x.globalCompositeOperation='source-over'; },
+  fuel(x) { rr(x,22,18,36,66,5); x.fill(); rr(x,16,80,48,8,2); x.fill(); x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.moveTo(58,48); x.lineTo(68,48); x.lineTo(68,70); x.quadraticCurveTo(74,78,80,70); x.lineTo(80,40); x.lineTo(70,28); x.stroke(); x.globalCompositeOperation='destination-out'; x.fillRect(29,26,22,16); x.globalCompositeOperation='source-over'; },
+  code(x) { x.lineWidth=9; x.lineCap=x.lineJoin='round'; x.beginPath(); x.moveTo(32,28); x.lineTo(12,50); x.lineTo(32,72); x.moveTo(68,28); x.lineTo(88,50); x.lineTo(68,72); x.moveTo(57,22); x.lineTo(43,78); x.stroke(); },
+  cloud(x) { [[34,54,17],[52,42,20],[69,56,15]].forEach(([a,b,r])=>{circ(x,a,b,r);x.fill();}); rr(x,18,54,66,18,9); x.fill(); },
+  cap(x) { poly(x,[[50,20],[92,40],[50,60],[8,40]]); x.fill(); poly(x,[[28,54],[50,65],[72,54],[72,72],[50,82],[28,72]]); x.fill(); x.fillRect(82,42,5,28); },
+  heart(x) { x.beginPath(); x.moveTo(50,84); x.bezierCurveTo(8,54,10,20,34,20); x.bezierCurveTo(44,20,50,28,50,34); x.bezierCurveTo(50,28,56,20,66,20); x.bezierCurveTo(90,20,92,54,50,84); x.fill(); },
+  ticket(x) { rr(x,10,30,80,40,5); x.fill(); x.globalCompositeOperation='destination-out'; circ(x,10,50,8); x.fill(); circ(x,90,50,8); x.fill(); [36,46,56,66].forEach(a=>x.fillRect(64,a-3,3,6)); x.globalCompositeOperation='source-over'; },
+  train(x) { rr(x,26,14,48,58,12); x.fill(); x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.moveTo(36,74); x.lineTo(28,88); x.moveTo(64,74); x.lineTo(72,88); x.stroke(); x.globalCompositeOperation='destination-out'; rr(x,33,24,34,20,4); x.fill(); circ(x,38,58,4.5); x.fill(); circ(x,62,58,4.5); x.fill(); x.globalCompositeOperation='source-over'; },
   tractor(x) { rr(x,40,40,38,20,3); x.fill(); x.lineWidth=5; rr(x,26,20,22,24,3); x.stroke(); x.fillRect(64,24,5,18);
     x.lineWidth=7; circ(x,34,64,16); x.stroke(); circ(x,74,70,9); x.stroke(); circ(x,34,64,4); x.fill(); },
   fries(x) { [[33,24],[41,18],[49,22],[57,16],[65,24]].forEach(([a,b],i)=>{ x.save(); x.translate(a+3,55); x.rotate((i-2)*0.08); x.fillRect(-3,b-55,6,40); x.restore(); });
@@ -582,7 +686,7 @@ const view = { swing: 0, far: 300, off: [0, 0], to: [300, 0, 0], walls: [], stal
 const HULL = []; // points on the outer surface
 function fit() {
   view.stale = false; const wide = W > H, tv = Math.tan((wide ? 30 : 37) * RAD), tan = [tv * W / H, tv], mid = me.rgb ? [50, 0, 0] : [50, 4, -7], pad = me.cube && !me.intro ? 26 : 10, sideL = Math.max(pad, $('read').getBoundingClientRect().left - 2), sideR = Math.max(pad, W - $('tools').getBoundingClientRect().right - 2); // clear of a camera cutout too
-  const walls = ['read', 'matchBtn', 'duel', 'result', 'tools', 'slicer', 'goIn', 'intro', ...(wide ? [] : ['stick'])].map($).filter(e => !e.classList.contains('off') && getComputedStyle(e).display !== 'none').map(e => { const q = e.getBoundingClientRect(); return [q.left - 9, q.top - 9, q.right + 9, q.bottom + 9]; }).filter(q => q[2] - q[0] > 20);
+  const walls = ['read', 'acts', 'duel', 'result', 'tools', 'slicer', 'goIn', 'intro', ...(wide ? [] : ['stick'])].map($).filter(e => !e.classList.contains('off') && getComputedStyle(e).display !== 'none').map(e => { const q = e.getBoundingClientRect(); return [q.left - 9, q.top - 9, q.right + 9, q.bottom + 9]; }).filter(q => q[2] - q[0] > 20);
   const turned = (yaw, pitch) => { const cp = Math.cos(pitch), sp = Math.sin(pitch), sy = Math.sin(yaw), cy = Math.cos(yaw); return HULL.map(h => { const q = me.rgb ? h.at : h.lab, a = q[1] - mid[1], l = q[0] - mid[0], c = mid[2] - q[2]; return [a * cy + c * sy, -a * sy * sp + l * cp + c * cy * sp, a * sy * cp + l * sp - c * cy * cp]; }); };
   const now = view.swing === null ? turned(me.yawTo, me.pitchTo) : [-SWAY, 0, SWAY].flatMap(d => turned(POSE[0] + d, me.pitchTo)), round = Array.from({ length: 12 }, (_, i) => turned(i * Math.PI / 6, me.pitchTo)).flat(), over = Math.min(W, H) * .05;
   const clear = (pts, far, x, y, m, all) => pts.every(p => { const z = p[2] + far; if (z < 1) return false; const u = W / 2 * (1 + p[0] / z / tan[0] + x), v = H / 2 * (1 - p[1] / z / tan[1] - y); return u > (all ? sideL : m) && u < W - (all ? sideR : m) && v > m && v < H - m && !(all && walls.some(q => u > q[0] && u < q[2] && v > q[1] && v < q[3])); });
@@ -656,16 +760,19 @@ function word(t, x, y, { size = 14, weight = 600, color = '#fff', alpha = 1, ali
   }
   ox.globalAlpha = alpha; ox.drawImage(w.c, x - 10 - w.tw * align, y - w.h / 2, w.w, w.h); ox.globalAlpha = 1; return w.tw;
 }
-const BRANDS = [];
+// Every named color you can search. Markers are the ones drawn in the space: when two share a spot, the first one listed stands there for both.
+const ITEMS = [], BRANDS = [];
 for (const [name, hex, icon] of BRAND_LIST) {
-  const rgb = hexToRgb(hex);
-  if (BRANDS.some(b => Math.hypot(...b.rgb.map((v, i) => v - rgb[i])) < 12)) continue; // skip ones that sit on top of another
-  const lab = rgbToLab(rgb), c = document.createElement('canvas'), light = lab[0] > 68, S = 144; c.width = c.height = S; const x = c.getContext('2d');
-  if (icon) { const q = document.createElement('canvas'); q.width = q.height = 100; const y = q.getContext('2d'); y.scale(1, 1); ICONS[icon](Object.assign(y, { fillStyle: '#000', strokeStyle: '#000' })); y.globalCompositeOperation = 'source-in'; y.setTransform(1, 0, 0, 1, 0, 0); y.fillStyle = light ? '#161616' : '#fff'; y.fillRect(0, 0, 100, 100); x.canvas.icon = q; }
-  x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 8; x.beginPath(); x.arc(S / 2, S / 2, 62, 0, 7); x.fillStyle = '#fff'; x.fill(); x.shadowBlur = 0;
-  x.beginPath(); x.arc(S / 2, S / 2, 58, 0, 7); x.fillStyle = hex; x.fill(); const plain = document.createElement('canvas'); plain.width = plain.height = S; plain.getContext('2d').drawImage(c, 0, 0);
-  if (c.icon) x.drawImage(c.icon, S / 2 - 39, S / 2 - 39, 78, 78);
-  BRANDS.push({ name, hex, rgb, lab, badge: c, plain, full: 0, tag: 0 });
+  const rgb = hexToRgb(hex), b = { name, hex, icon, rgb, lab: rgbToLab(rgb), full: 0, tag: 0, seen: 0 };
+  b.star = name.startsWith('Sherwin-Williams'); /* asked for by name: always labeled when in view */ b.host = BRANDS.find(o => Math.hypot(...o.rgb.map((v, i) => v - rgb[i])) < 12); ITEMS.push(b); if (!b.host) BRANDS.push(b);
+}
+const badges = new Map(); // drawn when first needed; the ones not seen for longest are let go
+function art(b) {
+  let a = badges.get(b); if (a) { badges.delete(b); badges.set(b, a); return a; }
+  const c = document.createElement('canvas'), S = 144; c.width = c.height = S; const x = c.getContext('2d');
+  x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 8; x.beginPath(); x.arc(S / 2, S / 2, 62, 0, 7); x.fillStyle = '#fff'; x.fill(); x.shadowBlur = 0; x.beginPath(); x.arc(S / 2, S / 2, 58, 0, 7); x.fillStyle = b.hex; x.fill();
+  if (b.icon) { const q = document.createElement('canvas'); q.width = q.height = 100; const y = q.getContext('2d'); ICONS[b.icon](Object.assign(y, { fillStyle: '#000', strokeStyle: '#000' })); y.globalCompositeOperation = 'source-in'; y.setTransform(1, 0, 0, 1, 0, 0); y.fillStyle = b.lab[0] > 68 ? '#161616' : '#fff'; y.fillRect(0, 0, 100, 100); x.drawImage(q, S / 2 - 39, S / 2 - 39, 78, 78); }
+  if (badges.size > 70) badges.delete(badges.keys().next().value); badges.set(b, c); return c;
 }
 let hits = [];
 const hid = p => { const d = cam.pos.map((v, i) => v - p[i]), n = Math.hypot(...d); for (const s of [2, 5, 12, 26, 50, 80]) if (holds(p.map((v, i) => v + d[i] / n * s), -.002)) return true; return false; }; // is an edge round the back of the solid?
@@ -686,6 +793,7 @@ function drawCube(w) { // the RGB cube's edges, which curve in CIELAB
   ox.globalAlpha = 1;
 }
 let boxes = [];
+function edgeArrow(s) { let dx = s[0] - W / 2, dy = s[1] - H / 2; if (s[2] < 0) { dx = -dx; dy = -dy; } const n = Math.hypot(dx, dy) || 1, R = Math.min(W, H) * .36; ox.save(); ox.translate(W / 2 + dx / n * R, H / 2 + dy / n * R); ox.rotate(Math.atan2(dy, dx)); ox.beginPath(); ox.moveTo(-6, -11); ox.lineTo(6, 0); ox.lineTo(-6, 11); ox.lineCap = ox.lineJoin = 'round'; ox.lineWidth = 7; ox.strokeStyle = 'rgba(0,0,0,.4)'; ox.stroke(); ox.lineWidth = 3.5; ox.strokeStyle = '#fff'; ox.stroke(); ox.restore(); } // points at something off the screen
 const hidden = p => { for (let i = 1; i < 60; i++) { const t = i / 60; if (holds(cam.pos.map((v, j) => v + (p[j] - v) * t))) return true; } return false; }; // is the solid in front of this point?
 function drawOver(dt = 0) {
   ox.setTransform(dpr, 0, 0, dpr, 0, 0); ox.clearRect(0, 0, W, H);
@@ -698,31 +806,41 @@ function drawOver(dt = 0) {
   if (me.cube && !me.intro) drawCube(w);
   if (out && !me.intro) { const s = toScreen(posOf(me.lab)); boxes.push([s[0] - 16, s[1] - 14, s[0] + 16, s[1] + 34]); }
   const list = []; hits = [];
-  if (me.brands) for (const b of BRANDS) { const s = toScreen(placed(b)); if (s[2] > 3 && s[0] > -80 && s[0] < W + 80 && s[1] > -50 && s[1] < H + 50 && sliceHas(b.lab)) list.push({ b, s }); else b.tag = b.full = 0; }
-  list.sort((p, q) => p.s[2] - q.s[2]); // nearest first: they keep their icon and name, the ones behind them step back to a dot
-  const kept = [], most = me.intro ? 0 : out ? (small ? 6 : 16) : (small ? 9 : 14); let named = 0; const k = ease(dt, 9);
+  const pin = me.find && !me.intro ? me.find : null, ps = pin && toScreen(placed(pin)), here = pin && Math.hypot(...posOf(me.lab).map((v, i) => v - placed(pin)[i])) < 2.5;
+  if (pin) boxes.push([ps[0] - 70, ps[1] - 22, ps[0] + 70, ps[1] + 46]);
+  if (me.brands) for (const b of BRANDS) { if (pin && (b === pin || b === pin.host)) continue; const s = toScreen(placed(b)); if (s[2] > 3 && s[0] > -80 && s[0] < W + 80 && s[1] > -50 && s[1] < H + 50 && sliceHas(b.lab)) list.push({ b, s }); else b.tag = b.full = 0; }
+  list.sort((p, q) => p.s[2] - q.s[2]); if (list.length > 280) list.length = 280; // nearest first: they keep their icon and name, the ones behind them step back to a dot
+  const kept = [], cells = new Set(), cell = out ? small ? 15 : 12 : 7, most = me.intro ? 0 : out ? (small ? 6 : 16) : (small ? 9 : 14); let named = 0; const k = ease(dt, 9);
   for (const it of list) {
     const { b, s } = it, d = s[2], big = out ? (small ? 4.5 : 6.5) : clamp(focal * 1.9 / d, 5, 30);
     it.al = out ? 1 - cam.skin * clamp((d - view.far + 15) / 45, 0, 1) : clamp(Math.exp(-(d - 14) / 48) * 1.15, 0, 1) * clamp((d - 3) / 5, 0, 1);
     const free = !out && big > 8.5 && !kept.some(o => Math.hypot(o[0] - s[0], o[1] - s[1]) < o[2] + big * .75);
     it.free = free; it.big = big; if (free) { kept.push([s[0], s[1], big]); boxes.push([s[0] - big, s[1] - big, s[0] + big, s[1] + big - 1]); }
+    const spot = (s[0] / cell | 0) + ' ' + (s[1] / cell | 0), first = b.star || !cells.has(spot); cells.add(spot); b.seen += ((free || first ? 1 : 0) - b.seen) * k; it.al *= b.seen; // where dots pile up, one stands for the rest
     b.full += ((free ? 1 : 0) - b.full) * k; it.r = out ? big : 4.5 + (big - 4.5) * b.full;
   }
-  for (const it of list) {
+  for (const it of list.filter(q => q.b.star).concat(list.filter(q => !q.b.star))) {
     const { b, s, big, free } = it; let tag = 0; const size = out ? 13 : big > 20 ? 17 : big > 13 ? 15 : 14, y = s[1] + it.r + size * .72 + 1;
-    if (named < most && it.al > .2 && (out || free)) { const tw = b.name.length * size * .235 + 5, box = [s[0] - tw, y - size * .6, s[0] + tw, y + size * .6]; if (!boxes.some(o => o[0] < box[2] && o[2] > box[0] && o[1] < box[3] && o[3] > box[1])) { boxes.push(box); named++; tag = 1; } }
+    if ((named < most || b.star) && it.al > .2 && (out || free)) { const tw = b.name.length * size * .235 + 5, box = [s[0] - tw, y - size * .6, s[0] + tw, y + size * .6]; if (!boxes.some(o => o[0] < box[2] && o[2] > box[0] && o[1] < box[3] && o[3] > box[1])) { boxes.push(box); named++; tag = 1; } }
     b.tag += (tag - b.tag) * k; it.y = y; it.size = size; if (it.al > .1) hits.push([s[0], s[1], Math.max(22, it.r + 6), b]);
   }
   for (const it of list.slice().reverse()) {
     const { b, s, r } = it; if (it.al < .06) continue; const q = r * 144 / 116;
-    ox.globalAlpha = it.al * (out ? 1 : .55 + .45 * b.full); if (r > 8) ox.drawImage(b.full > .5 ? b.badge : b.plain, s[0] - q, s[1] - q, q * 2, q * 2); else { ox.beginPath(); ox.arc(s[0], s[1], r, 0, 7); ox.fillStyle = b.hex; ox.fill(); ox.lineWidth = 1.25; ox.strokeStyle = '#fff'; ox.stroke(); }
+    ox.globalAlpha = it.al * (out ? 1 : .55 + .45 * b.full); if (r > 8) ox.drawImage(art(b), s[0] - q, s[1] - q, q * 2, q * 2); else { ox.beginPath(); ox.arc(s[0], s[1], r, 0, 7); ox.fillStyle = b.hex; ox.fill(); ox.lineWidth = 1.25; ox.strokeStyle = '#fff'; ox.stroke(); }
   }
   for (const it of list) if (it.b.tag > .03 && !me.intro) word(it.b.name, it.s[0], it.y, { size: it.size, alpha: it.b.tag * Math.min(1, it.al * 1.4) });
   ox.globalAlpha = 1;
+  if (pin) { // the brand you searched for: always marked, whatever else is switched off
+    const mark = (x, y, r, t) => { const q = r * 144 / 116; ox.drawImage(art(pin), x - q, y - q, q * 2, q * 2); ox.beginPath(); ox.arc(x, y, r + 6, 0, 7); ox.lineWidth = 5; ox.strokeStyle = 'rgba(0,0,0,.35)'; ox.stroke(); ox.lineWidth = 2.5; ox.strokeStyle = '#fff'; ox.stroke(); word(pin.name, x, y + r + 21, { size: t }); hits.push([x, y, r + 14, pin]); };
+    if (here && !out) { word(pin.name, W / 2, H / 2 + 26, { size: 16 }); ox.beginPath(); ox.arc(W / 2, H / 2, 12, 0, 7); ox.lineWidth = 4.5; ox.strokeStyle = 'rgba(0,0,0,.3)'; ox.stroke(); ox.lineWidth = 2; ox.strokeStyle = '#fff'; ox.stroke(); }
+    else if (here) word(pin.name, ps[0], ps[1] + 40, { size: 15 });
+    else if (ps[2] > 1 && ps[0] > 0 && ps[0] < W && ps[1] > 0 && ps[1] < H) mark(ps[0], ps[1], out ? 11 : clamp(focal * 1.9 / ps[2], 12, 34), 16);
+    else if (!out) edgeArrow(ps);
+  }
   if (game.on && game.close) { // the target ring
     const s = toScreen(posOf(game.target)), pulse = 1 + (calm ? 0 : Math.sin(performance.now() / 260) * .04);
     if (s[2] > .2) { const r = Math.min(H * .11, Math.max(9, focal * 1.1 / s[2])) * pulse; ox.beginPath(); ox.arc(s[0], s[1], r, 0, 7); ox.lineWidth = 4.5; ox.strokeStyle = 'rgba(0,0,0,.3)'; ox.stroke(); ox.lineWidth = 2; ox.strokeStyle = '#fff'; ox.stroke(); }
-    if (s[2] <= .2 || s[0] < 0 || s[0] > W || s[1] < 0 || s[1] > H) { let dx = s[0] - W / 2, dy = s[1] - H / 2; if (s[2] < 0) { dx = -dx; dy = -dy; } const n = Math.hypot(dx, dy) || 1, R = Math.min(W, H) * .36; ox.save(); ox.translate(W / 2 + dx / n * R, H / 2 + dy / n * R); ox.rotate(Math.atan2(dy, dx)); ox.beginPath(); ox.moveTo(-6, -11); ox.lineTo(6, 0); ox.lineTo(-6, 11); ox.lineCap = ox.lineJoin = 'round'; ox.lineWidth = 7; ox.strokeStyle = 'rgba(0,0,0,.4)'; ox.stroke(); ox.lineWidth = 3.5; ox.strokeStyle = '#fff'; ox.stroke(); ox.restore(); }
+    if (s[2] <= .2 || s[0] < 0 || s[0] > W || s[1] < 0 || s[1] > H) edgeArrow(s);
   }
   if (game.burst) { // a ring opens when you match
     const t = (performance.now() - game.burst) / 700; if (t > 1 || calm) game.burst = 0; else { ox.globalAlpha = (1 - t) * .8; ox.lineWidth = 6 * (1 - t) + 1; ox.strokeStyle = '#fff'; ox.beginPath(); ox.arc(W / 2, H / 2, H * .11 + (1 - (1 - t) ** 3) * Math.max(W, H) * .6, 0, 7); ox.stroke(); ox.globalAlpha = 1; }
@@ -757,12 +875,16 @@ const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent
 const off = (id, v) => $(id).classList.toggle('off', v);
 const inkOn = lab => lab[0] > 62 ? '#161616' : '#fff';
 const lch = ([L, a, b]) => { const C = Math.hypot(a, b); return [L, C, C < .5 ? null : mod(Math.atan2(b, a) / RAD, 360)]; };
+function closest(n) { // the plain distance picks a few, the slower exact one ranks them
+  const few = []; for (const b of ITEMS) { const d = (b.lab[0] - me.lab[0]) ** 2 * 2 + (b.lab[1] - me.lab[1]) ** 2 + (b.lab[2] - me.lab[2]) ** 2; if (few.length < n * 2 + 6 || d < few[few.length - 1][1]) { let i = few.length; while (i && few[i - 1][1] > d) i--; few.splice(i, 0, [b, d]); if (few.length > n * 2 + 6) few.pop(); } }
+  return few.map(([b]) => [b, de2000(me.lab, b.lab)]).sort((p, q) => p[1] - q[1]).slice(0, n);
+}
 function readout() {
   const rgb = labToRgb(me.lab), css = `rgb(${rgb})`;
   if (game.on) { const s = $('pM').style; s.background = css; s.color = inkOn(me.lab); put('mRgb', rgb.join('  ')); me.lab.forEach((v, i) => { put('m' + i, num(v)); const d = v - game.target[i]; put('d' + i, Math.abs(d) < .05 ? '0.0' : (d > 0 ? '+' : '') + num(d)); }); return; }
   $('sw').style.background = css;
-  if (!me.brands) { put('near', rgbToHex(rgb)); put('nearD', ''); } else { let best = null, d = 1e9; for (const b of BRANDS) { const e = de2000(me.lab, b.lab); if (e < d) { d = e; best = b; } }
-  put('near', d <= 1 ? best.name : `Near ${best.name}`); put('nearD', d <= 1 ? '' : 'ΔE ' + Math.round(d)); }
+  const at = me.find && de2000(me.lab, me.find.lab) <= 1 ? me.find : null, one = at ? [at, 0] : me.brands ? closest(1)[0] : null;
+  put('near', !one ? rgbToHex(rgb) : one[1] <= 1 ? one[0].name : `Near ${one[0].name}`); put('nearD', one && one[1] > 1 ? 'ΔE ' + Math.round(one[1]) : '');
   const c = lch(me.lab); rgb.forEach((v, i) => { put('r' + i, String(v)); put('b' + i, num(me.lab[i])); }); put('c0', num(c[0])); put('c1', num(c[1])); put('c2', c[2] === null ? 'none' : Math.round(c[2]) % 360 + '°');
 }
 
@@ -774,13 +896,13 @@ function pickTarget() {
 function startMatch(fixed) {
   const [lab, rgb] = fixed ? [rgbToLab(fixed), fixed] : pickTarget(), d = de2000([50, 0, 0], lab);
   Object.assign(game, { on: true, target: lab, rgb, t0: 0, t: 0, close: false, de: d, from: d, burst: 0 });
-  leaveIntro(); panel(false); Object.assign(me, { lab: [50, 0, 0], v: [0, 0, 0], glide: null, pitchTo: 0, zoomTo: 0 }); if (slice.on) resetSlice();
+  leaveIntro(); panel(false); Object.assign(me, { find: null, lab: [50, 0, 0], v: [0, 0, 0], glide: null, pitchTo: 0, zoomTo: 0 }); if (slice.on) resetSlice();
   const s = $('pT').style; s.background = `rgb(${rgb})`; s.color = inkOn(lab); put('tRgb', rgb.join('  ')); lab.forEach((v, i) => put('t' + i, num(v)));
   off('result', true); layout(); hideTip();
 }
 function layout() { // everything sits along the edges; the middle stays yours
   const done = !$('result').classList.contains('off'), slicing = !$('slicer').classList.contains('off'); document.body.classList.toggle('playing', game.on);
-  for (const id of ['tools', 'stick']) off(id, me.intro); off('map', me.intro || slicing); views(false); document.body.classList.toggle('card', done); for (const id of ['read', 'duel']) off(id, me.intro || done); off('matchBtn', me.intro || done || game.on); off('goIn', me.intro || slicing); view.stale = true;
+  for (const id of ['tools', 'stick']) off(id, me.intro); off('map', me.intro || slicing); views(false); document.body.classList.toggle('card', done); for (const id of ['read', 'duel']) off(id, me.intro || done); off('acts', me.intro || done || game.on); if (me.intro || done || game.on) finder(false); off('goIn', me.intro || slicing); view.stale = true;
 }
 function stopMatch() { game.on = false; layout(); }
 function matchTick(moving) {
@@ -879,7 +1001,30 @@ $('flipBtn').addEventListener('click', () => { me.flip = !me.flip; store.set('fl
 // on small screens the view switches fold into one button
 function views(open) { document.body.classList.toggle('viewing', open); $('viewBtn').setAttribute('aria-expanded', open); }
 $('viewBtn').onclick = () => views(!document.body.classList.contains('viewing'));
-addEventListener('pointerdown', e => { if (!e.target.closest?.('#views,#viewBtn')) views(false); }, true);
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#views,#viewBtn')) views(false); if (!e.target.closest?.('#find,#findBtn')) finder(false); }, true);
+// search: a name takes you to its color and keeps it marked, until you search again or start a match
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f'’.!]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9#+]+/g, ' ').trim();
+for (const b of ITEMS) { b.key = ' ' + plain(b.name); b.run = b.key.replaceAll(' ', ''); b.first = b.key.split(' ').slice(1, -1).map(w => w[0]).join(''); }
+function lookUp(t) {
+  const p = plain(t), run = p.replaceAll(' ', ''), parts = p.split(' '), hex = run.replace('#', ''); if (!p) return closest(12).map(q => q[0]);
+  const got = []; for (const b of ITEMS) { const s = b.key.startsWith(' ' + p) ? 0 : b.run.startsWith(run) ? 1 : parts.every(w => b.key.includes(' ' + w)) ? 2 : run.length > 1 && b.first === run ? 2 : b.run.includes(run) ? 3 : hex.length > 2 && b.hex.slice(1).toLowerCase().startsWith(hex) ? 4 : -1; if (s >= 0) got.push([s, b]); }
+  return got.sort((x, y) => x[0] - y[0] || (x[1].name < y[1].name ? -1 : 1)).slice(0, 60).map(x => x[1]);
+}
+let found = [];
+function showFound() {
+  const t = $('q').value; found = lookUp(t); put('foundT', !plain(t) ? 'Closest to you' : found.length ? '' : 'No brand here by that name'); $('foundT').hidden = !$('foundT').textContent; $('found').scrollTop = 0;
+  $('found').replaceChildren(...found.map(b => { const e = document.createElement('button'), i = document.createElement('i'); i.style.background = b.hex; e.append(i, b.name); e.onclick = () => goFind(b); return e; }));
+}
+function goFind(b) { me.find = b; view.swing = null; finder(false); hideTip(); glideTo(b); }
+function finder(open) {
+  if (document.body.classList.contains('finding') === open) return; document.body.classList.toggle('finding', open); off('find', !open); $('findBtn').setAttribute('aria-expanded', open);
+  if (open) { keys.clear(); views(false); $('q').value = ''; $('q').placeholder = `Search ${ITEMS.length} brand colors`; roomLeft(); showFound(); $('q').focus({ preventScroll: true }); } else $('q').blur();
+}
+const VV = window.visualViewport, roomLeft = () => { const s = $('find').style; s.setProperty('--room', Math.round(VV ? VV.height : innerHeight) + 'px'); s.setProperty('--down', Math.round(VV ? VV.offsetTop : 0) + 'px'); }; // what the phone's keyboard leaves
+if (VV) for (const t of ['resize', 'scroll']) VV.addEventListener(t, roomLeft);
+$('findBtn').onclick = () => finder(true); $('findClose').onclick = () => finder(false); $('q').oninput = showFound;
+$('q').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') finder(false); else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (found[0] && plain($('q').value)) goFind(found[0]); } else if (e.key === 'ArrowDown') { e.preventDefault(); $('found').firstElementChild?.focus(); } });
+$('found').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') finder(false); else if (d) { e.preventDefault(); const n = d > 0 ? document.activeElement.nextElementSibling : document.activeElement.previousElementSibling; (n || (d < 0 ? $('q') : null))?.focus(); } if (e.key !== 'Tab') e.stopPropagation(); });
 // full screen gives a phone held sideways its height back; hidden where the browser has none
 const FS = document.documentElement, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
 $('fullBtn').hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -932,11 +1077,13 @@ const held = new Map(); let tapped = -1e9;
 addEventListener('pointerdown', e => { const b = e.pointerType !== 'mouse' && e.target.closest?.('button'); if (b) held.set(e.pointerId, [b, e.clientX, e.clientY]); }, true);
 addEventListener('pointercancel', e => held.delete(e.pointerId), true);
 addEventListener('pointerup', e => { const h = held.get(e.pointerId); if (!h) return; held.delete(e.pointerId); tapped = performance.now(); if (Math.hypot(e.clientX - h[1], e.clientY - h[2]) < 20) h[0].click(); }, true);
+addEventListener('touchend', e => { if (performance.now() - tapped < 60 && e.cancelable) e.preventDefault(); }, { capture: true, passive: false }); // so the search field keeps the focus its button gave it
 addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() - tapped < 700) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // the browser's own click for that tap
 const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'];
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape') { if (game.on) stopMatch(); else if (!$('result').classList.contains('off')) $('rFree').click(); else if (document.body.classList.contains('viewing')) views(false); else panel(false); return; }
+  if (e.key === '/' && !$('acts').classList.contains('off')) { e.preventDefault(); finder(true); return; }
   if (me.intro || !MOVE.includes(e.code) || (document.activeElement?.tagName === 'BUTTON' && e.code === 'Space')) return;
   e.preventDefault(); keys.add(e.code); if (!e.code.startsWith('Shift')) hideTip();
 });
@@ -974,9 +1121,9 @@ function frame(now) {
   step(dt); drawWorld(); drawOver(dt); readout(); drawMap();
   slow += ms > 24 ? 1 : 0; if (++seen === 40) { const was = scale; if (!lock && slow > 24 && scale > .45) scale = Math.max(.4, scale * .78); if (scale !== was) resize(); seen = slow = 0; } // slower phones get a softer picture, not a slower one
 }
-for (const id of ['read', 'duel', 'tools', 'map', 'goIn', 'stick', 'matchBtn', 'slicer', 'result', 'tip']) off(id, true);
+for (const id of ['read', 'duel', 'tools', 'map', 'goIn', 'stick', 'acts', 'find', 'slicer', 'result', 'tip']) off(id, true);
 if (gl) { setup(); resize(); applySlice(); layout(); fit(); view.far = view.to[0]; view.off = view.to.slice(1); aim(); (document.fonts ? Promise.all(['500 14px Plex', '600 14px Plex'].map(f => document.fonts.load(f))) : Promise.resolve()).then(() => words.clear()); requestAnimationFrame(t => { last = t; frame(t); }); }
-window.colorFlight = { me, game, slice, cam, view, HULL, startMatch, toScreen, posOf, BRANDS, labToRgb, rgbToLab, de2000, step, applySlice, sharp(v) { lock = true; scale = v; resize(); }, parts: { drawWorld, drawOver, readout, drawMap } }; // for testing
+window.colorFlight = { me, game, slice, cam, view, HULL, startMatch, toScreen, posOf, BRANDS, ITEMS, lookUp, labToRgb, rgbToLab, de2000, step, applySlice, sharp(v) { lock = true; scale = v; resize(); }, parts: { drawWorld, drawOver, readout, drawMap } }; // for testing
 }
 </script>
 </body>

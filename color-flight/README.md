@@ -9,7 +9,7 @@ Fly through every color a screen can show, in CIELAB or as an RGB cube. It runs 
 - **Fly on a computer:** W A S D to fly, E and Q for up and down, Shift for speed, drag to look, scroll to zoom.
 - **Match a color:** fly from gray to the target. The clock starts on your first move, and you match at a CIEDE2000 difference of 1 or less.
 - **Slice:** cut the shape by lightness, chroma and hue.
-- **Brands:** tap a brand's marker to glide to its color.
+- **Brands:** tap a brand's marker to glide to its color, or use the search button beside Match a color. On a computer, the / key opens the search.
 
 Your best times and the Flip look setting stay in your own browser.
 

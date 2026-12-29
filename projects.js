@@ -43,7 +43,7 @@ const PROJECTS = [
     name: "Color Flight",
     kind: "Web game",
     text: "Fly through every color a screen can show, find famous brand colors, then race the clock to match one.",
-    stage: 3,
+    stage: 4,
     link: "/color-flight/",
     button: "Fly in",
     color: "#a566e0",
