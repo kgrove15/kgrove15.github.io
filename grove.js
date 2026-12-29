@@ -21,6 +21,7 @@ let uid = 0;
 /* ---------- small things, each about 26 units wide and centered on 0,0 ---------- */
 const starPath = "M0 -13L3.8 -4.6L12.9 -3.8L6 2.3L8.1 11.2L0 6.5L-8.1 11.2L-6 2.3L-12.9 -3.8L-3.8 -4.6Z";
 const star = c => shape(starPath, c, `stroke="${c}" stroke-width="3" stroke-linejoin="round"`);
+const ball = c => disc(0, 0, 12, c) + shape("M-10.6 5.6A12 12 0 0 0 11.6 3A14 14 0 0 1 -10.6 5.6Z", dark(c, .35)) + oval(4, -5.5, 4, 2.6, "#fff", 'opacity=".75" transform="rotate(35 4 -5.5)"');
 const duck = (flip, c = "#ffd84a") => `<g transform="scale(${flip ? -1 : 1} 1)">`
   + shape("M-15 -4C-12 -3 -9 -3 -6 -3.500C-2 -4 3 -3 6 -5C11 -5 13 0 11 4C9 9 3 10 -3 10C-10 10 -14 5 -15 -4Z", c)
   + shape("M-14 1C-11 7 -2 8 3 7C8 6.500 11 4 11.600 1.500C11 8 4 10 -3 10C-9 10 -13 6 -14 1Z", dark(c, .16))
@@ -29,6 +30,7 @@ const duck = (flip, c = "#ffd84a") => `<g transform="scale(${flip ? -1 : 1} 1)">
 const cube = c => shape("M0 -14L12 -7L0 0L-12 -7Z", light(c, .5)) + shape("M-12 -7L0 0V14L-12 7Z", c) + shape("M12 -7L0 0V14L12 7Z", dark(c, .28));
 const bread = shape("M-12 1C-16 -9 -7 -12 0 -11C7 -12 16 -9 12 1L11 11H-11Z", "#c98a45") + shape("M-9 0C-12 -7 -6 -9 0 -8C6 -9 12 -7 9 0L8.500 8.500H-8.500Z", "#ffe2a8");
 const FRUIT = {
+  balls: i => ball(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff"][i % 5]),
   colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
   stars: i => star(["#ffd84a", "#ffffff"][i % 2]),
   ducks: () => bread
@@ -64,6 +66,13 @@ const treeSvg = (p, big) => `<svg viewBox="0 0 160 200" aria-hidden="true">${tre
 /* ---------- card pictures, on a 400 by 236 sheet ---------- */
 const sparkle = (x, y, s, c = "#fff") => at(x, y, s, shape("M0 -10C1.500 -2.500 2.500 -1.500 10 0C2.500 1.500 1.500 2.500 0 10C-1.500 2.500 -2.500 1.500 -10 0C-2.500 -1.500 -1.500 -2.500 0 -10Z", c));
 const SCENE = {
+  balls(c) {
+    const k = ["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff", "#ffffff"];
+    const pile = [[18, 214, 30], [72, 222, 26], [118, 210, 32], [276, 216, 30], [330, 208, 32], [386, 214, 30], [44, 168, 22], [90, 172, 20], [312, 160, 21], [360, 164, 24], [8, 172, 16], [398, 170, 14], [172, 226, 24], [232, 228, 22], [66, 134, 14], [340, 128, 13]];
+    return shape("M0 236V120C60 96 120 130 200 116S340 100 400 124V236Z", dark(c, .4)) + pile.map(([x, y, r], i) => at(x, y, r / 12, ball(k[i % 6]))).join("")
+      + disc(202, 146, 74, "#fff", 'opacity=".14"') + at(202, 146, 5.200, ball("#ff6b57")) + at(202, 146, 2.300, star("#ffe07a"))
+      + at(88, 52, 1.500, ball("#ffd23f")) + at(306, 60, 1.900, ball("#5fe0a0")) + at(248, 30, 1, ball("#ff9ed0")) + line("M88 8V24M306 6V28M248 2V12", "#fff", 4, 'opacity=".5"');
+  },
   ducks(c) {
     const wave = (x, y, w) => line(`M${x} ${y}q${w / 4} -6 ${w / 2} 0t${w / 2} 0`, "#fff", 3, 'opacity=".55"');
     return box(0, 0, 400, 80, 0, "#c9f1e4") + shape("M0 80V52C40 34 90 58 140 46S250 30 300 50S370 40 400 52V80Z", "#58b27a") + box(0, 78, 400, 158, 0, c) + shape("M0 78H400V96C300 88 120 104 0 92Z", light(c, .4))
@@ -129,6 +138,7 @@ const n = Math.max(1, list.length), across = most => { const c = Math.min(most, 
 const [phone, tablet, wide] = [across(3), across(n > 5 ? 4 : 5), across(8)];
 const few = n <= 3;
 document.querySelector("header").classList.toggle("few", few);
+if (n === 3) { document.querySelector("header").classList.add("three"); $("cards").className = "three"; }
 document.querySelector("header").style.cssText = `--c1:${phone[0]};--r1:${phone[1]};--c2:${tablet[0]};--r2:${tablet[1]};--c3:${wide[0]};--r3:${wide[1]}`;
 const hill = (cls, d, c) => `<svg class="${cls}" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`;
 // With only a few projects, a quiet wood and a meadow fill in around their trees.

@@ -21,7 +21,7 @@
    button  The words on the button, such as "Play it".
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
-   art     The picture: "ducks", "colors" or "stars". Use "stars" for
+   art     The picture: "ducks", "colors", "balls" or "stars". Use "stars" for
              anything new.
    ============================================================ */
 
@@ -49,5 +49,17 @@ const PROJECTS = [
     color: "#a566e0",
     tree: "pine",
     art: "colors"
+  },
+  {
+    id: "ball-pit-meltdown",
+    name: "Ball Pit Meltdown",
+    kind: "Web game",
+    text: "Drop balls, match two of the same and watch them fuse into something bigger.",
+    stage: 4,
+    link: "/ball-pit-meltdown/",
+    button: "Drop in",
+    color: "#5b7cf0",
+    tree: "tall",
+    art: "balls"
   }
 ];

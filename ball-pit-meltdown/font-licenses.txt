@@ -1,0 +1,3 @@
+The game uses two fonts, both under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Lilita One: Copyright (c) 2011 Juan Montoreano, with Reserved Font Name Lilita.
+Nunito: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito).

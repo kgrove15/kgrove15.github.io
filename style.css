@@ -39,7 +39,7 @@ header{--r:176px;--cols:var(--c1);--rows:var(--r1);position:relative;isolation:i
 .hello{padding-top:26px;padding-bottom:34px}
 h1{font-size:clamp(30px,9.7vw,38px)}
 .hello p{margin-top:12px;max-width:31em;font-size:clamp(17px,1.7vw,20px)}
-.sky{position:absolute;inset:0;z-index:-1}
+.sky{position:absolute;inset:0 0 -1px;z-index:-1}
 .sky svg{position:absolute;left:0;width:100%}
 .sky .orb{left:auto;right:22%;bottom:calc(var(--r)*(var(--rows) - .28) + 14px);width:120px}
 .sky .stars{top:0;height:62%;opacity:var(--star)}
@@ -153,4 +153,18 @@ header.few{--r:276px}
   .few .sky .far{bottom:calc(var(--r)*.2);height:calc(var(--r)*.25)}
   .few .sky .meadow{height:calc(var(--r)*.2)}
 }
+/* Exactly three projects: three trees in a row, and cards that fill their row */
+header.three{--r:clamp(200px,41vw + 72px,276px)}
+.three .hello{padding-bottom:26px}
+@media(max-width:599px){.three #grove span{font-size:14px;padding:6px 7px}}
+@media(min-width:600px){
+  header.three{--r:clamp(196px,min(100svh - 104px,max(300px,22vw + 60px)),460px)}
+  .three .hello{padding-bottom:0}
+  .three .hero{min-height:var(--r)}
+}
+@media(min-width:680px) and (max-width:999px){
+  #cards.three article:last-child{flex-basis:100%;grid-template:auto/minmax(0,1fr) minmax(0,1fr)}
+  #cards.three article:last-child .pic svg{height:100%}
+}
+@media(min-width:1000px){#cards.three article{flex-basis:300px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
