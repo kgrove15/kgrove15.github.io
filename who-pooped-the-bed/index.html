@@ -49,7 +49,7 @@ const FACES=[["Special Elite","400","data:font/woff2;base64,d09GMgABAAAAAM8YABAA
 (()=>{
 // ---- logic.js
 // The case: who was where at two o'clock, what each room looked like, and what each suspect says about it.
-// Suspects are 0 to 4, the five seated for this case (see cast.js). Rooms 0 kitchen, 1 parlor, 2 laundry, 3 hall, 4 the bed.
+// Suspects are 0 to 4, the five seated for this case (see cast.js). Rooms are 0 to 3, the four this case uses (see rooms.js), and 4 is the bed.
 // Each room has three things: the first two last (a photo shows them), the third is a sound (a photo can't).
 const ROOMS=['kitchen','parlor','laundry','hall','bed'];
 const THINGS=[['jar','window','tap'],['lamp','picture','radio'],['basket','soap','dryer'],['vase','rug','phone']];
@@ -129,7 +129,7 @@ function solve(k){const fit=[];
     if(ok)fit.push(p)}
   return fit}
 // A case is dealt only when exactly one line-up of all five fits.
-function deal(seed,cast=[0,1,2,3,4]){const r=rngOf(seed),T=tracesOf(cast);for(let i=1;;i++){const c=draw(r,T);if(c&&solve(learn(c)).length===1){c.seed=seed;c.tries=i;return c}}}
+function deal({seed,cast,marks}){const r=rngOf(seed),T=tracesOf(cast,marks);for(let i=1;;i++){const c=draw(r,T);if(c&&solve(learn(c)).length===1){c.seed=seed;c.tries=i;return c}}}
 
 // ---- text.js
 // Every line in the game, but for the five newer suspects in cast.js. Suspect order: Earl, Vivienne, Nibs, Walt, Dolores.
@@ -424,22 +424,27 @@ function poop(p,m){const c='#8a5530';p.s(S([[-58,0],[-64,-16],[-44,-32],[44,-32]
 const WALL={kitchen:'#6f9a8c',parlor:'#8c4a45',laundry:'#7f98a8',hall:'#a48a55'},FLOOR={kitchen:'#c9bf9f',parlor:'#5e3a26',laundry:'#a9aca3',hall:'#74492c'};
 const SPOT={kitchen:{jar:[262,262,1,[238,404]],window:[160,170,1],tap:[352,262,1]},parlor:{lamp:[356,394,1.08],picture:[172,160,1.05],radio:[240,326,1]},laundry:{basket:[236,412,1],soap:[156,318,.95],dryer:[348,372,1.12]},hall:{vase:[352,262,1,[322,398]],rug:[206,424,1],phone:[196,190,.95]}};
 const STY=['earl','viv','nibs','walt','dolores'];
-function shellOf(p,room,x0,x1,y1,floor=330){const D=p.st==='dolores',w=D?{kitchen:'#13b5b1',parlor:'#ff3d8b',laundry:'#7b4fd0',hall:'#ff7a2f'}[room]:WALL[room],f=D?{kitchen:'#f6a8c8',parlor:'#7b4fd0',laundry:'#f6a8c8',hall:'#ffd23f'}[room]:p.st==='viv'&&room!=='kitchen'?'#a9a2b4':FLOOR[room],W=x1-x0;
+function shellOf(p,room,x0,x1,y1,floor=330){const D=p.st==='dolores',X=ROOMS_MORE.find(r=>r.name===room),w=D?X?X.loud[0]:{kitchen:'#13b5b1',parlor:'#ff3d8b',laundry:'#7b4fd0',hall:'#ff7a2f'}[room]:WALL[room],f=D?X?X.loud[1]:{kitchen:'#f6a8c8',parlor:'#7b4fd0',laundry:'#f6a8c8',hall:'#ffd23f'}[room]:p.st==='viv'&&room!=='kitchen'?'#a9a2b4':FLOOR[room],W=x1-x0;
   p.s(R(x0,-400,W,floor+400),w,{flat:1,ln:false,wall:1});
   if(room==='parlor'){for(let x=Math.floor(x0/42)*42;x<x1;x+=42)p.s(R(x,-400,16,floor+400),D?'#f6a8c8':'#7c3d3a',{flat:1,ln:false,wall:1})}
   if(room==='kitchen'){p.s(R(x0,214,W,floor-214),'#e2dcc4',{flat:1,ln:false,wall:1});for(let x=Math.floor(x0/30)*30;x<x1;x+=30)p.l([[x,214],[x,floor]],'#b3ab8c',1.5);for(let y=243;y<floor;y+=29)p.l([[x0,y],[x1,y]],'#b3ab8c',1.5)}
   if(room==='hall'){p.s(R(x0,236,W,floor-236),D?'#0d6e78':'#6b4327',{flat:1,ln:false,wall:1});p.s(R(x0,230,W,9),'#8d5d38',{flat:1,thin:1,wall:1});for(let x=Math.floor(x0/62)*62;x<x1;x+=62)p.s(R(x+8,250,46,62),D?'#13b5b1':'#7d5030',{thin:1,wall:1})}
   if(room==='laundry')for(let y=-392;y<floor;y+=36)p.l([[x0,y],[x1,y]],'#6b8494',1.5);
+  if(room==='bathroom'){p.s(R(x0,206,W,floor-206),D?'#b5e3d8':'#dfe9e2',{flat:1,ln:false,wall:1});for(let x=Math.floor(x0/38)*38;x<x1;x+=38)p.l([[x,206],[x,floor]],'#a9c4bd',1.5);for(let y=243;y<floor;y+=37)p.l([[x0,y],[x1,y]],'#a9c4bd',1.5);p.s(R(x0,200,W,8),teal,{thin:1,wall:1})}
+  if(room==='attic')for(let x=Math.floor(x0/46)*46;x<x1;x+=46)p.l([[x,-400],[x,floor]],'#4f3f32',2);
+  if(room==='garage')for(let y=-390,j=0;y<floor;y+=30,j++){p.l([[x0,y],[x1,y]],'#74796f',1.5);for(let x=Math.floor(x0/64)*64+(j%2)*32;x<x1;x+=64)p.l([[x,y],[x,y+30]],'#74796f',1.5)}
   p.s(R(x0,floor,W,y1-floor+40),f,{flat:1,ln:false,wall:1});p.s(R(x0,floor-10,W,12),mix(f,'#ffffff',.25),{thin:1,wall:1});
   if(room==='kitchen'){for(let j=0;j<5;j++){const ya=floor+4+j*j*9+j*20,yb=floor+4+(j+1)*(j+1)*9+(j+1)*20;for(let i=-14;i<14;i++)if((i+j)&1){const q=y=>1+(y-floor)/150;p.s(P2([210+i*46*q(ya),ya],[210+(i+1)*46*q(ya),ya],[210+(i+1)*46*q(yb),yb],[210+i*46*q(yb),yb]),'#4d6b62',{flat:1,ln:false,wall:1})}}}
-  else if(room!=='laundry')for(let i=-9;i<10;i++)p.l([[210+i*52,floor+3],[210+i*92,y1+40]],mix(f,'#000000',.35),2);
+  else if(room==='garage')p.s(E(250,floor+92,54,12),'#6f6d66',{flat:1,ln:false,wall:1});
+  else if(!['laundry','bathroom'].includes(room))for(let i=-9;i<10;i++)p.l([[210+i*52,floor+3],[210+i*92,y1+40]],mix(f,'#000000',.35),2);
   else for(let y=floor+26,k=30;y<y1+40;y+=k,k+=8)p.l([[x0,y],[x1,y]],'#83877e',2)}
 function furnish(p,room){
   p.s(R(20,128,84,204),mix(WALL[room],'#1a120c',.55),{thin:1});p.s(R(27,136,70,196),room==='hall'?'#2f5a4a':'#8a5c36');p.s(R(37,148,50,70),room==='hall'?'#f0e2a8':'#75492a',{thin:1});p.s(R(37,232,50,84),room==='hall'?'#274b3e':'#75492a',{thin:1});p.s(E(88,238,5),brass,{thin:1});
   if(room==='kitchen'){p.s(R(212,262,240,84),'#b5653a');p.s(R(204,254,256,12),'#efe6cf');for(const x of[222,300,378])p.s(R(x,276,66,58),'#c97a4c',{thin:1}),p.s(E(x+58,304,3.5),brass,{flat:1,thin:1});p.s(R(292,96,128,64),'#c97a4c');p.l([[356,98],[356,158]],woodD,3)}
   if(room==='parlor'){p.s(S([[262,352],[256,268],[276,238],[330,234],[384,240],[400,270],[396,352]]),p.st==='dolores'?'#0d6e78':'#4b6b55');p.s(S([[250,356],[246,300],[266,292],[276,320],[388,320],[398,292],[416,300],[412,356]]),p.st==='dolores'?'#13b5b1':'#5d8168');p.s(R(196,326,88,12),wood);p.s(R(204,338,8,42),woodD);p.s(R(268,338,8,42),woodD)}
   if(room==='laundry'){p.l([[118,92],[270,104],[430,88]],'#d8d2bd',2.5);sock(p,170,124,'#c9d6da',0,1.1);p.s(R(204,102,44,58),'#e6d9b8');sock(p,284,130,'#d6a63c',.05,1.1);p.s(R(128,318,60,10),wood);p.s(R(134,328,8,46),woodD);p.s(R(174,328,8,46),woodD)}
-  if(room==='hall'){p.s(R(326,262,54,12),cream);p.s(R(334,274,38,88),'#cfc4a8');p.s(R(324,360,58,12),cream);p.l([[262,120],[318,120]],woodD,6);p.s(S([[270,122],[284,122],[296,190],[262,192]]),'#3d5570');p.s(E(306,128,14,8),'#5b4632')}}
+  if(room==='hall'){p.s(R(326,262,54,12),cream);p.s(R(334,274,38,88),'#cfc4a8');p.s(R(324,360,58,12),cream);p.l([[262,120],[318,120]],woodD,6);p.s(S([[270,122],[284,122],[296,190],[262,192]]),'#3d5570');p.s(E(306,128,14,8),'#5b4632')}
+  FURNISH[room]?.(p)}
 // what a pen does to the shape of a room
 const LAY={earl:{sx:1,sy:1},viv:{sx:.86,sy:1.16,flip:1},nibs:{sx:1.16,sy:1.18},walt:{sx:1,sy:1},dolores:{sx:1.06,sy:1.02},hamlet:{sx:1.04,sy:1.04},eddie:{sx:1,sy:1},mapeck:{sx:1,sy:.98},spike:{sx:1.05,sy:1.05},monty:{sx:1.08,sy:.94},photo:{sx:1,sy:1}};
 const GHOST={earl:'#565f78',viv:'#565060',nibs:'#d99a5c',walt:'#cdb486',dolores:'#5a4a86',hamlet:'#a8705c',eddie:'#1f5a34',mapeck:'#cdbb9c',spike:'#6d6a92',monty:'#4a1c7c',photo:'#666666'};
@@ -557,6 +562,155 @@ const fnt=(i,k=1)=>`${FONT[i][1]} ${FONT[i][2]*k}px "${FONT[i][0]}", Georgia, se
 const C={ink:'#0b1413',wall:'#17302c',paper:'#f0e6cd',dim:'#9fb0a4',red:'#e2452b',lamp:'#fbeeb0',card:'#e4d6b4'};
 const PAN=[{bg:'#262c44',ink:'#f0e2ae',q:'#a9b3cf',acc:'#d2ac3e',on:'#1a2036'},{bg:'#0c0a0f',ink:'#f7f3ee',q:'#a9a2b4',acc:'#d0142c',on:'#ffffff'},{bg:'#ffeec6',ink:'#4a2416',q:'#80502e',acc:'#e0452b',on:'#fff6e0'},{bg:'#ead7aa',ink:'#33200e',q:'#6d4d28',acc:'#5f4022',on:'#f6e8c6'},{bg:'#ffd23f',ink:'#1c0f33',q:'#5a3a12',acc:'#c81e68',on:'#ffffff'}];
 const NAME=i=>WHO[i].short,roomName=r=>r===4?'bed':ROOMS[r],cap=s=>s[0].toUpperCase()+s.slice(1);
+// ---- rooms.js
+// Three more rooms. A case uses four of the seven, so ROOMS and THINGS above are pools like the suspects, and seat() moves the chosen four to the front.
+// Every list of lines here goes in pool order: Earl, Vivienne, Nibs, Walt, Dolores, Hamlet, Eddie, Ma Peck, Spike, Monty.
+const PEOPLE=[0,1,2,3,4,6,7,8,9,10];
+const ROOMS_MORE=[
+{name:'bathroom',things:['mirror','towel','toilet'],wall:'#6fa3a0',floor:'#d3cdbb',loud:['#ff7a2f','#13b5b1'],
+ spot:{mirror:[262,168,1],towel:[156,198,.95,[222,430]],toilet:[366,392,1.05]},door:[[64,372],[300,502],[180,496],[252,492]],portrait:[330,64],
+ self:["Drinking from the big bowl, boss. It's always full.","Sitting in the sink. It's exactly my size. Everything should be.","Hiding behind the pipes! From nobody! From everybody!","Taking a bath. I was waiting for somebody to turn the water on.","Singing, hon. The acoustics in there are criminal.","Taking my bows in the mirror. It was a standing ovation.","Counting the little soaps. There were six. There are four.","Scrubbing the tub. Somebody leaves a ring. I know who.","Runnin' cold water on my knuckles, champ.","In the tub. No water. Just being long."],
+ secret:["I drank from the toilet. Then I kissed everybody goodnight.","I unrolled the toilet paper. The whole roll. It felt wonderful."]},
+{name:'attic',things:['trunk','web','musicbox'],wall:'#6d5a4a',floor:'#7a5a3c',loud:['#7b4fd0','#ffd23f'],
+ spot:{trunk:[320,404,1.05],web:[318,142,1.05],musicbox:[182,344,1]},door:[[64,372],[250,502],[380,496],[286,494]],portrait:[236,72],
+ self:["Barking at a box, boss. It knew what it did.","Looking down on everyone. It's the highest room in the house.","Checking my storage! It's just storage! Don't open it!","I came up for a hat in the spring. I hadn't found it yet.","Reading old love letters, hon. Not mine. Better than mine.","Going through the costumes. There's a cape up there. It's mine now.","Appraising the antiques. In the dark. With gloves on.","Looking at baby pictures. They were all eggs. Beautiful eggs.","Visitin' my old trophies. There's one. It's for attendance.","Curled around the chimney. It's the only warm thing that never moves away."],
+ secret:["I sat on the good hats. All of them. One at a time.","I tore up the family photos. Only the ones I wasn't in."]},
+{name:'garage',things:['bike','paint','freezer'],wall:'#8a8f86',floor:'#9a988f',loud:['#13b5b1','#f6a8c8'],
+ spot:{bike:[212,414,1],paint:[242,234,1],freezer:[356,378,1]},door:[[64,372],[340,502],[176,498],[252,496]],portrait:[330,72],
+ self:["Sitting in the car, boss. In case it went somewhere.","Leaving footprints on the hood. Small ones. Tasteful ones.","Running under the car and out again! For exercise! Forty-one times!","Admiring the car. I raced one once. It was parked. It was close.","Meeting a source, hon. It was a moth. The moth talked.","Rehearsing a car chase. On foot. With the noises.","Looking for a wrench. I found nine. I'm holding them for a friend.","Sorting the jars of screws. Big ones, little ones, and that one.","Workin' the heavy bag. It's a bag of cement. I lost.","Lying under the car. The engine was still warm. We had a moment."],
+ secret:["I chewed through the garden hose. It started it.","I scratched the car. I let the neighbor's kid take the blame."]}];
+Object.assign(THE,{mirror:'mirror',towel:'towel',toilet:'toilet',trunk:'trunk',web:'cobweb',musicbox:'music box',bike:'bike',paint:'paint can',freezer:'freezer'});
+Object.assign(STATE,{mirror:['clear','cracked'],towel:['hanging','dropped'],toilet:['quiet','gurgling'],trunk:['shut','open'],web:['whole','torn'],musicbox:['silent','playing'],bike:['upright','toppled'],paint:['sealed','spilled'],freezer:['quiet','humming']});
+Object.assign(ASK,{mirror:['The mirror. What did you see?','Take a good look at the mirror.'],towel:['Where was the towel?','Tell me about that towel.'],toilet:['Hear anything from the toilet?','The toilet. Was it making a noise?'],trunk:['The old trunk. Open or shut?','What about that trunk?'],web:['There\'s a cobweb up there. Go on.','Look up. What about the cobweb?'],musicbox:['The music box. Was it going?','Hear any music up there?'],bike:['The bike. How was it standing?','See the bike? Tell me about it.'],paint:['That can of paint. What about it?','Look at the paint for me.'],freezer:['Was the freezer running?','Hear anything from the freezer?']});
+Object.assign(REHEARSED,{mirror:["The mirror was clear, and it had no cracks to speak of.","The mirror was cracked, which we both noticed at once."],towel:["The towel was hanging on its rail, where a towel hangs.","The towel was on the floor, and neither of us had dropped it."],toilet:["The toilet was quiet, as one hopes.","The toilet was gurgling, and we did not discuss it."],trunk:["The trunk was shut, and we saw no reason to open it.","The trunk was open, and we did not look inside."],web:["The cobweb was whole, and we walked around it.","The cobweb was torn, and it was like that when we came in."],musicbox:["The music box was silent, being shut.","The music box was playing, and we agreed it was pleasant."],bike:["The bike was upright, on both of its wheels.","The bike was lying down, as a bike sometimes does."],paint:["The paint can was sealed, and no paint was spilled.","The paint was spilled, and we took care not to step in it."],freezer:["The freezer was quiet, and we thought nothing of it.","The freezer was humming, at an ordinary volume."]});
+const THINGLINES={
+ mirror:[["Mirror was fine. There was a dog in it. Good-looking dog.","Mirror was cracked. There were nine dogs in there, boss. I backed out slow."],
+  ["The mirror was clear. We had a long, private talk.","The mirror was cracked. It couldn't take it any more. Few can."],
+  ["Mirror was clean! Not a scratch! A hamster looked right at me! I looked right back!","Mirror was cracked! That's seven years! In hamster that's forever!"],
+  ["The mirror was clear. I didn't care for what it had to say.","The mirror was cracked. So am I, round the edges."],
+  ["Mirror was spotless, hon. Not a crack. Two of me. The world wasn't ready.","MIRROR CRACKS UNDER PRESSURE! Seven years bad luck! Full story at eleven!"],
+  ["The mirror was flawless, dear Inspector. As was the view.","The mirror was cracked! I had just done my profile. Too powerful, perhaps."],
+  ["Mirror was clean, no cracks. Good frame. Four screws. Not that I tried them.","Mirror was cracked. Can't sell that, chief. Can't even give it away."],
+  ["The mirror was clean and whole, dearie. I'd done it with vinegar.","The mirror was cracked right across. And nobody owned up. They never do."],
+  ["Mirror was okay, no cracks. I asked the guy in it for a rematch.","Mirror was cracked, champ. The other guy musta swung first."],
+  ["The mirror was in perfect order. I saw a very trustworthy face.","The mirror was cracked. Seven years of bad luck. We do have a plan for that."]],
+ towel:[["Towel was hanging up. Smelled like everybody's feet. Lovely.","Towel was on the floor. That makes it a dog bed. I don't make the rules."],
+  ["The towel was hanging. I sharpened my claws on it. Discreetly.","The towel was on the floor. I walked across it. It was there for me, clearly."],
+  ["Towel was hanging up! Big as a movie screen! I kept waiting for the picture!","Towel was on the floor! I got lost in it! I thought it was snow! I made my peace!"],
+  ["The towel hung on its rail. I've known flags with less dignity.","The towel had fallen on the floor. Once you're down there, you may as well stay."],
+  ["Towel was hanging up, hon. Hung out to dry, like my last editor.","TOWEL HITS FLOOR! Witnesses say it was damp! I'm the witnesses!"],
+  ["The towel hung like a curtain before the show. I waited. No show.","The towel was cast upon the floor! I wore it as a toga. Naturally."],
+  ["Towel was hanging. Monogrammed. Nobody here has those initials. Funny, that.","Towel was on the floor. Easy pickings. I left it, chief. I'm trying to quit."],
+  ["The towel was hanging up nicely, dearie. Folded in thirds, the right way.","A wet towel on the floor! I raised eleven, and I still can't bear the sight."],
+  ["Towel was hangin' up. Nobody quit yet.","Towel was on the floor. Somebody threw in the towel, champ. Fight's over."],
+  ["The towel was hanging on the rail. We looked rather alike.","The towel was on the floor. A slip waiting to happen. I took notes."]],
+ toilet:[["Toilet was quiet. Good water. Cold. Still.","Toilet was gurgling. I growled back. It's an old argument."],
+  ["The toilet was silent. We don't acknowledge each other.","The toilet was gurgling. I left the room. I have standards."],
+  ["Toilet was quiet! Too quiet! You ever look down one? It's a well!","Toilet was gurgling! Like a monster! A monster with a stomachache!"],
+  ["The toilet was quiet. In my day it was outside, and so were you.","The toilet was gurgling. My stomach used to do that. I miss it."],
+  ["Not a peep from the toilet, hon. And it's heard everything.","Toilet was gurgling! Glub glub! It's the only one who talks more than me!"],
+  ["The toilet was silent. An excellent listener. Better than most audiences.","The toilet gurgled all through my speech! I have never been so heckled!"],
+  ["Toilet was quiet. No running water, no cover. Tough room, chief.","Toilet was gurgling. Great noise. You could drop a tray of forks."],
+  ["The toilet was quiet, and the lid was down. It can be done, you see.","The toilet was gurgling. Jiggle the handle, I said. Does anybody jiggle it?"],
+  ["Toilet was quiet. Peaceful, like after a knockout.","Toilet was gurglin'. Sounded like my cut man, champ."],
+  ["The toilet was quiet. I have a cousin who came in that way.","The toilet was gurgling. Family, possibly. I didn't answer."]],
+ trunk:[["Trunk was shut. There's a ham in there. I can't prove it.","Trunk was open. No ham. Hats. Worst night of my life, boss."],
+  ["The trunk was closed. Some things should be. My marriages, for example.","The trunk was open. I got in it. It was there. I'm only a cat."],
+  ["Trunk was shut! Big lock! Whatever's in there is staying in there!","Trunk was open! Wide open! Like a mouth! I don't do mouths!"],
+  ["The trunk was shut. I came to this house in one very like it.","The trunk stood open. I saw my old coat in there. We nodded."],
+  ["Trunk was shut, hon. Locked tight. I hate a thing that can keep a secret.","TRUNK LID LIFTED! Decades of dirt! I read every letter in it!"],
+  ["The trunk was shut. All those costumes, alone in the dark. I could weep.","The trunk stood open! Capes! Hats! I came out as three different kings!"],
+  ["Trunk was shut. Old lock. A child could do it. I timed a child.","Trunk was open. Somebody beat me to it. I mean, somebody opened it."],
+  ["The trunk was shut, dearie. Mothballs in, moths out.","The trunk was wide open. Letting the moths in! My good blankets!"],
+  ["Trunk was shut. I knocked. Nobody came out.","Trunk was open, champ. Two lids, both up. I coulda climbed in for a nap."],
+  ["The trunk was shut. Contents unknown. My least favorite words.","The trunk was open. Very poor storage. I measured it for length."]],
+ web:[["Cobweb was all in one piece. I didn't sniff it. I learned my lesson.","Cobweb was torn. Some of it was on my nose, boss. I'll be honest."],
+  ["The cobweb was perfect. Patient. Deadly. I left it my card.","The cobweb was torn. Somebody big went through it. I go around. I'm graceful."],
+  ["Cobweb was whole! Every thread! You know who lives in those? I do! I know him!","Cobweb was ripped! He's loose! He could be anywhere! He could be in this room!"],
+  ["The cobweb was whole. I watched it go up. Lovely work. Took her no time at all.","The cobweb was torn. A whole evening's work. She'll start again. We all do."],
+  ["Cobweb was whole, hon. The spider and I trade tips.","WEB OF LIES TORN APART! Well, a web, hon. I added the lies."],
+  ["The cobweb was whole, like lace on a leading lady. A touch of atmosphere.","The cobweb was in tatters! Somebody made an entrance without checking the set!"],
+  ["Cobweb was whole. Best alarm there is. Means nobody came through.","Cobweb was torn. Sloppy. You go under, chief. Always under."],
+  ["The cobweb was whole, dearie. Shameful. But such even stitches.","The cobweb was torn. I nearly offered to mend it for her."],
+  ["Cobweb was okay, champ. Good ropes on that ring.","Cobweb was torn up. Somebody went right through the ropes."],
+  ["The cobweb was whole. A small business, doing well.","The cobweb was torn. A total loss. I left the spider a brochure."]],
+ musicbox:[["Music box wasn't playing. All I heard was mice. I know those mice.","Music box was playing, boss. Tinkly. I cried a little. You don't know why."],
+  ["The music box was silent. The little dancer was resting. I envied her.","The music box was playing. A tiny dancer, going in circles. I've dated him."],
+  ["Music box was quiet! Which is good! They're creepy! Everybody knows it!","Music box was playing! By itself! At two in the morning! I aged a month!"],
+  ["The music box was silent. It ran down, I believe, in 1961.","The music box was playing. I know the tune. I knew the fellow who wrote it."],
+  ["Not a note from the music box, hon. I offered to fill in.","Music box was playing! Plink plink plink! I do the words. There aren't any."],
+  ["The music box was silent. I danced anyway. The music is within.","The music box was playing! My ballet! They said a pig couldn't!"],
+  ["Music box was quiet. Good. They go off when you lift 'em.","Music box was playing. Somebody opened the lid. Rookie move, chief."],
+  ["The music box was still. I used to play it for the little ones.","The music box was playing, dearie. I hummed along, and then I had to blow my beak."],
+  ["Music box was quiet. For once it wasn't in my head.","Music box was playin'. I thought it was the ringin'. The ringin' don't have a tune."],
+  ["The music box was silent. I swayed all the same.","The music box was playing. I rose up out of a hatbox. It's instinct, my friend."]],
+ bike:[["Bike was standing up. I didn't chase it. It has to go first.","Bike was down. I got it, boss. I finally got one."],
+  ["The bike was upright. It leaned. I leaned. Neither of us was going anywhere.","The bike had fallen over. I may have looked at it. I have that effect."],
+  ["Bike was standing up! Two wheels! Nobody running in them! What a waste!","Bike was down! It fell like a building! I heard it in my teeth!"],
+  ["The bike was upright. I was offered a ride once. I said I was in no hurry.","The bike was on its side. I waited with it a while. It's what you do."],
+  ["Bike was upright, hon. More than I can say for its owner.","BICYCLE IN SMASH HORROR! One wheel still spinning! So was I!"],
+  ["The bike stood upright. A noble steed. I gave it a small speech.","The bike had fallen! My kingdom for a horse, I cried. Nobody had one."],
+  ["Bike was standing up. No chain on it. People are so trusting.","Bike was knocked over. Bent pedal. There goes the resale."],
+  ["The bike was standing up straight, dearie, and wiped down. Somebody listens.","The bike was lying where it dropped. In the way! I said, put it on its stand!"],
+  ["Bike was up, champ. Good balance. I used to have balance.","Bike was down. Eight, nine, ten. I raised the other bike's hand. There ain't another bike."],
+  ["The bike was upright. No helmet anywhere near it. I made a note.","The bike was toppled. This, my friend, is why I do what I do."]],
+ paint:[["Paint was shut. Lid on. I licked the can. That was enough.","Paint was spilled. I didn't step in it. Don't look at my feet, boss."],
+  ["The paint was closed. Beige. I'd have knocked it over if it were a better color.","The paint had spilled. A dreadful color. It's an improvement on the wall."],
+  ["Paint can was shut! Lid on tight! I pushed on it! I pushed so hard!","Paint was spilled! A flood! I climbed a rake! I lived on that rake!"],
+  ["The paint was sealed. I've seen paint dry. Very exciting finish.","The paint had spilled. I moved out of its way. We finished about even."],
+  ["Paint can was sealed, hon. No leaks. I hate a story with no leaks.","PAINT TOWN RED! Well, the garage. Spilled everywhere, hon!"],
+  ["The paint was sealed. The scenery, alas, remains unfinished.","The paint had spilled! At last, a backdrop with some feeling in it!"],
+  ["Paint can was sealed. Never touch paint, chief. It follows you home.","Paint was spilled. Wet paint. I stood very, very still for a while."],
+  ["The paint was shut, dearie, and the brush was washed. I could have cried.","The paint was spilled down everything! That won't come out. I tried spit."],
+  ["Paint can was sealed. No blood, no foul.","Paint was all over, champ. I thought it was mine. I checked. It wasn't mine."],
+  ["The paint was sealed. Lid secure. I slept beside it.","The paint was spilled. I went through it once. I left one very long line."]],
+ freezer:[["Freezer was quiet. There's meat in there. We just looked at each other.","Freezer was humming. I hummed too. We both know what's in there, boss."],
+  ["The freezer was quiet. Cold and silent. I felt at home.","The freezer was humming. One note, all night. My second husband did that."],
+  ["Freezer was quiet! No hum! None! What if the peas melt? Who's watching the peas?","Freezer was humming! The floor shook! My cheeks shook! I've got a lot of cheek!"],
+  ["The freezer was quiet. We used to have a man who brought ice. Nice man.","The freezer was humming. I hummed along for an hour. It never did get to the chorus."],
+  ["Freezer was quiet, hon. The cold shoulder. I know it well.","Freezer was humming! Mmmmmmm! That's it exactly! I'm available for parties!"],
+  ["The freezer was silent. I have relatives in there. I kept a respectful distance.","The freezer was humming. A single, tragic note. I harmonized."],
+  ["Freezer was quiet. People hide cash in those. Under the peas. I hear.","Freezer was humming. Nice steady hum. Covers a squeaky hinge."],
+  ["The freezer was quiet. I'd rather not look inside. Some of us are poultry.","The freezer was humming, dearie. I don't go near it. You'd understand if you were me."],
+  ["Freezer was quiet, champ. I still got a steak in there for my eye.","Freezer was hummin'. So was my head. We was in tune."],
+  ["The freezer was quiet. I stayed on the far side regardless.","The freezer was humming. Zero degrees. The most frightening thing in this house."]]};
+// ---------- the nine new things, drawn like the twelve above
+Object.assign(THING,{
+ mirror(p,b){p.s(E(0,0,48,60),brass);p.s(E(0,0,39,51),'#b9dbe0',{flat:1});p.s(P2([-24,18],[4,-34],[14,-30],[-16,26]),'#e6f4f4',{flat:1,ln:false});p.s(E(0,-62,8),brass);
+  if(b){const k='#2b3a40';for(const l of[[[4,-4],[-12,-22],[-10,-48]],[[4,-4],[24,-20],[36,-18]],[[4,-4],[14,18],[6,48]],[[4,-4],[-18,8],[-36,14]],[[-12,-22],[-32,-22]],[[14,18],[34,20]]])p.l(l,k,3);p.s(P2([4,-4],[14,18],[-18,8]),'#22384f',{flat:1,thin:1});p.s(P2([-16,74],[2,66],[6,80]),'#b9dbe0',{thin:1});p.s(P2([14,78],[28,70],[26,84]),'#b9dbe0',{thin:1})}},
+ towel(p,b){if(!b){p.s(R(-34,-4,68,84),'#d8486a');p.s(R(-34,50,68,9),cream,{flat:1,thin:1});p.s(R(-34,64,68,5),cream,{flat:1,thin:1});p.s(R(-34,-4,68,14),'#b8325a',{thin:1});for(let x=-30;x<34;x+=8)p.l([[x,80],[x,86]],cream,2)}
+  else{p.s(S([[-66,10],[-58,-10],[-34,-20],[-16,-34],[8,-24],[26,-30],[48,-12],[68,2],[58,14],[0,18],[-44,18]]),'#d8486a');p.l([[-52,4],[-30,-6],[-12,-18],[6,-8],[28,-14],[54,2]],cream,5);p.l([[-30,12],[-14,2],[-4,12]],'#8c2444',3);p.l([[18,12],[30,0],[42,10]],'#8c2444',3)}},
+ toilet(p,b){p.s(R(-40,-122,80,52,6),'#e8ece6');p.s(R(-45,-130,90,12,5),'#f6f7f1');p.s(R(18,-112,16,6,3),brass,{thin:1});p.s(S([[-24,0],[-20,-30],[20,-30],[24,0]]),'#d3d9d2');p.s(S([[-46,-56],[-38,-30],[-18,-20],[18,-20],[38,-30],[46,-56]]),'#e8ece6');p.s(E(0,-58,48,14),'#f6f7f1');p.s(E(0,-57,34,8),b?'#5fb4e6':'#8fb7bd',{flat:1,thin:1});
+  if(b){for(const[x,y,r]of[[-14,-70,7],[4,-80,9],[18,-68,6],[-4,-94,5]])p.s(E(x,y,r),'#bfe4f4',{thin:1,flat:1});for(const s of[-1,1])for(const q of[0,12])p.l(E(0,-64,58+q,40+q,s>0?-.4:Math.PI-.4,s>0?.4:Math.PI+.4,8),'#e8c14e',3.5)}},
+ trunk(p,b){const y=b?-44:-50;if(b){p.s(S([[-62,-44],[-66,-92],[-50,-108],[50,-108],[66,-92],[62,-44]]),woodD);p.s(R(-52,-98,104,50,5),'#a3485a',{thin:1});p.s(S([[-50,-44],[-40,-62],[-16,-56],[2,-70],[22,-56],[44,-60],[52,-44]]),'#86b7c4');p.s(S([[-36,-50],[-30,-76],[-12,-76],[-8,-50]]),'#2d3138');p.s(E(-21,-50,24,5),'#2d3138');sock(p,38,-52,'#e0b040',.5,.9)}
+  p.s(R(-64,y,128,-y,4),wood);if(!b)p.s(S([[-66,-46],[-64,-68],[-46,-80],[46,-80],[64,-68],[66,-46]]),'#8a5a34');for(const x of[-40,32])p.s(R(x,b?-44:-79,9,b?44:79),brass,{thin:1});p.s(R(-10,b?-42:-54,20,18,3),brass);p.s(E(0,b?-33:-45,3),'#2b2320',{flat:1,ln:false})},
+ web(p,b){const c='#e6e6dc',n=7,ray=i=>{const a=Math.PI*(.02+.96*i/(n-1));return[Math.cos(a),Math.sin(a)]},skip=b?[2,3,4]:[];
+  for(let i=0;i<n;i++){const[x,y]=ray(i),L=skip.includes(i)?24+i*4:84;p.l([[0,-44],[x*L,-44+y*L]],c,2.6)}for(const r of[24,46,68])for(let i=0;i<n-1;i++){if(b&&r>24&&i>0&&i<5)continue;const[a,q]=ray(i),[d,e]=ray(i+1);p.l([[a*r,-44+q*r],[(a+d)/2*r*.86,-44+(q+e)/2*r*.86],[d*r,-44+e*r]],c,2.2)}
+  if(b){p.l([[-22,-22],[-32,4],[-24,30],[-34,52]],c,2.4);p.l([[24,-20],[34,8],[28,26]],c,2.4);p.l([[2,-18],[-4,8],[4,24]],c,2.2)}else{p.s(E(20,-4,8,9),'#2b2320');p.s(E(20,-15,5),'#2b2320');for(const s of[-1,1])for(const q of[-8,-2,4])p.l([[20+s*6,-4+q*.6],[20+s*15,-8+q*1.6],[20+s*18,2+q*1.6]],'#2b2320',2)}},
+ musicbox(p,b){p.s(R(-34,-34,68,34,4),'#7a4a8a');p.s(R(-26,-26,52,18,3),'#9a6aaa',{thin:1});p.s(E(0,-17,6),brass,{thin:1});p.l([[34,-16],[46,-16],[46,-26]],brass,4);p.s(E(46,-28,4),brass,{thin:1});
+  if(!b)p.s(R(-37,-44,74,12,4),'#5c3569');else{p.s(P2([-34,-36],[34,-36],[28,-82],[-28,-82]),'#5c3569');p.s(P2([-24,-42],[24,-42],[20,-76],[-20,-76]),'#b9dbe0',{flat:1,thin:1});p.s(P2([-14,-52],[14,-52],[0,-68]),'#f6a8c8',{thin:1});p.l([[0,-40],[0,-52]],'#f0d8c0',3);p.s(E(0,-73,5),'#f0d8c0',{thin:1});p.l([[-10,-80],[0,-66],[10,-80]],'#f0d8c0',2.4);note(p,-52,-62);note(p,48,-74,1.2);note(p,-40,-96,.8)}},
+ bike(p,b){const wh=(x,y,s=1)=>{p.l(E(x,y,29,29*s,0,TAU+.1),'#22272b',6);p.l(E(x,y,23,23*s,0,TAU+.1),'#aeb8b8',2);for(let i=0;i<4;i++){const a=i*Math.PI/4+.2;p.l([[x-Math.cos(a)*22,y-Math.sin(a)*22*s],[x+Math.cos(a)*22,y+Math.sin(a)*22*s]],'#aeb8b8',1.5)}p.s(E(x,y,5,5*s),brass,{thin:1})};
+  if(!b){wh(-46,-30);wh(46,-30);p.l([[-46,-30],[-20,-72],[28,-74],[2,-32],[-46,-30]],red,6);p.l([[-20,-72],[2,-32]],red,6);p.l([[46,-30],[26,-86]],red,6);p.l([[-20,-72],[-23,-82]],'#22272b',5);p.s(S([[-40,-86],[-14,-88],[-8,-82],[-34,-79]]),'#2b2320');p.l(S([[26,-86],[36,-96],[24,-100],[14,-94]],false),'#22272b',5);p.s(E(2,-32,8),brass,{thin:1});p.l([[2,-32],[8,-18]],'#22272b',4);p.l([[-10,-34],[-20,0]],'#8e9a9a',4)}
+  else{wh(-44,-8,.5);wh(50,0,.5);p.l([[-44,-8],[-14,-30],[34,-26],[6,2],[-44,-8]],red,6);p.l([[-14,-30],[6,2]],red,6);p.l([[50,0],[30,-34]],red,6);p.s(S([[-32,-44],[-8,-46],[-4,-38],[-28,-34]]),'#2b2320');p.l(S([[30,-34],[40,-50],[56,-48]],false),'#22272b',5);p.s(E(6,2,8,6),brass,{thin:1});for(const[x,y]of[[-82,-22],[88,-20]])p.l([[x,y],[x+(x<0?-9:9),y-6]],'#e8c14e',3)}},
+ paint(p,b){const can=p=>{p.s(R(-24,-46,48,46,3),'#aeb8b8');p.s(R(-24,-36,48,24),teal,{thin:1});p.s(E(0,-46,24,6),'#d4d6cc');p.l(E(0,-44,27,22,Math.PI,TAU,12),'#6f7a7a',2.5)};
+  if(!b)can(p);else{p.s(S([[-8,-6],[-34,-10],[-58,-4],[-62,12],[-56,34],[-48,34],[-46,18],[-38,16],[-36,52],[-28,54],[-25,20],[-16,16],[-14,34],[-7,34],[-4,10]]),teal);p.at(8,-24,1,can,1,1,-Math.PI/2);p.s(E(-40,-4,20,5),'#d4d6cc',{thin:1})}},
+ freezer(p,b){p.s(R(-56,-82,112,82,5),'#dfe4de');p.s(R(-60,-94,120,16,5),'#f2f4ee');p.s(R(-14,-78,28,7,3),'#8e9a9a',{thin:1});p.s(R(-46,-30,30,18,2),'#a7b0ab',{thin:1});for(const x of[-40,-33,-26])p.l([[x,-27],[x,-15]],'#5b615d',2);p.s(E(42,-20,5),b?'#5fd068':'#5b615d',{flat:1,hi:b&&p.st!=='walt'});p.s(P2([18,-62],[24,-52],[36,-52],[27,-45],[30,-34],[18,-41],[6,-34],[9,-45],[0,-52],[12,-52]),'#86b7c4',{thin:1});
+  if(b)for(const s of[-1,1])for(const y of[-70,-44,-18])p.l(S([[s*66,y-8],[s*72,y-3],[s*66,y+2],[s*72,y+7]],false),'#e8c14e',3)}});
+Object.assign(FIT,{mirror:[[0,-4,70],[0,4,82]],towel:[[0,38,56],[0,-6,70]],toilet:[[0,-64,74],[0,-66,84]],trunk:[[0,-40,72],[0,-54,78]],web:[[0,-10,82],[0,-2,84]],musicbox:[[4,-22,50],[0,-46,70]],bike:[[0,-50,82],[2,-16,92]],paint:[[0,-32,48],[-14,2,72]],freezer:[[0,-46,70],[0,-46,80]]});
+// What else stands in the new rooms.
+const FURNISH={
+ bathroom(p){p.s(R(118,190,78,7,3),brass,{thin:1});p.s(R(250,266,24,92),'#d3d9d2');p.s(S([[212,254],[222,280],[250,288],[274,288],[302,280],[312,254]]),'#e8ece6');p.s(R(206,246,112,11,5),'#f6f7f1');p.s(R(257,230,9,18,3),brass,{thin:1})},
+ attic(p){p.s(P2([112,-400],[134,-400],[134,330],[112,330]),woodD,{thin:1});p.l([[134,96],[430,40]],wood,15);p.l([[134,96],[60,60]],wood,15);p.s(E(190,190,36),woodD);p.s(E(190,190,28),sky,{flat:1});p.s(E(200,182,9),'#f3e9b8',{flat:1,ln:false});p.l([[190,162],[190,218]],woodD,4);p.l([[162,190],[218,190]],woodD,4);p.s(R(136,344,92,48),'#a97e3f');p.l([[138,360],[226,360]],woodD,2.5);p.l([[138,376],[226,376]],woodD,2.5);p.s(R(362,274,46,56),'#b5894f');p.l([[385,274],[385,330]],'#7f5c2c',4)},
+ garage(p){p.s(R(288,104,128,96),'#a97e3f');p.l([[306,120],[306,176]],'#8e9a9a',5);p.s(R(294,112,24,14,3),'#5b615d',{thin:1});p.l([[340,118],[340,184]],wood,6);p.s(S([[330,116],[350,116],[354,138],[326,138]]),'#8e9a9a');p.l(E(386,142,19,19,0,TAU),'#c9582f',5);p.s(R(190,234,96,9),wood);p.l([[202,243],[202,262],[212,243]],woodD,3);p.l([[274,243],[274,262],[264,243]],woodD,3)}};
+const ROOMPOOL=[...ROOMS.slice(0,4),...ROOMS_MORE.map(r=>r.name)],THINGPOOL=[...THINGS,...ROOMS_MORE.map(r=>r.things)];
+for(const r of ROOMS_MORE){WALL[r.name]=r.wall;FLOOR[r.name]=r.floor;SPOT[r.name]=r.spot;DOOR[r.name]=r.door;PORTRAIT[r.name]=r.portrait;SECRET.push(r.secret)}
+const SECRETS=[...SECRET];
+// ---------- three more marks for the bed. A plain number from before cases had names never gets these
+Object.assign(TRACETEXT,{
+ hair:{yes:['Short hairs on the sheet.','Whoever it was has a coat, and it\'s shedding.'],no:['Not one hair on the sheet.','Two in the morning, and nothing shed. Feathers and scales don\'t.']},
+ snack:{yes:['Seeds and greens in the covers.','Somebody had a midnight snack, and it grew in a garden.'],no:['A fish bone in the covers.','A midnight snack, and it used to swim. No salad here.']},
+ hat:{yes:['A clean ring on the dusty bedpost.','Somebody hung a hat there. I know a hat ring when I see one.'],no:['Dust on every bedpost.','Nobody hung a hat up here. A hat wearer would have.']}});
+
 // ---- cast.js
 // Five more suspects. A case seats five of the ten, so everything above that lists the suspects in order is a pool, and seat() moves the chosen five to the front.
 // Pool numbers: 0 to 4 are the first five, 5 is Mudge, 6 to 10 are the ones here.
@@ -588,7 +742,7 @@ const CAST_MORE=[
  notme:"But the bed, Inspector? I only do tasteful work.",shut:"So I wasn't there. The rest, as they say, is silence.",
  why:["Every great actor leaves something behind. That was my encore.","They called me a ham. To my face. So I gave them a second helping."],
  cover:"I was offered a part. Nobody offers me parts.",
- traits:{dent:1,nip:0,climb:1},size:118,tall:254,row:196,big:1.08,headY:176,hue:'#6a3a5c',sweat:[[-50,-196],[52,-184]],talk:52,
+ traits:{dent:1,nip:0,climb:1,hair:1,snack:1,hat:1},size:118,tall:254,row:196,big:1.08,headY:176,hue:'#6a3a5c',sweat:[[-50,-196],[52,-184]],talk:52,
  pan:{bg:'#4a1020',ink:'#fbe9c4',q:'#e0aa8a',acc:'#e0b040',on:'#3a0c18'},font:['Libre Baskerville',400,17.5],sty:'hamlet',
  draw(p,m,bl){const f='#e2a096',d='#b8706a',lt='#f2c8bb',v='#3b2a55';
   p.s(S([[-88,0],[-100,-52],[-76,-104],[0,-124],[76,-104],[100,-52],[88,0]]),v,{d:16});for(const q of[1,-1]){p.at(0,0,1,p=>{p.s(S([[-84,-88],[-108,-48],[-96,-14],[-70,-12],[-62,-44],[-66,-82]]),v);p.s(E(-82,-12,18,11),f);p.s(R(-101,-30,34,13,5),'#f6efe0',{thin:1});p.s(R(-60,-14,40,14,5),d)},q)}
@@ -627,7 +781,7 @@ const CAST_MORE=[
  notme:"I take things, chief. I don't leave things.",shut:"So I wasn't there. Talk to my lawyer. I'll steal one.",
  why:["All my life I've taken things out of this house. Tonight I gave something back.","They put a bell on me. A bell! Hear me coming now?"],
  cover:"It was a simple job, chief. Say a room, collect a sandwich.",
- traits:{dent:0,nip:0,climb:0},size:112,tall:258,row:206,big:1.06,headY:196,hue:'#4c5a3a',sweat:[[-44,-204],[46,-190]],talk:64,
+ traits:{dent:0,nip:0,climb:0,hair:1,snack:0,hat:1},size:112,tall:258,row:206,big:1.06,headY:196,hue:'#4c5a3a',sweat:[[-44,-204],[46,-190]],talk:64,
  pan:{bg:'#06180d',ink:'#c6ffc0',q:'#7fbf86',acc:'#5fe07a',on:'#04120a'},font:['VT323',400,24],sty:'eddie',
  draw(p,m,bl){const f='#b08a5c',d='#4a3222',lt='#efe2c8',k='#23262b';
   p.l(S([[36,-8],[78,-8],[96,-40],[90,-70]],false),d,20);
@@ -669,7 +823,7 @@ const CAST_MORE=[
  notme:"But that bed? I've changed eleven sets of sheets, dearie. I'd never.",shut:"So I wasn't there. And that's all you'll get out of me, young detective.",
  why:["Forty years I've cleaned up after everybody. Tonight, somebody could clean up after me.","I sat down to lay an egg, dearie. It was not an egg."],
  cover:"You look after your own, dearie. Even when they don't deserve it.",
- traits:{dent:0,nip:1,climb:0},size:92,tall:232,row:176,big:1.12,headY:166,hue:'#7a4a3a',sweat:[[-42,-180],[44,-166]],talk:50,
+ traits:{dent:0,nip:1,climb:0,hair:0,snack:1,hat:0},size:92,tall:232,row:176,big:1.12,headY:166,hue:'#7a4a3a',sweat:[[-42,-180],[44,-166]],talk:50,
  pan:{bg:'#f3ead6',ink:'#4a2030',q:'#7c5a54',acc:'#b83246',on:'#fff8ea'},font:['Delius',400,19],sty:'mapeck',
  draw(p,m,bl){const f='#f4ead8',d='#d9c6a4',y='#eba53a',r='#c9303a',sh='#5f7fa8';
   for(const q of[1,-1])p.at(0,0,1,p=>{p.l([[-22,-14],[-22,0]],y,6);p.l([[-38,2],[-22,-3],[-8,2]],y,5)},q);
@@ -710,7 +864,7 @@ const CAST_MORE=[
  notme:"But I never hit that bed, champ. Not below the belt.",shut:"So I wasn't there. I'm throwin' in the towel. No more talkin'.",
  why:["I heard a bell. I gave it everything I had. It was the doorbell.","I wanted one more title, champ. Nobody's takin' that one away from me."],
  cover:"They asked me to take a dive. I'm good at dives.",
- traits:{dent:0,nip:0,climb:1},size:60,tall:216,row:128,big:1.04,headY:140,hue:'#7a3038',sweat:[[-42,-160],[44,-144]],talk:46,small:1,
+ traits:{dent:0,nip:0,climb:1,hair:1,snack:0,hat:0},size:60,tall:216,row:128,big:1.04,headY:140,hue:'#7a3038',sweat:[[-42,-160],[44,-144]],talk:46,small:1,
  pan:{bg:'#1f2f63',ink:'#fff1d6',q:'#a9b8e6',acc:'#e23b3b',on:'#fff6ea'},font:['Patua One',400,19.5],sty:'spike',
  draw(p,m,bl){const f='#e9c79c',d='#5b4331',r='#c22a2f',hd='#7a5c42';
   const sp=[];for(let i=0;i<=30;i++){const a=Math.PI*(.93+1.14*i/30),R0=i%2?1:.8;sp.push([Math.cos(a)*102*R0,-96+Math.sin(a)*118*R0])}p.s([[64,0],[-64,0],...sp],d,{d:12});
@@ -750,7 +904,7 @@ const CAST_MORE=[
  notme:"But the bed is not my claim to file.",shut:"So I wasn't there. My policy on that is silence.",
  why:["I ate in October. These things come due, my friend.","I told them the bed wasn't insured. They laughed. Who's laughing now?"],
  cover:"A small favor, for a new customer. It was a very good commission.",
- traits:{dent:1,nip:0,climb:0},size:122,tall:270,row:214,big:1.04,headY:206,hue:'#2f6a5a',sweat:[[-44,-214],[46,-200]],talk:42,
+ traits:{dent:1,nip:0,climb:0,hair:0,snack:0,hat:1},size:122,tall:270,row:214,big:1.04,headY:206,hue:'#2f6a5a',sweat:[[-44,-214],[46,-200]],talk:42,
  pan:{bg:'#1b0b3d',ink:'#ffe9b0',q:'#d59ad0',acc:'#ff8a2a',on:'#1b0b3d'},font:['Life Savers',800,19],sty:'monty',
  draw(p,m,bl){const f='#7f9a45',d='#4d6428',lt='#dfd39a',pt='#5a4a22';
   const coil=(y,a,b,n)=>{p.s(E(0,y,a,b),f,{d:12});for(let i=0;i<n;i++){const t=Math.PI*(.12+.76*i/(n-1));p.s(E(Math.cos(t)*a*.86,y+Math.sin(t)*b*.62,13,8),pt,{flat:1,thin:1})}};
@@ -765,28 +919,31 @@ const CAST_MORE=[
   p.s(E(0,-228,56,10),'#2a2d33');p.s(S([[-37,-229],[-36,-258],[0,-272],[36,-258],[37,-229]]),'#2a2d33');p.l([[-36,-236],[0,-232],[36,-236]],'#7a2f3c',7)}}
 ];
 // Which marks on the bed each of the first five would leave, how tall they stand in the line-up, and how fast they talk.
-const TRAITS=[{dent:1,nip:0,climb:0},{dent:0,nip:0,climb:0},{dent:0,nip:0,climb:1},{dent:1,nip:1,climb:1},{dent:0,nip:1,climb:0}],ROWH=[232,222,126,150,214],TALK=[52,52,78,34,52],SMALL=[0,0,1,0,0];
+const TRAITS=[{dent:1,nip:0,climb:0,hair:1,snack:0,hat:1},{dent:0,nip:0,climb:0,hair:1,snack:0,hat:1},{dent:0,nip:0,climb:1,hair:1,snack:1,hat:1},{dent:1,nip:1,climb:1,hair:0,snack:1,hat:1},{dent:0,nip:1,climb:0,hair:0,snack:1,hat:0}],ROWH=[232,222,126,150,214],TALK=[52,52,78,34,52],SMALL=[0,0,1,0,0];
 const HUE=['#33505a','#8d4a56','#3d6a58','#7a5a3a','#3b4a78','#4d5a56'],VIV=CHAR[1];
 const POOLS=()=>[[WHO,'who'],[LINES,'lines'],[OPEN,'open'],[SELF,'self'],[ALONE,'alone'],[WITH,'with'],[WITHS,'withs'],[FIRM,'firm'],[SHAKY,'shaky'],[DODGE,'dodge'],[VERSUS,'versus'],[OOPS,'oops'],[CAUGHT,'caught'],[NOTME,'notme'],[SHUT,'shut'],[WHY,'why'],[COVER,'cover'],[CHAR,'draw'],[SIZE,'size'],[TALL,'tall'],[ROWH,'row'],[TALK,'talk'],[SMALL,'small'],[BIG,'big'],[HEADY,'headY'],[HUE,'hue'],[SWEAT,'sweat'],[PAN,'pan'],[FONT,'font'],[STY,'sty']];
-let CAST=[0,1,2,3,4],FULL=null;const pid=i=>i===5?5:CAST[i];
-function seat(cast){const P=POOLS();FULL??=P.map(([a,k])=>{const f=[...a];CAST_MORE.forEach((n,j)=>f[6+j]=n[k]);return f});
-  CAST=cast;P.forEach(([a],n)=>cast.forEach((p,i)=>a[i]=FULL[n][p]));for(const k in store)delete store[k]}
+const lineSet=p=>{const j=PEOPLE.indexOf(p),o={};for(const k in THINGLINES)o[k]=THINGLINES[k][j];return o};
+let CAST=[0,1,2,3,4],HOUSE=[0,1,2,3],FULL=null;const pid=i=>i===5?5:CAST[i];
+function seat(cast,house=[0,1,2,3]){const P=POOLS();FULL??=P.map(([a,k])=>{const f=[...a];CAST_MORE.forEach((n,j)=>f[6+j]=n[k]);
+    if(k==='lines')for(const p of PEOPLE)f[p]={...f[p],...lineSet(p)};if(k==='self')for(const p of PEOPLE)f[p]=[...f[p],...ROOMS_MORE.map(r=>r.self[PEOPLE.indexOf(p)])];return f});
+  CAST=cast;HOUSE=house;P.forEach(([a,k],n)=>cast.forEach((p,i)=>a[i]=k==='self'?house.map(h=>FULL[n][p][h]):FULL[n][p]));house.forEach((h,r)=>{ROOMS[r]=ROOMPOOL[h];THINGS[r]=THINGPOOL[h];SECRET[r]=SECRETS[h]});for(const k in store)delete store[k]}
 // What a mark on the bed can say, and which of the five it fits.
-const tracesOf=cast=>{const o={};for(const t of['dent','nip','climb']){const yes=[],no=[];cast.forEach((p,i)=>((p<5?TRAITS[p]:CAST_MORE[p-6].traits)[t]?yes:no).push(i));if(yes.length&&no.length)o[t]={yes,no}}return o};
+const OLDMARKS=['dent','nip','climb'],MARKS=[...OLDMARKS,'hair','snack','hat'];
+const tracesOf=(cast,marks)=>{const o={};for(const t of marks){const yes=[],no=[];cast.forEach((p,i)=>((p<5?TRAITS[p]:CAST_MORE[p-6].traits)[t]?yes:no).push(i));if(yes.length&&no.length)o[t]={yes,no}}return o};
 
 // ---- names.js
-// Every case has a name, and the name is the case: the same words always deal the same five suspects and the same answer.
+// Every case has a name, and the name is the case: the same words always deal the same five suspects, the same four rooms and the same answer.
 // The game picks names from these two lists, but any words at all will do.
 const WORD1='Angry Bashful Bouncy Brave Bubbly Bumpy Chilly Clumsy Cosmic Cozy Cranky Crispy Curly Dizzy Dusty Fancy Fearless Fluffy Foggy Frosty Fuzzy Giant Giggly Gloomy Golden Grumpy Hungry Itchy Jolly Jumpy Lazy Lonely Lucky Lumpy Mighty Misty Moldy Mystery Nervous Noisy Nosy Peppy Plastic Polite Prickly Purple Rusty Salty Secret Shiny Silent Silly Sleepy Slimy Slippery Smelly Sneaky Soggy Spicy Spooky Squeaky Sticky Stinky Stormy Sweaty Thirsty Tiny Toasty Velvet Wiggly Windy Wobbly Wooden Wrinkly Yellow Zesty'.split(' ');
 const WORD2='Acorn Anchor Bagel Banana Banjo Beetle Biscuit Blanket Bucket Burrito Button Cabbage Cactus Candle Carrot Castle Cheese Comet Cookie Cowboy Cupcake Donut Dragon Dumpling Elbow Feather Flamingo Garden Goblin Gravy Guitar Hammer Helmet Island Jacket Ketchup Kettle Ladder Lemon Lizard Magnet Mailbox Mango Marble Meatball Mitten Monkey Muffin Mustard Napkin Noodle Onion Pancake Parade Peanut Penguin Piano Pickle Pillow Pirate Potato Pretzel Pudding Pumpkin Rocket Sandwich Slipper Spaghetti Spoon Taco Teapot Tomato Trumpet Turnip Umbrella Volcano Waffle Walrus Window Wizard'.split(' ');
 const plain=t=>t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const tidy=t=>t.trim().replace(/\s+/g,' ').slice(0,24).trim().replace(/(^|[\s-])(\p{Ll})/gu,(_,a,b)=>a+b.toUpperCase());
 const newName=()=>{const p=a=>a[Math.floor(Math.random()*a.length)];let n;do n=p(WORD1)+' '+p(WORD2);while(G&&n===G.code);return n};
-// A plain number is a case from before cases had names. Those always have the first five suspects.
-function caseOf(code){const k=plain(code);if(/^\d{1,5}$/.test(k)&&+k)return{seed:+k,cast:[0,1,2,3,4]};
+// A plain number is a case from before cases had names. Those always have the first five suspects, the first four rooms and the first three marks.
+function caseOf(code){const k=plain(code);if(/^\d{1,5}$/.test(k)&&+k)return{seed:+k,cast:[0,1,2,3,4],house:[0,1,2,3],marks:OLDMARKS};
   let h=2166136261;for(const x of k)h=Math.imul(h^x.codePointAt(0),16777619)>>>0;h=Math.imul(h^h>>>15,2246822507)>>>0;h=(h^h>>>13)>>>0;
-  const seed=1+h%2000000,r=rngOf(seed+5000000),a=[0,1,2,3,4,6,7,8,9,10];for(let i=9;i;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-  return{seed,cast:a.slice(0,5).sort((x,y)=>x-y)}}
+  const seed=1+h%2000000,r=rngOf(seed+5000000),some=(l,n)=>{const a=[...l];for(let i=a.length-1;i;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n).sort((x,y)=>x-y)};
+  return{seed,cast:some(PEOPLE,5),house:some(ROOMPOOL.keys(),4),marks:MARKS}}
 const isNumber=t=>/^\d{1,5}$/.test(plain(t)),caseName=()=>isNumber(G.code)?`Case ${G.code}`:`The ${G.code.replace(/^the /i,'')} case`;
 // The nearest of the game's own names, when what was typed is a letter or two away from one.
 function meant(t){const a=plain(t);if(a.length<6||isNumber(t))return null;let best=null,bd=3;for(const x of WORD1)for(const y of WORD2){const b=(x+y).toLowerCase();if(b===a)return null;if(Math.abs(b.length-a.length)>=bd)continue;
@@ -797,8 +954,8 @@ let c,G,scr='title',dlg=null,mem=null,sel=[],page=0,acc=null,toast=null,trans=nu
 const fresh=(code,seed,night)=>({code,seed,night,bed:{},t:[0,1,2,3,4].map(()=>({met:false,asked:{},lean:{},wob:{}})),out:[null,null,null,null,null],real:{asked:{},lean:{},wob:{}},strings:[],strikes:0,done:null,start:0});
 const KEY='who-pooped-the-bed';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
-function load(){try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.seed&&g.t&&g.t.length===5&&g.real){g.code??=String(g.seed);const k=caseOf(g.code);seat(k.cast);c=deal(k.seed,k.cast);return g}}catch(e){}return null}
-function begin(code,night=1){const k=caseOf(code);seat(k.cast);c=deal(k.seed,k.cast);G=fresh(code,k.seed,night);sel=[];page=0;acc=null;mem=null;save()}
+function load(){try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.seed&&g.t&&g.t.length===5&&g.real){g.code??=String(g.seed);const k=caseOf(g.code);seat(k.cast,k.house);c=deal(k);return g}}catch(e){}return null}
+function begin(code,night=1){const k=caseOf(code);seat(k.cast,k.house);c=deal(k);G=fresh(code,k.seed,night);sel=[];page=0;acc=null;mem=null;save()}
 // A testimony: what somebody says now. The liar gets a second one when caught; the foggy one takes the mistake back.
 const isReal=i=>G.out[i]==='liar';
 const claim=i=>{if(isReal(i))return c.real;const s=c.say[i];return G.out[i]==='foggy'?{...s,val:s.val.map((v,k)=>c.slip.k===k?v^1:v)}:s};
@@ -820,7 +977,7 @@ const store={};const keep=(key,w,h,f,s)=>{const k=key+'@'+s.toFixed(2);if(!store
 const PX=()=>K*DPR;
 const charPic=(i,m,bl)=>keep('ch'+i+m+(bl?1:0),260,330,g=>{const p=new Pen(g,'noir',3);p.at(130,286,1,p=>i===5?mudge(p,m,bl):CHAR[i](p,m,bl))},Math.min(3.2,PX()*1.25));
 const headPic=(i,r=30)=>keep('hd'+i+'r'+r,r*2,r*2,g=>{g.beginPath();g.arc(r,r,r-1,0,TAU);g.fillStyle=HUE[i];g.fill();g.clip();const p=new Pen(g,'noir',3),k=r/66;p.at(r,r+HEADY[i]*k,k,p=>i===5?mudge(p,0,0):CHAR[i](p,0,0));g.beginPath();g.arc(r,r,r-1,0,TAU);g.strokeStyle='#0b1413';g.lineWidth=2;g.stroke()},Math.min(4,PX()));
-const thumbPic=(st,o,b,z)=>keep(['th',st,o,b,z].join(),z,z,g=>{g.save();g.beginPath();g.rect(0,0,z,z);g.clip();const room=ROOMS[THINGS.findIndex(t=>t.includes(o))];const bg=st==='dolores'?{kitchen:'#f6a8c8',parlor:'#ff7a2f',laundry:'#b5e3d8',hall:'#ffd23f'}[room]:st==='viv'?'#8f889a':EYE[st](mix(WALL[room],'#ffffff',.18),0,1);g.fillStyle=bg;g.fillRect(0,0,z,z);const f=FIT[o][b],s=z*.46/f[2],p=new Pen(g,st,4);p.at(z/2-f[0]*s,z/2-f[1]*s,s,p=>THING[o](p,b));g.restore()},Math.min(4,PX()));
+const thumbPic=(st,o,b,z)=>keep(['th',st,o,b,z].join(),z,z,g=>{g.save();g.beginPath();g.rect(0,0,z,z);g.clip();const room=ROOMS[THINGS.findIndex(t=>t.includes(o))];const bg=st==='dolores'?{kitchen:'#f6a8c8',parlor:'#ff7a2f',laundry:'#b5e3d8',hall:'#ffd23f'}[room]||ROOMS_MORE.find(r=>r.name===room).loud[1]:st==='viv'?'#8f889a':EYE[st](mix(WALL[room],'#ffffff',.18),0,1);g.fillStyle=bg;g.fillRect(0,0,z,z);const f=FIT[o][b],s=z*.46/f[2],p=new Pen(g,st,4);p.at(z/2-f[0]*s,z/2-f[1]*s,s,p=>THING[o](p,b));g.restore()},Math.min(4,PX()));
 // ---------- words
 const wraps={};
 function wrap(t,f,w){const k=f+w+t;if(wraps[k])return wraps[k];ctx.font=f;const out=[];for(const para of t.split('\n')){let l='';for(const x of para.split(' ')){const n=l?l+' '+x:x;if(l&&ctx.measureText(n).width>w){out.push(l);l=x}else l=n}out.push(l)}return wraps[k]=out}
@@ -985,12 +1142,15 @@ const SCREENS={
  bed(){const ph=250;split(ph,f=>{const L=lampRoom(f,{by:SIDE?64:Math.min(110,f*.24)});const k=Math.min(1.1,W/470,f/400);const pic=keep('bed',500,560,g=>bedArt(g,500,400),Math.min(3,PX()));const y0=f*.62-200*k;ctx.drawImage(pic,cx-250*k,y0,500*k,560*k);
   const P=new Pen(ctx,'noir',5);const tr=c.trace;P.at(cx+128*k,y0+150*k,.62*k,p=>{p.s(E(0,0,34),'#e9dfc6');p.s(E(0,0,26),'#fffdf4',{flat:1});p.l([[0,0],[13,-11]],'#1b1b1b',5);p.l([[0,0],[0,-19]],'#1b1b1b',3.5)});
   // the trace
-  const tx=cx-104*k,ty=y0+218*k;if(tr){if(tr.t==='dent'){ctx.fillStyle='rgba(90,70,40,.5)';ctx.beginPath();ctx.ellipse(tx,ty,(tr.yes?52:20)*k,(tr.yes?20:7)*k,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(60,44,24,.45)';ctx.beginPath();ctx.ellipse(tx,ty-3*k,(tr.yes?40:14)*k,(tr.yes?12:4)*k,0,0,TAU);ctx.fill()}
+  const hung=tr?.t==='hat',tx=cx-(hung?178:104)*k,ty=y0+(hung?46:218)*k;if(tr){if(tr.t==='dent'){ctx.fillStyle='rgba(90,70,40,.5)';ctx.beginPath();ctx.ellipse(tx,ty,(tr.yes?52:20)*k,(tr.yes?20:7)*k,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(60,44,24,.45)';ctx.beginPath();ctx.ellipse(tx,ty-3*k,(tr.yes?40:14)*k,(tr.yes?12:4)*k,0,0,TAU);ctx.fill()}
    else if(tr.t==='nip'){for(const n of tr.yes?[0]:[-22,-11,0,11,22])P.at(tx+n*k,ty+66*k,k,p=>p.s(tr.yes?P2([-14,-9],[14,-9],[0,17]):P2([-5,-6],[5,-6],[0,7]),'#3a1218',{flat:1,thin:1}))}
-   else if(tr.yes)['#33556b','#8a7a3c','#2f7f7c'].forEach((q,j)=>P.s(R(tx-104*k+j*8*k,ty+(74-j*24)*k,92*k-j*16*k,24*k,3),q));else P.at(tx-30*k,ty+30*k,k,p=>p.l([[-22,14],[0,0],[-22,-14]],'#8d7a5a',3))}
+   else if(tr.t==='hair'){if(tr.yes)for(const[x,y,a]of[[-30,4,.4],[-14,16,-.5],[2,2,.9],[16,14,.1],[-22,26,1.3],[30,4,-.8]])P.at(tx+x*k,ty+(y+18)*k,k,p=>p.l(S([[-8,3],[0,-3],[8,2]],false),'#5a3519',2.6),1,1,a);else P.at(tx,ty+30*k,k,p=>{for(const[x,y,z]of[[-18,0,9],[12,-10,7],[18,12,5]])p.s(P2([x,y-z],[x+z*.25,y-z*.25],[x+z,y],[x+z*.25,y+z*.25],[x,y+z],[x-z*.25,y+z*.25],[x-z,y],[x-z*.25,y-z*.25]),'#fffdf4',{flat:1,thin:1})})}
+    else if(tr.t==='snack')P.at(tx,ty+30*k,k,p=>{if(tr.yes){for(const[x,y]of[[-34,4],[-24,14],[-30,-8],[22,14],[34,2],[26,-8]])p.s(E(x,y,5,3.4),'#c9a24a',{thin:1,flat:1});p.s(S([[-16,8],[-8,-12],[12,-14],[18,2],[4,14]]),'#6fa84a');p.l([[-10,8],[10,-8]],'#3e7a46',2.4)}else{p.l([[-26,0],[24,0]],'#8f8a78',4);for(const x of[-14,-3,8])p.l([[x-4,-10],[x+3,0],[x-4,10]],'#8f8a78',3);p.s(S([[20,-10],[34,-9],[44,0],[34,9],[20,10],[23,0]]),'#c9c4b0');p.s(S([[-23,0],[-40,-13],[-35,0],[-40,13]]),'#c9c4b0');p.s(E(29,-2,2.4),'#1b1b1b',{flat:1,ln:false})}})
+    else if(tr.t==='hat')P.at(tx,ty,k,p=>{for(const[x,y]of[[-9,-6],[-3,-10],[5,-8],[9,-1],[-10,2]])p.s(E(x,y,2.4,1.8),'#8d8a80',{flat:1,ln:false});if(tr.yes)p.l(E(0,1,12,7,.15,Math.PI-.15,12),'#fff3c0',5)})
+    else if(tr.yes)['#33556b','#8a7a3c','#2f7f7c'].forEach((q,j)=>P.s(R(tx-104*k+j*8*k,ty+(74-j*24)*k,92*k-j*16*k,24*k,3),q));else P.at(tx-30*k,ty+30*k,k,p=>p.l([[-22,14],[0,0],[-22,-14]],'#8d7a5a',3))}
   bulb(L);
   const mark=(x,y,id,lab)=>{if(!G.bed[id]){const a=calm?.4:(now*.7)%1;ctx.strokeStyle=C.red;ctx.globalAlpha=1-a;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,13+a*14,0,TAU);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(x,y,12,0,TAU);ctx.fill();text('?',x,y+6.5,`800 18px ${HEAD}`,'#fff7e8',{al:'center'})}hit(x-34,y-34,68,68,()=>{G.bed[id]=1;G.bed.last=id;save();sfx('find');say(BED()[id].join(' '))},lab)};
-  mark(cx,y0+190*k,'poop','The poop');mark(tx,ty+(tr&&tr.t==='climb'?66:tr&&tr.t==='nip'?66:0)*k,'trace','A mark on the bed');mark(cx+128*k,y0+150*k,'clock','The clock');mark(cx-104*k,y0+152*k,'pillow','The pillow')},f=>{panel(ph);topBar('The bed','2:01 in the morning',()=>go('hub'),'Back');corner();const lo=SIDE?H-262-f:0;
+  mark(cx,y0+190*k,'poop','The poop');mark(tx,ty+(tr&&['climb','nip'].includes(tr.t)?66:tr&&['hair','snack'].includes(tr.t)?30:0)*k,'trace','A mark on the bed');mark(cx+128*k,y0+150*k,'clock','The clock');mark(cx-104*k,y0+152*k,'pillow','The pillow')},f=>{panel(ph);topBar('The bed','2:01 in the morning',()=>go('hub'),'Back');corner();const lo=SIDE?H-262-f:0;
   const pw=Math.min(W-28,540),x=cx-pw/2,b=G.bed.last&&BED()[G.bed.last];if(b){text(b[0],x,f+28,`800 20px ${HEAD}`,G.bed.last==='trace'?'#ff9a80':C.paper);text(b[1],x,f+50,`400 15.5px ${TYPE}`,C.paper,{w:pw,lh:20})}else text('It sat in the middle of the bed like it paid rent.',cx,f+44,`400 17px ${TYPE}`,C.paper,{al:'center',w:pw,lh:23});
   const pz=Math.min(118,(pw-24)/3);text(`I had three photos left on the roll. None for the ${ROOMS[[0,1,2,3].find(r=>!c.photos.includes(r))]}.`,x,f+112+lo,`400 14px ${TYPE}`,C.dim,{w:pw,lh:18});c.photos.forEach((r,j)=>{const px=cx-(pz*3+24)/2+j*(pz+12),py=f+138+lo,q=photoPic(r,pz-10,72);ctx.fillStyle='#f4eedd';ctx.fillRect(px,py,pz,100);ctx.drawImage(q,px+5,py+5,pz-10,72);text(cap(ROOMS[r]),px+pz/2,py+94,`800 15px ${HEAD}`,C.ink,{al:'center'});hit(px,py,pz,100,()=>{photoOpen=r;sfx('page');go('photo')},`Photo of the ${ROOMS[r]}`)})})},
  photo(){const r=photoOpen,w=SIDE?Math.min(W-PW-44,(H-96)/1.14):Math.min(W-36,(H-230)*.84,520),h=w*1.14,y=SIDE?(H-h-56)/2:Math.max(66,(H-150-h-60)/2);split(0,()=>{ctx.fillStyle='#101c1a';ctx.fillRect(0,0,W,H);const x=cx-w/2;ctx.save();ctx.translate(cx,y+h/2);ctx.rotate(-.018);ctx.translate(-cx,-y-h/2);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x+6,y+8,w,h+56);ctx.fillStyle='#f4eedd';ctx.fillRect(x,y,w,h+56);ctx.drawImage(photoPic(r,w-24,h-12),x+12,y+12,w-24,h-12);text(`The ${ROOMS[r]}, one minute after the scream`,cx,y+h+34,squeeze(`The ${ROOMS[r]}, one minute after the scream`,400,16,TYPE,w-22),C.ink,{al:'center'});ctx.restore()},f=>{
@@ -1032,7 +1192,7 @@ const SCREENS={
    if(!SIDE)cards()})},
  laundry(){split(200,f=>{if(SIDE)f=H-24;const L=lampRoom(f,SIDE?{by:46}:{});const k=Math.min(1.15,(f-60)/330);const P=new Pen(ctx,'noir',3);P.at(cx+110*Math.min(1,W/460),f+20,1.15*k,p=>THING.dryer(p,1));ctx.drawImage(charPic(5,0,0),cx-60-150*k,f+30-286*k,260*k,330*k);bulb(L)},f=>{panel(200);corner();if(SIDE)f+=40;text('I did the laundry',cx,f+44,`800 34px ${HEAD}`,C.paper,{al:'center'});text('Three tries, three wrong turns. Whoever did it slept fine. I washed the sheets twice.',cx,f+72,`400 16px ${TYPE}`,C.dim,{al:'center',w:Math.min(W-40,440),lh:21});row([['Show me the truth',()=>go('truth'),{bg:C.red,ink:'#fff7e8'}]],H-64,{max:300})})},
  truth(){const again=()=>row([['Next case',()=>{begin(newName(),G.night+1);go('hub')},{bg:C.red,ink:'#fff7e8'}],['Same case again',()=>{begin(G.code,G.night+1);go('hub')}],['Title',()=>go('title'),{bg:'#29403b',ink:C.paper}]],H-60,{h:48}),mh=SIDE?H-66-82:Math.min(196,H*.27),y0=66;split(0,()=>{ctx.fillStyle='#142a27';ctx.fillRect(0,0,W,H);const pw=Math.min(W-20,600),x=cx-pw/2;text(G.done==='won'?'Case closed':'What really happened',x,36,`800 30px ${HEAD}`,C.paper);text(caseName()+(isNumber(G.code)?'.':'. Use that name to play it again.'),x,56,squeeze(caseName()+'. Use that name to play it again.',400,14,TYPE,Math.min(pw,W-118)),C.lamp);
-  const cw=pw/3,rh=mh/2,rooms=[[0,0,0],[1,1,0],[4,2,0,2],[2,0,1],[3,1,1]];for(const[r,a,b,v]of rooms){const X=x+a*cw,Y=y0+b*rh,h=(v||1)*rh;ctx.fillStyle=r===4?'#7a2832':EYE.noir(mix(Object.values(WALL)[r],'#142a27',.25));ctx.fillRect(X+2,Y+2,cw-4,h-4);text(r===4?'The bed':cap(ROOMS[r]),X+10,Y+20,`800 16px ${HEAD}`,'#fff7e8');const who=[0,1,2,3,4].filter(i=>c.at[i]===r),z=r===4?26:Math.min(19,(rh-28)/2);who.forEach((i,j)=>ctx.drawImage(headPic(i,z),X+cw/2-who.length*(z+1)+j*(z*2+2),r===4?Y+h/2-10:Y+rh-z*2-7,z*2,z*2));if(r===4){const p=new Pen(ctx,'noir');p.at(X+cw/2,Y+h-10,.4,p=>poop(p))}}
+  const cw=pw/3,rh=mh/2,rooms=[[0,0,0],[1,1,0],[4,2,0,2],[2,0,1],[3,1,1]];for(const[r,a,b,v]of rooms){const X=x+a*cw,Y=y0+b*rh,h=(v||1)*rh;ctx.fillStyle=r===4?'#7a2832':EYE.noir(mix(WALL[ROOMS[r]],'#142a27',.25));ctx.fillRect(X+2,Y+2,cw-4,h-4);text(r===4?'The bed':cap(ROOMS[r]),X+10,Y+20,`800 16px ${HEAD}`,'#fff7e8');const who=[0,1,2,3,4].filter(i=>c.at[i]===r),z=r===4?26:Math.min(19,(rh-28)/2);who.forEach((i,j)=>ctx.drawImage(headPic(i,z),X+cw/2-who.length*(z+1)+j*(z*2+2),r===4?Y+h/2-10:Y+rh-z*2-7,z*2,z*2));if(r===4){const p=new Pen(ctx,'noir');p.at(X+cw/2,Y+h-10,.4,p=>poop(p))}}
   if(SIDE)again()},()=>{corner();const pw=Math.min(W-20,600),x=cx-pw/2,top=SIDE?56:y0+mh+8,bh=H-(SIDE?4:68)-top,eh=bh/5,col={culprit:C.red,accomplice:'#e39a4c',liar:'#58b3ae',foggy:'#cdb84e',straight:'#e9dfc4'};[c.C,c.A,c.L,c.U,c.H].forEach((i,j)=>{const y=top+j*eh;ctx.drawImage(headPic(i,20),x+2,y+4,40,40);const kd=c.kind[i];text(`${NAME(i)}, the ${kd==='foggy'||kd==='straight'?kd+' one':kd}`,x+52,y+19,`800 18px ${HEAD}`,col[kd]);text(explain(i),x+52,y+36,`400 14.5px ${TYPE}`,C.paper,{w:pw-54,lh:17})});
   if(!SIDE)again()})}};
 const BED=()=>({poop:['It wasn\'t sorry','Right in the middle. Still warm when I got there. It looked at me like I was the one who had to explain.'],clock:['Two o\'clock, on the dot','The clock on the bedside table said two. The scream came right after. That\'s the only minute I care about.'],pillow:['Nobody\'s head on the pillow','Two pillows, both still plumped. Whoever came up here didn\'t come to sleep.'],trace:c.trace?(([a,b])=>[a,`${b} That fits ${list(c.trace.fits.map(NAME),'or')}.`])(TRACETEXT[c.trace.t][c.trace.yes?'yes':'no']):TRACETEXT.none});
@@ -1046,7 +1206,7 @@ function start(code){begin(typeof code==='string'?code:newName());speak(INTRO.ma
 // ---------- playing a case by its name. A real text box, so the phone's keyboard comes up
 const box=document.getElementById('name'),field=document.getElementById('word'),hint=document.getElementById('hint'),near1=document.getElementById('near');
 function hintAt(){const t=field.value,k=plain(t),m=k&&meant(t);near1.hidden=!m;if(m){near1.textContent=`Did you mean ${m}?`;near1.value=m}
-  hint.textContent=!k?'Type the name of a case you\'ve played, or make one up. The same name always deals the same case.':isNumber(t)?'That\'s an old case number, with the first five suspects.':m?'':WORD1.some(x=>k.startsWith(x.toLowerCase())&&WORD2.some(y=>k===(x+y).toLowerCase()))?'That\'s one of mine. I remember it.':'That\'s a name of your own. Spell it the same way next time.';document.getElementById('deal').disabled=!k}
+  hint.textContent=!k?'Type the name of a case you\'ve played, or make one up. The same name always deals the same case.':isNumber(t)?'That\'s an old case number, with the first suspects and rooms.':m?'':WORD1.some(x=>k.startsWith(x.toLowerCase())&&WORD2.some(y=>k===(x+y).toLowerCase()))?'That\'s one of mine. I remember it.':'That\'s a name of your own. Spell it the same way next time.';document.getElementById('deal').disabled=!k}
 function askName(){field.value='';hintAt();box.showModal();field.focus()}
 field.addEventListener('input',hintAt);near1.addEventListener('click',()=>{field.value=near1.value;hintAt();field.focus()});document.getElementById('never').addEventListener('click',()=>box.close());
 document.getElementById('nameform').addEventListener('submit',e=>{e.preventDefault();if(!plain(field.value))return;const t=tidy(field.value);box.close();start(t)});
