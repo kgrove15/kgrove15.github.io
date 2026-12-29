@@ -20,9 +20,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfc7ae;color:var(--in
 #app{position:fixed;inset:0}
 #c{display:block;width:100%;height:100%;touch-action:none;outline:none}
 [hidden]{display:none!important}
-#snd{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(61,42,32,.34);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
-#snd svg{width:22px;height:22px;display:block}
-#snd:focus-visible,input:focus-visible{outline:3px solid #efe7d2;outline-offset:2px}
+#snd,#full{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(61,42,32,.34);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+#full{right:calc(62px + var(--sr))}
+#full .in,#full[aria-pressed=true] .out{display:none}
+#full[aria-pressed=true] .in{display:block}
+#snd svg,#full svg{width:22px;height:22px;display:block}
+#snd:focus-visible,#full:focus-visible,input:focus-visible{outline:3px solid #efe7d2;outline-offset:2px}
 #panel{position:absolute;right:calc(10px + var(--sr));top:calc(62px + var(--st));width:min(240px,calc(100% - 20px));background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 16px 8px}
 #panel label{display:block;font-weight:600;font-size:15px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0}
@@ -42,6 +45,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <div id="app">
  <canvas id="c" tabindex="0" aria-label="A quiet room with cats, dogs and other animals. Drag to look around."></canvas>
  <button id="snd" aria-label="Sound" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="#efe7d2"/><path d="M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="#efe7d2" stroke-width="2" stroke-linecap="round"/></svg></button>
+ <button id="full" hidden aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#efe7d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="out" d="M5 9.500V5h4.500M14.500 5H19v4.500M19 14.500V19h-4.500M9.500 19H5v-4.500"/><path class="in" d="M9.500 5v4.500H5M19 9.500h-4.500V5M14.500 19v-4.500H19M5 14.500h4.500V19"/></svg></button>
  <div id="panel" hidden><label for="vS">Room and animals</label><input type="range" id="vS" min="0" max="100"><label for="vM">Music</label><input type="range" id="vM" min="0" max="100"></div>
  <div id="load"><h1>Pet Daycare</h1><div id="bar"><i></i></div><div id="loadT"></div></div>
 </div>
@@ -1142,8 +1146,10 @@ let SAVE={sfx:60,music:0,tune:'Nap time',collars:{}};try{SAVE={...SAVE,...JSON.p
 const save=()=>{try{localStorage.setItem('petroom1',JSON.stringify(SAVE));}catch(e){}};
 let HELD=null,PENHELD=false,W=1,H=1,FOV=55;const PT=new Map(),touchUI=matchMedia&&matchMedia('(pointer:coarse)').matches;
 camera.rotation.order='YXZ';VIEW.vy=VIEW.vp=0;VIEW.moved=0;
-function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHeight;renderer.setPixelRatio(pr);renderer.setSize(W,H,false);const a=W/H;FOV=a>1?clamp(56-(a-1.6)*4,46,58):clamp(60+(1-a)*14,60,70);camera.fov=FOV;camera.aspect=a;camera.updateProjectionMatrix();U.px.value=2*Math.tan(FOV*PI/360)/H*1.15;}
-addEventListener('resize',size);
+function size(){W=canvas.clientWidth||window.innerWidth;H=canvas.clientHeight||window.innerHeight;renderer.setPixelRatio(pr);renderer.setSize(W,H,false);const a=W/H;FOV=a>1?clamp(56-(a-1.6)*4,46,58):clamp(60+(1-a)*14,60,70);camera.fov=FOV;camera.aspect=a;camera.updateProjectionMatrix();U.px.value=2*Math.tan(FOV*PI/360)/H*1.15;}
+// the room follows its box: turning the phone, full screen, or the back gesture out of it. Drawn again at once, so nothing flashes
+function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||w===W&&h===H)return;size();if(running)renderer.render(scene,camera);}
+addEventListener('resize',fit);if(window.ResizeObserver)new window.ResizeObserver(fit).observe(canvas);
 const ray={o:V3(),d:V3()};function aimRay(x,y){camera.updateMatrixWorld();ray.o.copy(camera.position);ray.d.set(x/W*2-1,1-y/H*2,.5).unproject(camera).sub(camera.position).normalize();return ray;}
 const scr=(v,o=V3())=>{o.copy(v).project(camera);o.x=(o.x+1)/2*W;o.y=(1-o.y)/2*H;return o;},inFront=v=>_t.copy(v).sub(camera.position).dot(camera.getWorldDirection(_tb))>.02;
 function hitPet(x,y,slack=.02){const {o,d}=aimRay(x,y);let best=null;for(const p of PETS){if(!p.here)continue;p.ballsNow().forEach(([c,r],i)=>{_t.copy(c).sub(o);const t=_t.dot(d);if(t<.05)return;const q=_t.lengthSq()-t*t,R=r+slack;if(q<R*R){const s=t-sqrt(R*R-q);if(!best||s<best.t)best={p,i,t:s,at:o.clone().addScaledVector(d,s)};}});}return best;}
@@ -1171,7 +1177,7 @@ function putPen(){PENHELD=false;DOT.on=false;PEN_HOME();snd('tap');}
 canvas.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;q.far=max(q.far,hypot(q.x-q.x0,q.y-q.y0));q.tr.push([T,q.x,q.y]);if(q.tr.length>9)q.tr.shift();
   if(q.mode==='look'||q.mode==='call'){if(q.mode==='call'&&q.far>12)q.mode='look';if(q.far<5)return;const k=FOV*PI/180/H*1.15;VIEW.yaw-=dx*k;VIEW.pitch=clamp(VIEW.pitch+dy*k,-1.12,.55);q.vy=-dx*k;q.vp=dy*k;q.vt=T;}
   else if(q.mode==='pet'){const h=hitPet(q.x,q.y,.05);if(h&&(h.p===q.pet||reach(h.p))){q.pet=h.p;stroke(q,h,min(1,hypot(dx,dy)/14));}}});
-function done(e){const q=PT.get(e.pointerId);if(!q)return;PT.delete(e.pointerId);const tap=q.far<10&&T-q.t0<.45;
+function done(e){const q=PT.get(e.pointerId);if(!q)return;PT.delete(e.pointerId);const tap=e.type!=='pointercancel'&&q.far<10&&T-q.t0<.45;
   if(q.mode==='look'){if(tap)knock(q.x,q.y);else if(q.vt!==undefined&&T-q.vt<.06){VIEW.vy=clamp(q.vy*60,-5,5);VIEW.vp=clamp(q.vp*60,-3,3);}}
   else if(q.mode==='call'){call(q.pet);}else if(q.mode==='hold'&&HELD&&HELD.by===q.id)release(q);else if(q.mode==='laser')DOT.on=false;}
 canvas.addEventListener('pointerup',done);canvas.addEventListener('pointercancel',done);canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1207,6 +1213,10 @@ let flA=0,flV=0;function flapStep(dt){let g=0,pushd=false;for(const p of PETS){i
 let ambT=1,birdT=6;function ambient(dt){if(!AC||AC.state!=='running')return;const dir=(x,z)=>.45+.55*max(0,cos(angd(VIEW.yaw,atan2(x-EYE.x,-(z-EYE.z)))));ambT-=dt;if(ambT<0){ambT=rand(.06,.9);const v=dir(STOVE.x,STOVE.z)*rand(.004,.022);hiss(rand(.015,.05),v,rand(900,3200),{q:1.5});}
   birdT-=dt;if(birdT<0){birdT=rand(9,26);if(!DAY.night){const v=dir(0,-3)*.010,f=rand(2300,3300),n=floor(rand(2,5));for(let i=0;i<n;i++)tone(f*rand(.92,1.1),.10,v,{at:i*rand(.13,.2),to:f*rand(.85,1.25),a:.02});}else for(let i=0;i<5;i++)tone(4200,.03,.0022,{at:i*.06,a:.008});}
   let pur=0;for(const p of PETS)if(p.here&&p.sp==='cat'){const k=p.touch>0?1:p.lapped&&p.mellow?.45:p.doing==='enjoy'?.6:0;pur=max(pur,k*clamp(1.5-p.body.pos.distanceTo(EYE)*.45,.3,1));}setPurr(pur*.5);music();}
+/* full screen. The button is only there where the browser allows it */
+{const b=$('full'),R=document.documentElement,on=()=>document.fullscreenElement||document.webkitFullscreenElement,ask=R.requestFullscreen||R.webkitRequestFullscreen,off=document.exitFullscreen||document.webkitExitFullscreen;b.hidden=!(ask&&off&&(document.fullscreenEnabled||document.webkitFullscreenEnabled));
+  const show=()=>{const f=!!on();b.setAttribute('aria-pressed',f);b.setAttribute('aria-label',f?'Leave full screen':'Full screen');fit();},no=()=>{if(!on())b.hidden=true;};
+  b.onclick=()=>{wake();try{const p=on()?off.call(document):ask.call(R,{navigationUI:'hide'});if(p&&p.catch)p.catch(no);}catch(e){no();}};for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,show);for(const t of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(t,no);}
 /* the small sound panel */
 const panel=$('panel');$('snd').onclick=()=>{wake();panel.hidden=!panel.hidden;$('snd').setAttribute('aria-expanded',!panel.hidden);};for(const [id,k] of [['vS','sfx'],['vM','music']]){const i=$(id);i.value=SAVE[k];i.oninput=()=>{SAVE[k]=+i.value;wake();volumes();save();};}
 canvas.addEventListener('pointerdown',()=>{panel.hidden=true;$('snd').setAttribute('aria-expanded',false);});
