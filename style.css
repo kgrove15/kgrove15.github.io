@@ -75,6 +75,7 @@ article:target{box-shadow:0 0 0 4px var(--accent)}
 .pic{max-height:330px;overflow:hidden;display:grid;align-items:center}
 .info{padding:18px 20px 20px;display:grid;grid-template-rows:auto auto 1fr auto auto}
 h3{font-size:27px}
+.pic svg{max-height:330px}
 .kind{color:var(--soft);font-size:16px}
 .text{margin:10px 0 16px}
 .stage{display:flex;align-items:center;gap:10px;font-weight:700}
