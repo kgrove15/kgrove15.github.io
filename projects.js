@@ -61,5 +61,17 @@ const PROJECTS = [
     color: "#5b7cf0",
     tree: "tall",
     art: "balls"
+  },
+  {
+    id: "saucer-snacker",
+    name: "Saucer Snacker",
+    kind: "Web game",
+    text: "Fly a little UFO, suck up everything smaller than you and grow from a bedroom to the whole universe.",
+    stage: 4,
+    link: "/saucer-snacker/",
+    button: "Start snacking",
+    color: "#e0568a",
+    tree: "cloud",
+    art: "stars"
   }
 ];
