@@ -44,15 +44,37 @@ const dog = (c = "#cf9550", chest = "#ecc88d") => line("M18 -6C32 -8 38 -18 38 -
   + oval(0, -59, 9.500, 7.500, chest) + disc(-7, -70, 2.100, "#2a2320") + disc(7, -70, 2.100, "#2a2320") + oval(0, -63, 4, 2.800, "#2a2320") + line("M0 -60.500V-57M-4.500 -55.500C-3 -54.500 -.8 -55 0 -57C.8 -55 3 -54.500 4.500 -55.500", "#5b4030", 1.300);
 const lens = line("M7 7L14 14", "#5b3722", 5) + disc(-1, -1, 10, "#cfe8ec") + disc(-1, -1, 10, "none", 'stroke="#f0c04a" stroke-width="3"') + line("M-6 -3C-5 -6 -3 -7 0 -7", "#fff", 2);
 const ask = line("M-5.500 -6C-5 -13 7 -13 6.500 -5.500C6 -1 0 -1 0 4.500", "#fff6e4", 4.500) + disc(0, 11.500, 2.700, "#fff6e4");
-const heap = face => box(-15, 4, 30, 9, 4.500, "#7a4a2b") + box(-11, -4, 22, 9.500, 4.500, "#8a5733") + shape("M-7 -3C-9 -9 1 -8 1 -15C7 -12 9 -8 7 -3Z", "#99633c") + line("M-10.500 10.500H10M-7 3.500H7", "#5e371f", 1.300)
-  + (face ? oval(-4, .5, 2.900, 2.600, "#fff") + oval(4, .5, 2.900, 2.600, "#fff") + disc(-3.200, 1.200, 1.200, "#1d1512") + disc(4.800, 1.200, 1.200, "#1d1512") + line("M-7.300 -1.600H-1M1 -1.600H7.300", "#4a2a17", 1.500) + line("M-3 7.500Q0 5.800 3 7.500", "#3d2212", 1.300) : "");
+const heap = face => box(-19, 3, 38, 11, 5.500, "#6f4226") + box(-14.500, -5, 29, 11, 5.500, "#85522f") + box(-9.500, -12, 19, 10, 5, "#99633c")
+  + shape("M-9 -9C-10 -16 2 -14 2 -19C2 -21 0 -22 -2.500 -21.500C1 -26 9.500 -23 9 -16C8.800 -13 9.500 -12 9 -9Z", "#99633c") + line("M-11 -1.500C-7 .5 6 .5 11 -1.500M-14 6.500C-8 8.500 8 8.500 14 6.500", "#5e371f", 1.300) + line("M-6 -8.500H-1", "#c08a5c", 1.800)
+  + (face ? oval(-4.500, -1.500, 3.600, 3.300, "#fff") + oval(4.500, -1.500, 3.600, 3.300, "#fff") + disc(-3.400, -.8, 1.500, "#1d1512") + disc(5.600, -.8, 1.500, "#1d1512") + line("M-8.500 -4.200H-1M1 -4.200H8.500", "#4a2a17", 1.700) + line("M-3.500 5.500Q0 8 4 5", "#2f190d", 1.500) : "");
+/* The bed from Who Pooped the Bed?, about 72 units wide and standing on 0,0 */
+const bed = box(-34, -50, 68, 48, 6, "#6b3f28") + box(-28, -44, 56, 30, 4, "#8a5638") + disc(-33, -50, 4.500, "#e0ae42") + disc(33, -50, 4.500, "#e0ae42")
+  + box(-27, -34, 25, 13, 6, "#fffaf0") + box(2, -34, 25, 13, 6, "#fffaf0") + shape("M-29 -25H29L35 -4H-35Z", "#efe6cd") + shape("M-34 -12C-16 -5 16 -5 34 -12L37 0H-37Z", "#9a2f3a") + line("M-34 -12C-16 -5 16 -5 34 -12", "#fff", 3.500) + at(0, -23, .85, heap(1));
+/* The saucer from Saucer Snacker, about 60 units wide */
+const ufo = shape("M-16 -3C-17 -31 17 -31 16 -3Z", "#b9f0ff") + oval(0, -9, 8, 9, "#7ed957") + disc(0, -13, 4, "#fff") + disc(0, -13, 2, "#2a1248") + line("M-12 -12C-11.500 -16 -9.500 -19 -7 -20.500", "#fff", 2)
+  + oval(0, 2, 30, 10, "#7a2350") + oval(0, 0, 30, 9.500, "#ffd23f") + oval(0, -1.500, 23, 6.500, "#ff5c86") + [[-24, 1], [-13, 5.500], [0, 7.200], [13, 5.500], [24, 1]].map(([x, y]) => disc(x, y, 1.900, "#7a2350")).join("");
+const beam = (h, w) => shape(`M-14 6H14L${w} ${h}H${-w}Z`, "#fff3a6", 'opacity=".6"') + oval(0, h, w, w * .2, "#fff3a6", 'opacity=".75"');
+const planet = disc(0, 0, 9, "#8fe3ff") + shape("M-8.500 3A9 9 0 0 0 8.500 3C3 6 -3 6 -8.500 3Z", "#4fa9d6") + line("M-8.500 -2.500C-17 3 -13 6 0 2.500S17 -5 8.500 -4.500", "#ffd23f", 2.600);
+const crayon = `<g transform="rotate(-40)">${box(-13, -4.500, 19, 9, 1.500, "#7ed957") + shape("M6 -4L13 -1.200V1.200L6 4Z", "#4f9f35") + box(-9, -4.500, 11, 9, 0, "#fff6e4") + line("M-6 0q2 -3 3.500 0t3 0", "#4f9f35", 1.500)}</g>`;
+const burger = shape("M-12 -2C-12 -13 12 -13 12 -2Z", "#e39a45") + box(-13, -2.500, 26, 4, 2, "#7ed957") + box(-12, 1, 24, 4.500, 2, "#7a4327") + shape("M-12 5.500H12C12 10 9 11 6 11H-6C-9 11 -12 10 -12 5.500Z", "#e39a45") + line("M-5 -7.500h1M1 -8.500h1M6 -6.500h1", "#fff0c4", 1.800);
+/* Coins, and the engine and track from Coins on the Rail. The engine is about 84 units long and stands on the rail at 0,0 */
+const coin = c => disc(0, 0, 12.500, dark(c, .35)) + disc(0, 0, 11.300, c) + disc(0, 0, 8.800, "none", `stroke="${dark(c, .25)}" stroke-width="1.200"`)
+  + shape("M-4.500 7C-4.500 3.500 -2 3.500 -2 1.500C-5 0 -5 -6.500 0 -6.500C4 -6.500 4.500 -3.500 4 -2L5.200 .3L3.800 .8C4 3 2.500 3 1.500 3C1.500 5 4 5 4.500 7Z", dark(c, .35)) + line("M-9 -5C-8 -7.500 -6 -9 -4 -9.700", "#fff", 1.800, 'opacity=".8"');
+const coinStack = n => Array.from({ length: n }, (_, i) => { const c = ["#c9723f", "#d5dadd", "#c9723f", "#b9bfc3"][i % 4], x = [0, 1, -1, .5][i % 4]; return box(x - 8, -3.600 * (i + 1), 16, 3.600, 1.200, c) + line(`M${x - 6.500} ${-3.600 * i - .6}h13`, dark(c, .4), .9); }).join("");
+const track = (x1, x2) => Array.from({ length: Math.floor((x2 - x1) / 13) }, (_, i) => box(x1 + 3 + i * 13, 3, 7, 5, 1, "#5b3a26")).join("") + box(x1, 0, x2 - x1, 3.500, 1, "#8f989d") + box(x1, 0, x2 - x1, 1.200, .6, "#dfe6ea");
+const engine = box(-40, -14, 82, 7, 2, "#2b3440") + shape("M-40 -14V-34H-20V-42H-2V-34H30C37 -34 42 -28 42 -14Z", "#d8402f") + shape("M-40 -23H40.500L42 -17H-40Z", "#ffd23f") + box(-17, -38, 12, 11, 1.500, "#cfe8ec") + box(-37, -31, 14, 2, 1, "#9a2b20") + box(4, -31, 20, 2, 1, "#9a2b20")
+  + disc(36, -27, 2.800, "#fff6c9") + shape("M36 -8H46L42 -14H36Z", "#2b3440") + [-31, -18, 14, 27].map(x => disc(x, -6, 6, "#39434e") + disc(x, -6, 2.400, "#aab4ba")).join("");
+const plane = shape("M-22 6L26 -18L4 18L-4 8Z", "#fff") + shape("M-4 8L26 -18L-8 5Z", "#cfc4ea") + shape("M-4 8L-6 20L4 14Z", "#a394c9");
+const numbered = (c, n) => disc(0, 0, 12.500, c) + shape("M-11 5.900A12.500 12.500 0 0 0 12.100 3A14.500 14.500 0 0 1 -11 5.900Z", dark(c, .35)) + line("M3 -10.200C6 -9.500 8.500 -7.500 9.800 -4.500", "#fff", 1.800) + disc(0, 0, 7, "#fff") + `<text y="3.700" text-anchor="middle" font-family="National Park,system-ui,sans-serif" font-weight="800" font-size="10.500" fill="#2b1a3a">${n}</text>`;
 const cube = c => shape("M0 -14L12 -7L0 0L-12 -7Z", light(c, .5)) + shape("M-12 -7L0 0V14L-12 7Z", c) + shape("M12 -7L0 0V14L12 7Z", dark(c, .28));
 const bread = shape("M-12 1C-16 -9 -7 -12 0 -11C7 -12 16 -9 12 1L11 11H-11Z", "#c98a45") + shape("M-9 0C-12 -7 -6 -9 0 -8C6 -9 12 -7 9 0L8.500 8.500H-8.500Z", "#ffe2a8");
 const FRUIT = {
-  balls: i => ball(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff"][i % 5]),
+  balls: i => numbered(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff", "#ff8a3c"][i % 6], [1, 3, 6, 9, 14, 2][i % 6]),
   colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
   stars: i => star(["#ffd84a", "#ffffff"][i % 2]),
-  case: i => [lens, heap(), ask][i % 3],
+  case: i => [lens, paw("#fff6e4"), ask][i % 3],
+  saucer: i => [planet, burger, crayon][i % 3],
+  coins: i => coin(["#d27a45", "#d9dee1", "#e9c04f"][i % 3]),
   pets: i => [tennis, yarn("#b8564b"), paw("#fff6e4")][i % 3],
   ducks: () => bread
 };
@@ -61,7 +83,7 @@ const FRUIT = {
 const CROWN = {
   round: ['<circle cx="80" cy="76" r="60"/>', [[50, 62], [84, 38], [112, 70], [76, 82], [54, 106], [102, 110]]],
   cloud: ['<circle cx="46" cy="94" r="35"/><circle cx="114" cy="92" r="36"/><circle cx="80" cy="56" r="45"/><circle cx="80" cy="106" r="34"/>', [[56, 48], [98, 42], [36, 92], [78, 82], [122, 88], [80, 120]]],
-  tall: ['<path d="M80 2C112 34 126 76 122 108C119 136 102 144 80 144C58 144 41 136 38 108C34 76 48 34 80 2Z"/>', [[80, 34], [62, 66], [97, 72], [76, 98], [54, 114], [104, 116]]],
+  tall: ['<circle cx="80" cy="36" r="32"/><circle cx="54" cy="66" r="29"/><circle cx="108" cy="70" r="30"/><circle cx="48" cy="108" r="30"/><circle cx="112" cy="110" r="31"/><circle cx="80" cy="94" r="38"/><circle cx="80" cy="120" r="26"/>', [[80, 28], [54, 62], [104, 60], [80, 92], [44, 110], [116, 108]]],
   wide: ['<ellipse cx="80" cy="66" rx="70" ry="38"/><ellipse cx="44" cy="88" rx="38" ry="24"/><ellipse cx="116" cy="88" rx="38" ry="24"/>', [[48, 56], [88, 46], [122, 66], [30, 88], [74, 82], [116, 98]]],
   pine: ['<path d="M80 4C90 26 100 40 112 52C104 56 102 56 98 56C106 72 116 82 128 92C118 97 112 97 106 96C114 110 124 120 138 130C112 142 48 142 22 130C36 120 46 110 54 96C48 97 42 97 32 92C44 82 54 72 62 56C58 56 56 56 48 52C60 40 70 26 80 4Z"/>', [[80, 42], [66, 78], [96, 82], [48, 122], [82, 114], [112, 124]]]
 };
@@ -76,11 +98,20 @@ function tree(p, big) {
   const fruit = stage === 2 ? spots.slice(1, 4) : spots;
   const trunk = shape("M62 193C71 186 74 170 74 92L86 92C86 170 89 186 99 193Z", "#8a5433") + shape("M62 193C71 186 74 170 74 92L79 92C79 170 77 187 73 193Z", "#643921")
     + line("M80 142C90 134 96 128 100 116", "#8a5433", 5);
-  const pond = art === "ducks" ? oval(80, 190, 74, 11, "#4cc3d9") + oval(86, 188, 58, 7, "#8fe3ec") + at(34, 180, .95, duck()) + at(122, 183, 1.1, duck(1)) + at(76, 190, .7, duck(1)) : art === "pets" ? at(32, 193, .72, cat()) : "";
+  // What stands beside the tree. It stays the same size at every stage.
+  const beside = {
+    ducks: () => oval(80, 190, 74, 11, "#4cc3d9") + oval(86, 188, 58, 7, "#8fe3ec") + at(34, 180, .95, duck()) + at(122, 183, 1.1, duck(1)) + at(76, 190, .7, duck(1)),
+    pets: () => at(32, 193, .72, cat()),
+    colors: () => line("M6 190C18 190 26 184 32 176", "#fff", 2.500, 'stroke-dasharray=".1 6"') + at(48, 164, .72, plane),
+    balls: () => [[22, 183, .95, "#ff6b57"], [44, 185, .75, "#ffd23f"], [34, 168, .7, "#8fe3ff"], [112, 185, .75, "#ff9ed0"], [134, 181, 1.1, "#5fe0a0"]].map(([x, y, r, k]) => at(x, y, r, ball(k))).join(""),
+    saucer: () => at(28, 156, .8, beam(45, 24) + at(0, 27, .62, duck()) + ufo),
+    coins: () => at(0, 187, 1, track(2, 158)) + at(116, 187, .82, engine) + at(30, 187, 1, coinStack(4)) + at(52, 187, 1, coinStack(2)),
+    case: () => at(36, 191, .95, bed)
+  }[art]?.() || "";
   return shade + `<g transform="translate(80 192) scale(${s}) translate(-80 -192)">${trunk}<g class="sway">
     <clipPath id="${id}">${crown}</clipPath><g fill="${dark(c)}">${crown}</g>
     <g clip-path="url(#${id})"><g fill="${c}" transform="translate(13 -11)">${crown}</g><g fill="${light(c)}" transform="translate(38 -38)">${crown}</g></g>
-    ${fruit.map(([x, y], i) => at(x, y, big ? 1.15 : 1, FRUIT[art](i), [-14, 10, 16, -6, 8, -12][i])).join("")}</g></g>` + pond;
+    ${fruit.map(([x, y], i) => at(x, y, big ? 1.15 : 1, FRUIT[art](i), [-14, 10, 16, -6, 8, -12][i])).join("")}</g></g>` + beside;
 }
 const treeSvg = (p, big) => `<svg viewBox="0 0 160 200" aria-hidden="true">${tree(p, big)}</svg>`;
 
@@ -124,7 +155,7 @@ const SCENE = {
       + [[30, 40], [66, 96], [24, 150], [92, 28], [352, 60], [380, 128], [318, 26], [364, 196], [58, 206], [388, 24]].map(([x, y], i) => disc(x, y, 1.3 + i % 3 * .5, "#fff", 'opacity=".8"')).join("")
       + tiles.map(t => t[1]).join("")
       + line("M22 176C34 142 48 124 70 108", "#fff", 3, 'stroke-dasharray="1 9" opacity=".8"')
-      + at(108, 82, 1.55, shape("M-22 6L26 -18L4 18L-4 8Z", "#fff") + shape("M-4 8L26 -18L-8 5Z", "#cfc4ea") + shape("M-4 8L-6 20L4 14Z", "#a394c9"))
+      + at(108, 82, 1.55, plane)
       + sparkle(338, 74, 1.2) + sparkle(62, 56, .9);
   },
   pets(c) {
@@ -142,8 +173,20 @@ const SCENE = {
       + line("M200 0V22", "#0f1715", 3) + shape("M200 14L232 38H168Z", "#3c4a44") + disc(200, 40, 9, "#fff6c9")
       + box(96, 84, 208, 100, 12, "#6b3f28") + box(108, 96, 184, 80, 7, "#84513a") + disc(98, 84, 9, "#e0ae42") + disc(302, 84, 9, "#e0ae42")
       + box(116, 124, 78, 34, 15, "#f1ead6") + box(206, 124, 78, 34, 15, "#f1ead6") + shape("M108 150H292L312 236H88Z", "#e2d9bf") + shape("M88 196C140 218 260 218 312 196L324 236H76Z", "#8a2f38") + line("M88 196C140 218 260 218 312 196", "#c9c3b2", 9)
-      + line("M200 116C178 124 176 142 164 150C146 160 144 186 160 192H240C256 186 254 160 236 150C224 142 222 124 200 116Z", "#fff", 2.500, 'stroke-dasharray="7 6" opacity=".9"') + at(200, 162, 2.050, heap(1))
+      + line("M203 108C182 108 182 124 172 134C156 144 154 176 168 182H232C246 176 244 144 228 134C222 124 224 108 203 108Z", "#fff", 2.500, 'stroke-dasharray="7 6" opacity=".9"') + at(200, 152, 1.500, heap(1))
       + at(334, 176, 2.300, lens) + at(56, 96, 1.700, ask, -10) + at(350, 88, 1.300, ask, 12);
+  },
+  saucer(c) {
+    return box(0, 0, 400, 236, 0, "#e9a468") + line("M0 40H400M0 92H400M0 144H400M70 0V40M250 40V92M110 92V144M330 0V40M30 144V236", "#cf8a50", 2.500)
+      + oval(210, 210, 230, 96, "#5b7ee0") + oval(210, 210, 192, 78, "#ffe2a8") + oval(210, 210, 152, 60, c)
+      + at(210, 82, 2.300, beam(56, 34) + at(-1, 37, .8, duck()) + ufo)
+      + at(66, 178, 1.900, burger, -10) + at(346, 176, 2, crayon, 14) + at(62, 62, 1.500, crayon, 70) + at(342, 58, 1.700, planet) + at(120, 214, 1.500, ball("#ffd23f")) + at(300, 216, 1.300, star("#ffd84a"));
+  },
+  coins() {
+    const stones = Array.from({ length: 70 }, (_, i) => oval(i * 47 % 400, 190 + i * 29 % 46, 5 + i % 4, 3.500 + i % 3, ["#8b8378", "#a19889", "#756d63"][i % 3])).join("");
+    return box(0, 0, 400, 236, 0, "#f3cfa0") + disc(300, 62, 34, "#fff0c4") + shape("M0 128V84C20 60 40 92 62 70S104 86 128 64S176 92 200 72S250 90 276 74S330 92 352 70S388 80 400 70V128Z", "#4f7d57") + box(0, 122, 400, 60, 0, "#c9b061")
+      + shape("M0 176H400V236H0Z", "#92897c") + stones + at(0, 184, 1, `<g transform="scale(2.200)">${track(-4, 190)}</g>`)
+      + at(290, 184, 2.350, engine) + at(56, 184, 2.200, coinStack(6)) + at(110, 184, 2.200, coinStack(3)) + at(150, 184, 2.200, coinStack(1)) + at(58, 62, 1.900, coin("#d27a45"), -12) + at(116, 46, 1.500, coin("#d9dee1"), 10);
   },
   stars(c, p) {
     return disc(200, 210, 150, light(c, .3)) + shape("M0 188C100 160 300 160 400 188V236H0Z", dark(c, .4)) + at(112, 8, 1.050, tree({ ...p, stage: 3, art: "stars" }, 1)) + sparkle(70, 70, 1.700) + sparkle(330, 84, 2) + sparkle(296, 36, 1.100);
