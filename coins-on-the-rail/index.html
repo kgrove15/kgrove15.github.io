@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coins on the rail</title>
+<meta name="claude:search" content="A first-person 3D railway scene to play in a browser. You stand beside a single track in open country, kneel at the rail, set and stack pennies, nickels, dimes and quarters on it, and watch a freight train press them flat. A countdown shows the next train, which you can call early or pause. A stack comes out as one merged piece. Pressed coins can be collected, turned over in 3D and put back on the track. A realistic coin-squishing toy with no scores or upgrades.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='15' ry='9' fill='%23c9703f'/%3E%3Cellipse cx='16' cy='15' rx='12' ry='6.4' fill='%23e79a6b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f1e6;--plate:rgba(22,20,17,.62);--plate2:rgba(22,20,17,.86);--edge:rgba(246,241,230,.16);--copper:#e79a6b;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#15130f;color:var(--ink);font:600 16px/1.35 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 62%,rgba(10,8,5,.34) 118%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+#bar{position:fixed;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);display:flex;align-items:stretch;height:44px;border-radius:10px;background:var(--plate);box-shadow:inset 0 0 0 1px var(--edge);white-space:nowrap}
+#time{align-self:center;padding:0 4px 0 16px;font-size:18px;font-variant-numeric:tabular-nums;min-width:9.2em}
+#pause{width:44px;display:grid;place-items:center}
+#pause svg{width:16px;height:16px;fill:currentColor}#pause .play,#pause[aria-pressed=true] .hold{display:none}#pause[aria-pressed=true] .play{display:block}
+#call{padding:0 16px;border-radius:0 10px 10px 0;background:var(--copper);color:#22130a;font-weight:700}
+#bar[data-state=pause] #time{color:var(--copper)}
+#bar[data-state=come] #pause,#bar[data-state=pass] #pause,#bar[data-state=come] #call,#bar[data-state=pass] #call{display:none}
+#bar[data-state=come] #time,#bar[data-state=pass] #time{padding-right:16px;min-width:0}
+#menu{position:fixed;top:calc(10px + var(--st));right:calc(12px + var(--sr));width:44px;height:44px;border-radius:10px;background:var(--plate);box-shadow:inset 0 0 0 1px var(--edge);display:grid;place-items:center}
+#menu svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#panel{position:fixed;top:calc(62px + var(--st));right:calc(12px + var(--sr));width:min(280px,calc(100vw - 24px));max-height:calc(100% - 76px);overflow:auto;touch-action:pan-y;padding:6px;border-radius:12px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge);z-index:5}
+#panel button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:6px 12px;border-radius:8px;text-align:left}
+#panel button:hover{background:rgba(255,255,255,.07)}
+[role=switch]::after{content:"";flex:none;width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 12px,#d9d3c6 8px,transparent 8.6px),#4a453d}
+[role=switch][aria-checked=true]::after{background:radial-gradient(circle at 28px 12px,#22130a 8px,transparent 8.6px),var(--copper)}
+#mix{padding:0 12px 6px}#mix label{display:flex;align-items:center;justify-content:space-between;gap:12px;height:38px;color:#cfc7b7;font-weight:500}#mix input{width:148px;height:38px;margin:0;accent-color:var(--copper);touch-action:pan-y}
+#panel p{margin:6px 12px 8px;font-weight:500;font-size:14px;line-height:1.4;color:#cfc7b7}
+#tray{position:fixed;bottom:calc(10px + var(--sb));left:50%;transform:translateX(-50%);display:flex;gap:6px;transition:opacity .25s}
+#tray button{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;opacity:.72;transition:transform .15s,opacity .15s}
+#tray img{display:block;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.5);pointer-events:none}
+#tray button[aria-pressed=true]{opacity:1;transform:translateY(-5px)}#tray button[aria-pressed=true] img{box-shadow:0 0 0 3px var(--ink),0 6px 12px rgba(0,0,0,.55)}
+#kneel{position:fixed;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));height:52px;padding:0 18px 0 14px;border-radius:26px;background:var(--plate);box-shadow:inset 0 0 0 1px var(--edge);display:flex;align-items:center;gap:8px}
+#kneel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+body[data-mode=kneel] #kneel svg{transform:rotate(180deg)}
+#hand{position:fixed;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:10px;max-width:calc(100vw - 24px)}
+#hand div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#hand button{min-height:46px;padding:0 16px;border-radius:23px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge)}#hand #back{background:var(--copper);color:#22130a}
+#what{margin:0;padding:3px 12px;border-radius:8px;background:var(--plate)}
+body[data-mode=hold] #hand{display:flex}body[data-mode=hold] :is(#tray,#kneel,#bar){opacity:0;pointer-events:none}
+#mine{position:fixed;top:calc(10px + var(--st));left:calc(12px + var(--sl));height:44px;padding:0 14px 0 12px;border-radius:10px;background:var(--plate);box-shadow:inset 0 0 0 1px var(--edge);display:flex;align-items:center;gap:8px}
+#mine svg{width:24px;height:16px;fill:none;stroke:var(--copper);stroke-width:1.8}#mine b{color:var(--copper);font-variant-numeric:tabular-nums}
+#collect{position:fixed;right:calc(14px + var(--sr));bottom:calc(76px + var(--sb));height:48px;padding:0 18px;border-radius:24px;background:var(--copper);color:#22130a;font-weight:700}
+#find{position:fixed;top:50%;height:48px;margin-top:-24px;padding:0 14px;border-radius:24px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge);display:flex;align-items:center;gap:6px}#find svg{width:18px;height:18px;fill:none;stroke:var(--copper);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#find[data-side=left]{left:calc(12px + var(--sl))}#find[data-side=right]{right:calc(12px + var(--sr));flex-direction:row-reverse}#find[data-side=right] svg{transform:scaleX(-1)}
+#case{display:none}body[data-mode=tray] #case{display:block}#case p{margin:0}
+#tray-n{position:fixed;top:calc(10px + var(--st));left:calc(12px + var(--sl));padding:0 14px!important;line-height:44px;border-radius:10px;background:var(--plate);font-size:20px;font-weight:700}
+#close{position:fixed;top:calc(10px + var(--st));right:calc(12px + var(--sr));height:44px;padding:0 18px;border-radius:22px;background:var(--copper);color:#22130a;font-weight:700}
+#choose{position:fixed;top:calc(10px + var(--st));right:calc(188px + var(--sr));height:44px;padding:0 16px;border-radius:22px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge)}
+#undone{position:fixed;top:calc(64px + var(--st));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding-left:16px;height:44px;border-radius:22px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge);white-space:nowrap}#undo{height:44px;padding:0 16px;color:var(--copper);font-weight:700}
+#many,#carry{position:fixed;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);display:none;gap:8px;white-space:nowrap}#many button,#carry button{height:46px;padding:0 16px;border-radius:23px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge)}#many button:disabled{opacity:.45}#many #putall:enabled,#carry #layout{background:var(--copper);color:#22130a}
+#carry{flex-direction:column;align-items:center;gap:10px}#carry p{margin:0;padding:3px 12px;border-radius:8px;background:var(--plate)}#carry div{display:flex;gap:8px}
+body[data-pick="1"] #many{display:flex}body[data-pick="1"] #tip{display:none}body[data-carry="1"] #carry{display:flex}body[data-carry="1"] :is(#tray,#collect){display:none!important}body[data-mode=tray] #carry{display:none!important}body[data-lift="1"] #choose{display:none}
+#tip{position:fixed;bottom:calc(16px + var(--sb));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:3px 12px!important;border-radius:8px;background:var(--plate);color:#cfc7b7;font-weight:500;pointer-events:none}
+#lift{position:fixed;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:10px}#lift div{display:flex;gap:8px}#lift button{white-space:nowrap;height:46px;padding:0 16px;border-radius:23px;background:var(--plate2);box-shadow:inset 0 0 0 1px var(--edge)}#lift #down{background:var(--copper);color:#22130a}#about{padding:3px 12px!important;border-radius:8px;background:var(--plate)}#about,#what,#carry p{width:max-content;max-width:calc(100vw - 24px);text-align:center;white-space:normal}
+body[data-lift="1"] #lift{display:flex}body[data-lift="1"] #tip{display:none}
+body[data-mode=tray] :is(#bar,#menu,#tray,#kneel,#collect,#find,#mine,#hint,#shade){display:none!important}body[data-mode=hold] :is(#collect,#find,#mine){display:none!important}
+#hint{position:fixed;top:calc(62px + var(--st));left:50%;transform:translateX(-50%);max-width:min(440px,calc(100vw - 32px));width:max-content;padding:6px 14px;border-radius:8px;background:var(--plate);text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}
+#hint.on{opacity:1}
+#stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(246,241,230,.35);background:rgba(22,20,17,.18);opacity:0;transition:opacity .2s;pointer-events:none}#stick.on{opacity:1}
+#stick i{position:absolute;inset:33px;border-radius:50%;background:rgba(246,241,230,.55)}
+#stack{position:fixed;margin-left:-24px;width:48px;text-align:center;font-size:22px;font-weight:700;text-shadow:0 1px 4px #000,0 0 2px #000;opacity:0;pointer-events:none}#stack.on{animation:up .8s ease-out}
+@keyframes up{0%{opacity:0;transform:translateY(12px)}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#intro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:24px max(24px,calc(5vw + var(--sl))) calc(26px + var(--sb));background:#15130f;transition:opacity .6s,background .9s}
+.ready #intro{background:linear-gradient(transparent 20%,rgba(16,13,9,.82))}
+#intro.gone{opacity:0;pointer-events:none}
+h1{margin:0;font-size:clamp(36px,6.4vw,56px);line-height:1.02;font-weight:700;letter-spacing:-.01em}
+#intro p{margin:0;max-width:34em;font-weight:500;font-size:17px;color:#e8e0d0}
+#load{height:4px;max-width:420px;margin-top:8px;border-radius:2px;background:linear-gradient(var(--copper),var(--copper)) 0/calc(var(--f,0)*100%) 100% no-repeat,#3a342b}.ready #load{display:none}
+#go{align-self:flex-start;min-height:52px;margin-top:6px;padding:0 28px;border-radius:26px;background:var(--copper);color:#22130a;font-size:19px;font-weight:700}
+#intro .small{font-size:14px;color:#bdb4a3}
+body:not(.on) :is(#bar,#menu,#tray,#kneel,#mine,#collect,#find){visibility:hidden}
+@media(max-width:620px){#kneel{bottom:calc(80px + var(--sb))}#collect{bottom:calc(142px + var(--sb))}#mine{top:calc(62px + var(--st))}#tray-n{font-size:17px}#choose{right:calc(12px + var(--sr));top:calc(62px + var(--st))}#undone{top:calc(114px + var(--st))}#many button,#lift button,#carry button{padding:0 13px}#carry{bottom:calc(146px + var(--sb))}#time{font-size:16px;padding-left:12px}#call{padding:0 12px}#menu{top:calc(62px + var(--st))}#hint{top:calc(114px + var(--st))}#panel{top:calc(114px + var(--st))}}
+@media(max-height:360px){#tray button{width:50px;height:50px}#tray img{width:46px;height:46px}#intro{gap:6px}h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body data-mode="stand">
+<canvas id="view" aria-label="Railway track seen from beside the rails"></canvas><div id="shade"></div>
+<div id="bar" data-state="wait"><span id="time" role="timer">Next train 0:45</span><button id="pause" aria-label="Pause the timer" aria-pressed="false"><svg viewBox="0 0 16 16"><path class="hold" d="M2 1h4v14H2zM10 1h4v14h-4z"/><path class="play" d="M3 1l12 7-12 7z"/></svg></button><button id="call">Call train</button></div>
+<button id="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+<div id="panel" hidden><button id="o-sound" role="switch">Sound</button><div id="mix"><label>Coins<input type="range" min="0" max="100" data-k="coins"></label><label>Train<input type="range" min="0" max="100" data-k="train"></label><label>Footsteps<input type="range" min="0" max="100" data-k="steps"></label><label>Nature<input type="range" min="0" max="100" data-k="nature"></label></div><button id="o-slow" role="switch">Slow-motion squish</button><button id="o-flip" role="switch">Flip look direction</button><button id="full">Full screen</button><button id="clear">Clear all coins</button><p id="keys"></p></div>
+<div id="tray" role="group" aria-label="Coin to set down"><button aria-label="Penny"><img alt="" width="46" height="46"></button><button aria-label="Nickel"><img alt="" width="50" height="50"></button><button aria-label="Dime"><img alt="" width="43" height="43"></button><button aria-label="Quarter"><img alt="" width="56" height="56"></button></div>
+<button id="kneel"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></svg><span>Kneel</span></button>
+<div id="hand"><p id="what"></p><div><button id="back">Put it back</button><button id="more">Stack a coin on it</button><button id="keep">Keep it</button></div></div>
+<div id="carry"><p id="carry-n"></p><div><button id="layout">Lay all in a row</button><button id="pocket">Keep them</button></div></div>
+<button id="mine" hidden aria-label="My coins"><svg viewBox="0 0 24 16"><ellipse cx="12" cy="8" rx="11" ry="6.4"/><ellipse cx="12" cy="8" rx="7.4" ry="3.6"/></svg><span>My coins</span><b id="mine-n">0</b></button>
+<button id="collect" hidden></button><button id="find" hidden data-side="left"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></svg><span>Coins</span></button>
+<div id="case"><p id="tray-n"></p><button id="choose">Select</button><button id="close">Back to the track</button><div id="undone" hidden><span id="undone-n"></span><button id="undo">Undo</button></div><div id="many"><button id="all">Select all</button><button id="putall">Put on the track</button><button id="binall">Discard</button></div><p id="tip">Tap a coin to lift it. Drag to see more.</p><div id="lift"><p id="about"></p><div><button id="down">Lay it down</button><button id="put">Put on the track</button><button id="bin">Discard</button></div></div></div>
+<p id="hint" role="status" style="margin:0"></p><div id="stick"><i></i></div><div id="stack"></div>
+<div id="intro"><h1>Coins on the rail</h1><p id="how">Set coins on the track, stack them as high as you like, and let the train do the rest.</p><p class="small">Only ever do this in here. Real tracks are off limits.</p><div id="load"></div><p id="step" class="small">Loading</p><button id="go" hidden>Step up to the track</button></div>
+<script>
+{ // fetch the parts one after another so the bar can move by real size (MB)
+  const touch = matchMedia('(pointer: coarse)').matches; document.getElementById('keys').textContent = touch ? 'Left thumb walks, right thumb looks around. Pinch to zoom. Hold on a coin to keep stacking.' : 'W A S D walks, drag looks around, wheel zooms. C kneels, T calls the train, P pauses the timer, 1 to 4 pick a coin. Hold on a coin to keep stacking.';
+  const files = [['assets/sky.js', .23], ['assets/landscape.js', 1.5], ['lib/three.js', .7], ['js/world.js', .03], ['js/train.js', .02], ['js/coins.js', .02], ['js/sound.js', .01], ['js/tray.js', .01], ['assets/surfaces.js', 5.8], ['assets/models.js', 6.9], ['assets/sounds.js', 1.2], ['js/main.js', .03]], all = files.reduce((s, f) => s + f[1], 0); let got = 0;
+  const next = i => { if (i == files.length) return; const s = document.createElement('script'); s.src = files[i][0]; s.onload = () => { got += files[i][1]; document.getElementById('load').style.setProperty('--f', .7 * got / all); if (files[i][0] == 'assets/surfaces.js') document.querySelectorAll('#tray img').forEach((m, k) => { m.src = 'data:image/png;base64,' + ASSETS['btn' + k]; }); next(i + 1); }; s.onerror = () => { document.getElementById('step').textContent = 'A part of the scene did not load. Check the connection and open the page again.'; }; document.body.append(s); }; next(0);
+}
+</script>
+</body>
+</html>

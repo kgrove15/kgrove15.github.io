@@ -73,5 +73,17 @@ const PROJECTS = [
     color: "#e0568a",
     tree: "cloud",
     art: "stars"
+  },
+  {
+    id: "coins-on-the-rail",
+    name: "Coins on the Rail",
+    kind: "Web game",
+    text: "Stand beside the tracks, stack coins on the rail and watch a freight train press them flat.",
+    stage: 4,
+    link: "/coins-on-the-rail/",
+    button: "Step up",
+    color: "#d9824f",
+    tree: "wide",
+    art: "stars"
   }
 ];
