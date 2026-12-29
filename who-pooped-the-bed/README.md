@@ -11,6 +11,7 @@ A hard-boiled whodunit. It's two in the morning, somebody pooped the bed, and fi
 - The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them.
 - Every night has one culprit, one accomplice, one liar with a different secret, one honest suspect who gets one thing wrong, and one who tells the truth.
 - To make the arrest, you need the card that tells the culprit from the accomplice.
+- Plays upright or sideways. The button beside the sound button turns full screen on and off, where the browser allows it.
 
 Every game deals a new case, and each case fits exactly one answer. Your current case and the mute setting stay in your own browser.
 
