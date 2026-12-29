@@ -1464,7 +1464,7 @@ const reach=p=>p.lapped||dist(p,EYE.x,EYE.z)<1.40;
 const pickAtPenHome=(x,y)=>{const v=V3(CRATE.x-.06,CRATE.y+.01,CRATE.z);if(!inFront(v))return false;const s=scr(v);return hypot(s.x-x,s.y-y)<38;};
 function putPen(){PENHELD=false;DOT.on=false;PEN_HOME();snd('tap');}
 canvas.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;q.far=max(q.far,hypot(q.x-q.x0,q.y-q.y0));q.tr.push([T,q.x,q.y]);if(q.tr.length>9)q.tr.shift();
-  if(q.mode==='look'||q.mode==='call'){if(q.mode==='call'&&q.far>12)q.mode='look';if(q.far<5)return;const k=FOV*PI/180/H*1.15;VIEW.yaw-=dx*k;VIEW.pitch=clamp(VIEW.pitch+dy*k,-1.12,.55);q.vy=-dx*k;q.vp=dy*k;q.vt=T;}
+  if(q.mode==='look'||q.mode==='call'){if(q.mode==='call'&&q.far>12)q.mode='look';if(q.far<5)return;const k=FOV*PI/180/H*1.15;VIEW.yaw+=dx*k;VIEW.pitch=clamp(VIEW.pitch-dy*k,-1.12,.55);q.vy=dx*k;q.vp=-dy*k;q.vt=T;}
   else if(q.mode==='pet'){const h=hitPet(q.x,q.y,.05);if(h&&(h.p===q.pet||reach(h.p))){q.pet=h.p;stroke(q,h,min(1,hypot(dx,dy)/14));}}});
 function done(e){const q=PT.get(e.pointerId);if(!q)return;PT.delete(e.pointerId);const tap=e.type!=='pointercancel'&&q.far<10&&T-q.t0<.45;
   if(q.mode==='look'){if(tap)knock(q.x,q.y);else if(q.vt!==undefined&&T-q.vt<.06){VIEW.vy=clamp(q.vy*60,-5,5);VIEW.vp=clamp(q.vp*60,-3,3);}}
