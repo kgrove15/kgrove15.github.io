@@ -21,8 +21,8 @@
    button  The words on the button, such as "Play it".
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
-   art     The picture: "ducks", "colors", "balls", "pets", "case" or "stars".
-             Use "stars" for anything new.
+   art     The picture: "ducks", "colors", "balls", "saucer", "coins", "pets",
+             "case" or "stars". Use "stars" for anything new.
    ============================================================ */
 
 const PROJECTS = [
@@ -72,7 +72,7 @@ const PROJECTS = [
     button: "Start snacking",
     color: "#e0568a",
     tree: "cloud",
-    art: "stars"
+    art: "saucer"
   },
   {
     id: "coins-on-the-rail",
@@ -84,7 +84,7 @@ const PROJECTS = [
     button: "Step up",
     color: "#d9824f",
     tree: "wide",
-    art: "stars"
+    art: "coins"
   },
   {
     id: "pet-daycare",
@@ -107,7 +107,7 @@ const PROJECTS = [
     link: "/who-pooped-the-bed/",
     button: "Take the case",
     color: "#b5473f",
-    tree: "tall",
+    tree: "cloud",
     art: "case"
   }
 ];
