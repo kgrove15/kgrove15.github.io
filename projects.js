@@ -21,8 +21,8 @@
    button  The words on the button, such as "Play it".
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
-   art     The picture: "ducks", "colors", "balls", "pets" or "stars". Use "stars" for
-             anything new.
+   art     The picture: "ducks", "colors", "balls", "pets", "case" or "stars".
+             Use "stars" for anything new.
    ============================================================ */
 
 const PROJECTS = [
@@ -91,11 +91,23 @@ const PROJECTS = [
     name: "Pet Daycare",
     kind: "Web game",
     text: "A quiet room by a duck pond where cats, dogs and other animals live their own day around you.",
-    stage: 3,
+    stage: 2,
     link: "/pet-daycare/",
     button: "Come in",
     color: "#d8ab45",
     tree: "round",
     art: "pets"
+  },
+  {
+    id: "who-pooped-the-bed",
+    name: "Who Pooped the Bed?",
+    kind: "Web game",
+    text: "Grill five animals under one lamp, walk through their memories and catch the culprit.",
+    stage: 2,
+    link: "/who-pooped-the-bed/",
+    button: "Take the case",
+    color: "#b5473f",
+    tree: "tall",
+    art: "case"
   }
 ];
