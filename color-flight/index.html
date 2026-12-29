@@ -66,7 +66,9 @@ table{border-collapse:collapse}th{font-weight:500;color:var(--mute);text-align:l
 #found button:focus-visible{outline-offset:-2px}
 #found i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
 #goIn{position:fixed;right:var(--r);bottom:var(--b);display:flex;align-items:center;gap:9px;min-height:52px;padding:0 22px 0 16px;font-size:17px;border-radius:12px;transition:opacity .28s ease,visibility .28s}
-body:not(.out) #goIn,.out #map{display:none}
+body:not(.out) #goIn,.out #map,body:not(.out) #about{display:none}
+#about{position:fixed;left:var(--l);top:calc(var(--t) + 156px);width:212px;font-size:14px;line-height:1.3;color:#d6d6d6;text-shadow:0 0 4px #000;pointer-events:none;transition:opacity .28s ease,visibility .28s}
+button:disabled{opacity:.4;pointer-events:none}
 .out #matchBtn{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--hair)}
 #bar{display:block;height:2px;margin:0 12px;background:rgba(255,255,255,.16);overflow:hidden}
 #bar u{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
@@ -123,7 +125,7 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   body{font-size:15px}
   #read h2{width:196px;font-size:15px;line-height:20px}#read tr{line-height:19px}#read th,#read td{width:49px}#read #sw{width:66px}
   #duel{width:270px}#duel table{line-height:19px}#map{width:128px}#mapC{width:120px;height:120px}
-  #tools button{width:68px}#acts{top:calc(var(--t) + 112px)}#result{width:270px}#slicer{width:324px;padding:12px 16px 14px}.ctl{margin-top:8px}#hues{margin:8px -4px 4px}
+  #tools button{width:68px}#acts{top:calc(var(--t) + 112px)}#about{top:calc(var(--t) + 168px);font-size:15px;width:236px}#result{width:270px}#slicer{width:324px;padding:12px 16px 14px}.ctl{margin-top:8px}#hues{margin:8px -4px 4px}
 }
 @media(max-width:620px){
   #intro{left:24px;right:24px;width:auto;top:auto;bottom:calc(var(--b) + 34px);transform:none}#intro h1{font-size:52px}#intro p{font-size:17px}#intro button{flex:1;padding:0 8px;white-space:nowrap}
@@ -133,13 +135,13 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   #tip{bottom:calc(var(--b) + 138px)}
 }
 /* small screens: the view switches open from one button */
-@media(max-width:620px),(max-height:480px){
+@media(max-width:900px),(max-height:480px){
   #viewBtn{display:grid!important}
-  #views{display:none;position:absolute;background:var(--panel);border-radius:12px;box-shadow:inset 0 0 0 1px var(--hair),0 6px 24px rgba(0,0,0,.35);padding:3px;gap:2px;z-index:2}
+  #views{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--panel);border-radius:12px;box-shadow:inset 0 0 0 1px var(--hair),0 6px 24px rgba(0,0,0,.35);padding:3px;gap:2px;z-index:2}
   .viewing #views{display:flex}
   .viewing #map{visibility:hidden}
-  .slicing #stick{display:none}
 }
+@media(max-width:620px),(max-height:480px){.slicing #stick{display:none}}
 @media(max-width:620px){#views{top:98px;right:calc(100% + 6px)}}
 /* a phone held sideways, often with the browser's bars taking height */
 @media(max-height:480px) and (min-width:560px){
@@ -151,7 +153,7 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   #views{top:calc(100% + 6px);right:0}#views button{min-width:62px}
   #read #sw{width:40px}#read div{padding:5px 10px 6px}#read h2{width:158px;margin-bottom:1px}#read th{width:38px}#read td{width:40px}#read tr{line-height:16px}
   body:not(.slicing) #read tr:last-child{display:none}
-  #acts{top:calc(var(--t) + 70px)}
+  #acts{top:calc(var(--t) + 70px)}#about{top:calc(var(--t) + 119px);font-size:13px;line-height:1.2;width:206px}
   .slicing #acts{display:none}
   #find{width:auto;right:var(--r);max-height:min(calc(var(--room,100vh) - var(--t) - 6px),236px)}
   #stick{width:100px;height:100px;left:calc(var(--l) + 14px)}
@@ -216,13 +218,15 @@ body:not(.playing) .match,body.playing .explore{display:none!important}
   <div class="row"><input id="q" type="search" aria-label="Brand name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="findClose" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p id="foundT"></p><div id="found"></div>
 </section>
+<p id="about">Outline: every surface color you can see. Solid: what a screen can show.</p>
 <button id="goIn" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg>Fly inside</button>
 <nav id="tools" class="panel">
   <div class="seg" role="group" aria-label="Which color space to show"><button id="labBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500L9.500 5l6 2.200L21 16l-9 2.500z"/><path d="M9.500 5L12 18.500l3.500-11.300"/></svg>CIELAB</button><button id="rgbBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200z"/><path d="M3.500 7.200L12 12l8.500-4.800M12 12v9.500"/></svg>RGB cube</button></div>
   <button id="viewBtn" aria-expanded="false" aria-controls="views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>View</button>
   <div id="views">
     <button id="brandBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500V4.500a1 1 0 0 1 1-1h7l9 9-8 8z"/><circle cx="8" cy="8" r="1.300"/></svg>Brands</button>
-    <button id="cubeBtn" class="explore" aria-pressed="false" aria-label="RGB cube outline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500h11.500V20H4zM8.500 8.500V4H20v11.500h-4.500M4 8.500L8.500 4M15.500 8.500L20 4M15.500 20l4.500-4.500"/></svg>Outline</button>
+    <button id="cubeBtn" class="explore" aria-pressed="false" aria-label="Edges of the RGB cube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500h11.500V20H4zM8.500 8.500V4H20v11.500h-4.500M4 8.500L8.500 4M15.500 8.500L20 4M15.500 20l4.500-4.500"/></svg>Edges</button>
+    <button id="allBtn" class="explore" aria-pressed="false" aria-label="Outline of all visible surface colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c6 0 9.500 4 9.500 9.500s-4 9.500-9.500 9.500S2.500 17.500 2.500 12 6 2.500 12 2.500z" stroke-dasharray="3.200 2.900"/><path d="M8 10l5-2.500 3 6-5.500 2.500z"/></svg>All visible</button>
     <button id="flipBtn" aria-pressed="false" aria-label="Flip the direction you look when you drag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Flip look</button>
   </div>
   <button id="sliceBtn" class="explore" aria-expanded="false" aria-controls="slicer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12V3a9 9 0 1 0 9 9z"/><path d="M16 8V2.800A9 9 0 0 1 21.200 8z"/></svg>Slice</button>
@@ -308,6 +312,37 @@ const cubePos = c => [0, 1, 2].map(j => (j ? 0 : 50) + EDGE * AXES.reduce((s, x,
 const cubeAt = p => AXES.map(x => .5 + ((p[0] - 50) * x[0] + p[1] * x[1] + p[2] * x[2]) / EDGE); // red, green, blue from 0 to 1
 const labToCube = lab => cubePos(labToLin(lab).map(v => toByte(Math.max(0, Math.min(1, v))) / 255));
 const cubeToLab = p => rgbToLab(cubeAt(p).map(v => 255 * Math.max(0, Math.min(1, v))));
+// Every color a surface can have in daylight, as far as the eye can tell: the optimal color solid (Rosch and MacAdam).
+// Its outer skin is made of reflectances that are 1 over one band of wavelengths and 0 elsewhere, or the reverse. Computed for
+// D65 and the CIE 1931 2 degree observer, the same white as the rest of the game. BAND holds each 5 nm step's share of white's
+// X, Y and Z (360 to 780 nm), in ten millionths, summed from the 1 nm CIE tables.
+const BAND = ['40 75 135 246 422 782 1641 3790 7308 13441 25485 45405 75963 107694 136784 167482 186665 194067 192364 180520 161182 132218 99423 70711 45490 25848 13261 5548 1769 2296 8576 21911 42469 69918 100819 131777 165037 201601 238674 274448 310284 345300 380652 416879 442580 451552 460618 473228 473418 460212 434642 398349 352037 298149 249642 209604 170397 132917 102280 78349 58835 43428 31323 22368 15646 10285 6880 4917 3583 2605 1818 1173 797 599 442 317 217 138 87 53 36 31 24 19','1 2 4 7 11 21 44 101 192 354 675 1235 2269 3749 5838 9074 13034 17692 23200 29292 36248 44033 54039 67205 81590 96519 117120 146190 183355 227794 276255 324969 371331 415465 447835 464521 476642 486407 487367 478377 464685 446646 427133 407679 379205 340801 308211 283823 257564 229752 201862 174218 146648 119386 96727 78996 62779 48104 36523 27689 20638 15156 10885 7745 5399 3539 2364 1688 1230 894 624 403 274 206 152 109 75 48 30 18 12 11 8 7','161 306 555 1009 1737 3223 6774 15673 30271 55832 106197 189904 319510 456386 585613 726613 823823 877119 897757 878082 825374 722656 594217 476363 363973 266447 197661 151190 117111 89538 64665 44672 31629 23625 17231 11824 7863 5153 3340 2173 1465 1040 819 725 640 502 408 360 283 192 112 85 58 28 15 9 6 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'].map(t => t.split(' ').map(Number));
+const LIMIT = { rows: 72, half: 52 }; // rings of lightness, and points on each of a ring's two sides
+function limitMesh() { // points (L*, a*, b*) with a normal each, and the triangles between them
+  const N = BAND[0].length, cum = BAND.map(v => { const c = [0]; for (const x of v) c.push(c[c.length - 1] + x); return c.map(x => x / c[N]); }), at = t => { const i = Math.min(N - 1, Math.floor(t)); return cum.map(c => c[i] + (c[i + 1] - c[i]) * (t - i)); };
+  const whereY = y => { const c = cum[1]; let i = 0; while (i < N - 1 && c[i + 1] < y) i++; return i + Math.max(0, Math.min(1, (y - c[i]) / (c[i + 1] - c[i]))); };
+  const f = t => t > EPS ? Math.cbrt(t) : (KAP * t + 16) / 116, labOf = ([x, y, z]) => [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+  const { rows, half } = LIMIT, ring = 2 * half, pts = [];
+  for (let r = 0; r <= rows; r++) {
+    const L = 50 - 50 * Math.cos(Math.PI * r / rows), Y = L > 8 ? ((L + 16) / 116) ** 3 : L / KAP, last = whereY(1 - Y);
+    if (r % rows === 0) { for (let i = 0; i < ring; i++) pts.push([L, 0, 0]); continue; }
+    // one side: bands from s to e; the other: bands that start at s, run past the red end and go on from violet to e
+    for (const wrap of [0, 1]) { // stepped through by both ends in turn, since one can stand nearly still while the other sweeps the violets
+      const s0 = wrap ? last : 0, s1 = wrap ? N : last, e0 = wrap ? 0 : whereY(Y), e1 = wrap ? whereY(Y) : N, y = t => at(t)[1], ends = [];
+      for (let i = 0; i <= 150; i++) { const s = s0 + (s1 - s0) * i / 150, e = e0 + (e1 - e0) * i / 150; ends.push([s, Math.max(e0, Math.min(e1, whereY(y(s) + Y - wrap)))], [Math.max(s0, Math.min(s1, whereY(y(e) + wrap - Y))), e]); }
+      const fine = ends.sort((p, q) => p[0] + p[1] - q[0] - q[1]).map(([s, e]) => { const p = at(s), q = at(e); return labOf(p.map((v, i) => i === 1 ? Y : Math.max(0, q[i] - v + wrap))); }), run = [0], end = fine.length - 1;
+      for (let i = 1; i <= end; i++) run.push(run[i - 1] + Math.hypot(fine[i][1] - fine[i - 1][1], fine[i][2] - fine[i - 1][2])); // evenly spaced along the edge, so the two sharp corners stay sharp
+      for (let i = 0, k = 0; i < half; i++) { const w = run[end] * i / half; while (k < end - 1 && run[k + 1] < w) k++; const u = (w - run[k]) / (run[k + 1] - run[k] || 1); pts.push(fine[k].map((v, j) => v + (fine[k + 1][j] - v) * u)); }
+    }
+  }
+  const V = (r, i) => pts[r * ring + (i + ring) % ring], data = [], idx = [], sub = (p, q) => p.map((v, i) => v - q[i]);
+  for (let r = 0; r <= rows; r++) for (let i = 0; i < ring; i++) {
+    const p = V(r, i); let n = r % rows === 0 ? [r ? 1 : -1, 0, 0] : (() => { const u = sub(V(r + 1, i), V(r - 1, i)), w = sub(V(r, i + 1), V(r, i - 1)); return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; })();
+    const s = Math.hypot(...n) || 1; if (n[1] * p[1] + n[2] * p[2] < 0) n = n.map(v => -v); data.push(...p, ...n.map(v => v / s));
+    if (r < rows) { const a = r * ring + i, b = r * ring + (i + 1) % ring; idx.push(a, b, a + ring, b, b + ring, a + ring); }
+  }
+  return { data, idx, pts };
+}
 // Company brand colors (from public brand color sites) and original small icons made for this game. No real logos.
 const BRAND_LIST = [
   ['Sherwin-Williams blue','#0069AF','roller'],['Sherwin-Williams red','#DA1C25','paintcan'],
@@ -535,7 +570,7 @@ const RAD = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod
 const ease = (dt, rate) => calm ? 1 : 1 - Math.exp(-dt * rate); // how far to move toward a goal this frame
 
 // ---------- state: x = a*, y = L*, z = -b* ----------
-const me = { lab: [57, 30, 6], v: [0, 0, 0], yaw: 5.1, pitch: -.17, yawTo: 5.1, pitchTo: -.17, roll: 0, rush: 0, zoom: 1, zoomTo: 1, glide: null, intro: true, cube: false, brands: true, rgb: false, turn: 0, sp: 0 }; // rgb: which space you asked for, sp: how far the change has got
+const me = { lab: [57, 30, 6], v: [0, 0, 0], yaw: 5.1, pitch: -.17, yawTo: 5.1, pitchTo: -.17, roll: 0, rush: 0, zoom: 1, zoomTo: 1, glide: null, intro: true, cube: false, all: false, allUp: 0, brands: true, rgb: false, turn: 0, sp: 0 }; // rgb: which space you asked for, sp: how far the change has got
 const CMAX = 134; // the strongest chroma sRGB reaches (blue, 133.8)
 const slice = { on: false, lo: 0, hi: 100, c1: 0, c2: CMAX, hue: 0, wid: 360 }; // hue is where the band starts, wid how far it runs
 const sliceHas = ([L, a, b]) => { if (!slice.on) return true; const C = Math.hypot(a, b); return L >= slice.lo && L <= slice.hi && C >= slice.c1 && (C <= slice.c2 || slice.c2 >= CMAX) && (slice.wid >= 360 || mod(Math.atan2(b, a) / RAD - slice.hue, 360) <= slice.wid); };
@@ -641,6 +676,10 @@ const PROG = {
         vec3 c=vec3(t*173.2-86.6,v.yz); float g2=smoothstep(52.,42.,max(abs(dot(c,A0)),max(abs(dot(c,A1)),abs(dot(c,A2))))); s+=mix(g1,g2,uSp)/14.; }
       s=smoothstep(0.,.42,s)*.62*uWall; float al=a+s-a*s; if(al<.004) discard; o=vec4(vec3(a/al),al); }`]
 };
+PROG.limit = [VS.replace('out vec3 v, k, w;', 'in vec3 n; out vec3 v, m;').replace('v=place(p); k=rgbOf(p); w=p;', 'v=p; m=n;'), GLSL + LINE + `uniform float uAll; in vec3 v, m; out vec4 o; void main(){ // all the colors a surface can have: only an outline, since no screen can fill it in
+      float r=length(v.yz), h=degrees(atan(v.z,v.y)), wh=min(fwidth(v.y)+fwidth(v.z),8.)*57.3/max(r,1.);
+      float ln=max(every(v.x,20.,fwidth(v.x)*1.4), every(h,30.,wh*.95)*smoothstep(4.,30.,r)), rim=pow(1.-abs(dot(normalize(m),normalize(v-uCam))),2.6);
+      o=vec4(vec3(.93),clamp(ln*mix(.15,.5,rim)+rim*.4+.012,0.,1.)*uAll*(gl_FrontFacing?1.:.42)); }`];
 const how = (q, has, find) => [q[0], q[1].replaceAll('HAS(', has).replaceAll('FIND(', find)];
 PROG.plain = how([PROG.shell[0], PROG.shell[1].replaceAll('uSlice>.5', 'false').replace('uSlice<.5', 'true').replace(/1\.\); \}$/, 'uSkin); }')], 'cut(', 'flip('); // the same, without the slicing work, for when nothing is sliced
 for (const q of ['shell', 'front']) { PROG[q + 'Rgb'] = how(PROG[q], 'deep(', 'walk('); PROG[q] = how(PROG[q], 'cut(', 'flip('); } // exact planes in CIELAB, a walk in the cube
@@ -648,14 +687,14 @@ const P = {}, B = {};
 function program(name, [vs, fs]) {
   const p = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(name + ': ' + gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
-  gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+  gl.bindAttribLocation(p, 0, 'p'); gl.bindAttribLocation(p, 1, 'n'); gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(name + ': ' + gl.getProgramInfoLog(p));
   P[name] = { p, u: new Proxy({}, { get: (o, k) => k in o ? o[k] : o[k] = gl.getUniformLocation(p, k) }) };
 }
-function buffer(name, data, size, index) {
+function buffer(name, data, size, index, normals) { // with normals, each point is followed by its own
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, size, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, size, gl.FLOAT, false, normals ? 24 : 0, 0); if (normals) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); }
   if (index) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW); }
   gl.bindVertexArray(null); B[name] = { vao, n: index ? index.length : data.length / size };
 }
@@ -673,6 +712,7 @@ function setup() {
   }
   HULL.length = 0; for (let i = 0; i < pos.length / 3; i++) { const k = i % (45 * 45); if ((k / 45 | 0) % 11 || k % 45 % 11) continue; const lab = pos.slice(i * 3, i * 3 + 3); HULL.push({ lab, at: labToCube(lab) }); }
   buffer('shell', pos, 3, idx);
+  if (B.limit) limits();
   buffer('quad', [-1, -1, 3, -1, -1, 3], 2);
   buffer('floor', [0, -110, -110, 0, 110, -110, 0, -110, 110, 0, 110, 110], 3, [0, 1, 2, 2, 1, 3]);
   const dots = []; let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -680,14 +720,19 @@ function setup() {
   buffer('dots', dots, 3);
 }
 
+function limits() { // worked out the first time it is asked for
+  const lim = limitMesh(); buffer('limit', lim.data, 3, lim.idx, true); LIMITS.length = 0; lim.pts.forEach((lab, i) => { const row = i / (2 * LIMIT.half) | 0; if (row % 6 === 3 && i % 4 === 0) LIMITS.push({ lab, at: lab }); }); LIMITS.push({ lab: [0, 0, 0], at: [0, 0, 0] }, { lab: [100, 0, 0], at: [100, 0, 0] });
+}
+
 // ---------- camera ----------
 const cam = { off: [0, 0] }; let W = 1, H = 1, scale = 1, dpr = 1;
 const view = { swing: 0, far: 300, off: [0, 0], to: [300, 0, 0], walls: [], stale: true }; // how far back to stand so the whole shape fills the space the panels leave
-const HULL = []; // points on the outer surface
+const HULL = [], LIMITS = []; // points on the outer surface, and on the outline of all surface colors
+const allOn = () => me.all && !me.rgb && !game.on && !me.intro; // the outline belongs to CIELAB, and stays out of a match
 function fit() {
   view.stale = false; const wide = W > H, tv = Math.tan((wide ? 30 : 37) * RAD), tan = [tv * W / H, tv], mid = me.rgb ? [50, 0, 0] : [50, 4, -7], pad = me.cube && !me.intro ? 26 : 10, sideL = Math.max(pad, $('read').getBoundingClientRect().left - 2), sideR = Math.max(pad, W - $('tools').getBoundingClientRect().right - 2); // clear of a camera cutout too
   const walls = ['read', 'acts', 'duel', 'result', 'tools', 'slicer', 'goIn', 'intro', ...(wide ? [] : ['stick'])].map($).filter(e => !e.classList.contains('off') && getComputedStyle(e).display !== 'none').map(e => { const q = e.getBoundingClientRect(); return [q.left - 9, q.top - 9, q.right + 9, q.bottom + 9]; }).filter(q => q[2] - q[0] > 20);
-  const turned = (yaw, pitch) => { const cp = Math.cos(pitch), sp = Math.sin(pitch), sy = Math.sin(yaw), cy = Math.cos(yaw); return HULL.map(h => { const q = me.rgb ? h.at : h.lab, a = q[1] - mid[1], l = q[0] - mid[0], c = mid[2] - q[2]; return [a * cy + c * sy, -a * sy * sp + l * cp + c * cy * sp, a * sy * cp + l * sp - c * cy * cp]; }); };
+  const turned = (yaw, pitch) => { const cp = Math.cos(pitch), sp = Math.sin(pitch), sy = Math.sin(yaw), cy = Math.cos(yaw); return (allOn() ? LIMITS : HULL).map(h => { const q = me.rgb ? h.at : h.lab, a = q[1] - mid[1], l = q[0] - mid[0], c = mid[2] - q[2]; return [a * cy + c * sy, -a * sy * sp + l * cp + c * cy * sp, a * sy * cp + l * sp - c * cy * cp]; }); };
   const now = view.swing === null ? turned(me.yawTo, me.pitchTo) : [-SWAY, 0, SWAY].flatMap(d => turned(POSE[0] + d, me.pitchTo)), round = Array.from({ length: 12 }, (_, i) => turned(i * Math.PI / 6, me.pitchTo)).flat(), over = Math.min(W, H) * .05;
   const clear = (pts, far, x, y, m, all) => pts.every(p => { const z = p[2] + far; if (z < 1) return false; const u = W / 2 * (1 + p[0] / z / tan[0] + x), v = H / 2 * (1 - p[1] / z / tan[1] - y); return u > (all ? sideL : m) && u < W - (all ? sideR : m) && v > m && v < H - m && !(all && walls.some(q => u > q[0] && u < q[2] && v > q[1] && v < q[3])); });
   let best = [2000, 0, 0], score = 1e9; const cost = (f, x, y) => f * (1 + .13 * Math.hypot(x * W, y * H) / Math.min(W, H)); // close, but not at the price of sitting in a corner
@@ -724,7 +769,7 @@ function drawWorld() {
   const draw = (name, buf) => {
     const { p, u } = P[name]; gl.useProgram(p);
     gl.uniform3fv(u.uCam, cam.pos); gl.uniform3fv(u.uF, cam.f); gl.uniform3fv(u.uR, cam.r); gl.uniform3fv(u.uU, cam.u); gl.uniform2fv(u.uTan, cam.tan); gl.uniform2fv(u.uOff, cam.off); gl.uniform2f(u.uSize, W, H); gl.uniform1f(u.uFar, 1500);
-    gl.uniform1f(u.uWall, cam.wall); gl.uniform1f(u.uSlice, slice.on ? 1 : 0); gl.uniform1f(u.uIn, cam.in ? 1 : 0); gl.uniform1f(u.uSp, me.sp); gl.uniform1f(u.uHalf, slice.wid * RAD / 2); gl.uniform1f(u.uSkin, cam.skin);
+    gl.uniform1f(u.uWall, cam.wall); gl.uniform1f(u.uSlice, slice.on ? 1 : 0); gl.uniform1f(u.uIn, cam.in ? 1 : 0); gl.uniform1f(u.uSp, me.sp); gl.uniform1f(u.uHalf, slice.wid * RAD / 2); gl.uniform1f(u.uSkin, cam.skin); if (name === 'limit') gl.uniform1f(u.uAll, me.allUp * cam.wall * clamp(1 - me.sp * 3, 0, 1));
     gl.uniform4f(u.uCut, Math.cos(mid), Math.sin(mid), Math.cos(slice.wid * RAD / 2), slice.wid >= 360 ? 1 : 0);
     gl.uniform4f(u.uCutLC, slice.lo <= 0 ? -1 : slice.lo, slice.hi >= 100 ? 101 : slice.hi, slice.c1 <= 0 ? -1 : slice.c1, slice.c2 >= CMAX ? 999 : slice.c2);
     if (name === 'dots') gl.uniform1f(u.uPx, cv.height / 2 / cam.tan[1]);
@@ -732,7 +777,9 @@ function drawWorld() {
     if (buf === 'dots') gl.drawArrays(gl.POINTS, 0, B.dots.n); else if (buf === 'quad') gl.drawArrays(gl.TRIANGLES, 0, 3); else gl.drawElements(gl.TRIANGLES, B[buf].n, gl.UNSIGNED_SHORT, 0);
   };
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  const all = B.limit && !cam.in && me.allUp > .01 && me.sp < .33, limit = face => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(face); gl.frontFace(gl.CCW); draw('limit', 'limit'); gl.depthMask(true); gl.disable(gl.BLEND); };
   if (!cam.in) draw('stage', 'quad');
+  if (all) limit(gl.FRONT); // its far side goes behind everything
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
   gl.frontFace(gl.CW); if (cam.skin < 1) draw(slice.on ? me.sp > 0 ? 'shellRgb' : 'shell' : 'plain', 'shell'); // only the far side, seen from within
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -740,9 +787,9 @@ function drawWorld() {
     gl.disable(gl.CULL_FACE); gl.depthMask(false); draw('floor', 'floor'); gl.depthMask(true); gl.enable(gl.CULL_FACE);
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CCW);
     if (slice.on) draw(me.sp > 0 ? 'frontRgb' : 'front', 'shell'); else if (cam.skin > 0) draw('plain', 'shell'); // from outside it is solid; the near side clears as you fly in
-    gl.depthMask(false); gl.depthFunc(gl.LEQUAL); draw('glass', 'shell'); gl.depthFunc(gl.LESS);
+    gl.depthMask(false); gl.depthFunc(gl.LEQUAL); draw('glass', 'shell'); gl.depthFunc(gl.LESS); if (all) limit(gl.BACK);
   }
-  gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  gl.enable(gl.BLEND); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   if (cam.wall < 1 && cam.in) draw('dots', 'dots');
   gl.depthMask(true);
 }
@@ -902,7 +949,7 @@ function startMatch(fixed) {
 }
 function layout() { // everything sits along the edges; the middle stays yours
   const done = !$('result').classList.contains('off'), slicing = !$('slicer').classList.contains('off'); document.body.classList.toggle('playing', game.on);
-  for (const id of ['tools', 'stick']) off(id, me.intro); off('map', me.intro || slicing); views(false); document.body.classList.toggle('card', done); for (const id of ['read', 'duel']) off(id, me.intro || done); off('acts', me.intro || done || game.on); if (me.intro || done || game.on) finder(false); off('goIn', me.intro || slicing); view.stale = true;
+  for (const id of ['tools', 'stick']) off(id, me.intro); off('map', me.intro || slicing); views(false); document.body.classList.toggle('card', done); for (const id of ['read', 'duel']) off(id, me.intro || done); off('acts', me.intro || done || game.on); if (me.intro || done || game.on) finder(false); off('goIn', me.intro || slicing); off('about', !allOn() || slicing); view.stale = true;
 }
 function stopMatch() { game.on = false; layout(); }
 function matchTick(moving) {
@@ -1031,7 +1078,8 @@ $('fullBtn').hidden = !(document.fullscreenEnabled || document.webkitFullscreenE
 $('fullBtn').onclick = () => { const p = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (FS.requestFullscreen || FS.webkitRequestFullscreen).call(FS, { navigationUI: 'hide' }); p?.catch?.(() => { $('fullBtn').hidden = true; view.stale = true; }); };
 for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, () => { put('fullT', fsOn() ? 'Exit' : 'Full'); $('fullBtn').setAttribute('aria-label', fsOn() ? 'Leave full screen' : 'Full screen'); view.stale = true; });
 flag('cubeBtn', 'cube'); flag('brandBtn', 'brands');
-for (const [id, rgb] of [['labBtn', false], ['rgbBtn', true]]) $(id).onclick = () => { me.rgb = rgb; view.stale = true; me.v = [0, 0, 0]; me.glide = null; $('labBtn').setAttribute('aria-pressed', !rgb); $('rgbBtn').setAttribute('aria-pressed', rgb); };
+$('allBtn').onclick = () => { me.all = !me.all; if (!B.limit) limits(); $('allBtn').setAttribute('aria-pressed', me.all); if (me.all && me.zoomTo < 1) goOut(); layout(); }; // it is only there to see from outside
+for (const [id, rgb] of [['labBtn', false], ['rgbBtn', true]]) $(id).onclick = () => { me.rgb = rgb; view.stale = true; me.v = [0, 0, 0]; me.glide = null; $('labBtn').setAttribute('aria-pressed', !rgb); $('rgbBtn').setAttribute('aria-pressed', rgb); $('allBtn').disabled = rgb; layout(); };
 $('zoomBtn').onclick = () => me.zoomTo > .5 ? goIn() : goOut();
 
 // ---------- controls ----------
@@ -1107,6 +1155,7 @@ function step(dt) {
   if (me.glide) { const g = me.glide; g.t = Math.min(1, g.t + dt / (calm ? .01 : g.time)); const q = g.t * g.t * g.t * (g.t * (6 * g.t - 15) + 10); me.lab = g.t === 1 ? g.to.slice() : labFrom(g.from.map((v, i) => v + g.d[i] * q)); if (g.t === 1) me.glide = null; }
   else if (Math.hypot(...me.v) > .02) { const steps = Math.ceil(Math.hypot(...me.v) * dt / .5); for (let i = 0; i < steps; i++) { const q = dt / steps, was = homeOf(me.lab); me.lab = labFrom([was[0] + me.v[1] * q, was[1] + me.v[0] * q, was[2] - me.v[2] * q]); if (game.on && game.t0 && de2000(me.lab, game.target) <= MATCH_AT) break; } }
   me.turn = clamp(me.turn + (me.rgb ? 1 : -1) * dt / (calm ? .01 : 1.1), 0, 1); me.sp = me.turn * me.turn * (3 - 2 * me.turn); // the shape bends from one space into the other
+  me.allUp += ((allOn() ? 1 : 0) - me.allUp) * ease(dt, 6);
   me.zoom += (me.zoomTo - me.zoom) * ease(dt, 4.2); if (Math.abs(me.zoomTo - me.zoom) < .001) me.zoom = me.zoomTo;
   const turn = me.yawTo - me.yaw, quick = looks.size ? 26 : 9; me.yaw += turn * ease(dt, quick); me.pitch += (me.pitchTo - me.pitch) * ease(dt, quick);
   const inside = 1 - cam.wall; me.roll += ((calm ? 0 : clamp(-x * .05 - turn * .10, -.09, .09)) * inside - me.roll) * ease(dt, 5); me.rush += ((calm ? 0 : Math.min(1, Math.hypot(...me.v) / SPEED)) * inside - me.rush) * ease(dt, 4); // lean into turns, a touch wider at speed
