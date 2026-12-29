@@ -12,7 +12,7 @@ Only ever do this in here. Real tracks are off limits.
 - **Stacks:** a stack comes out as one merged piece, and each coin in it keeps its own patch, color and part of its face.
 - **Find and collect:** rings mark every pressed coin. **Collect all** sends them to **My coins**.
 - **My coins:** tap a coin to lift it and drag to turn it. **Select** picks several to put back on the track or discard.
-- **Menu:** volume for coins, train, footsteps and nature, slow motion and flipped look.
+- **Menu:** full screen, volume for coins, train, footsteps and nature, slow motion and flipped look.
 
 Your coins and settings stay in your own browser.
 
