@@ -98,7 +98,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-o
   .sky .far{bottom:calc(var(--r)*(var(--rows) - .38));margin-bottom:0}
   .sky .mid{height:calc(var(--r)*(var(--rows) - .22))}
   .sky .front{height:calc(var(--r)*.42)}
-  .sky .orb{width:130px;right:2vw;top:58px;bottom:auto}
+  .sky .orb{width:130px;right:-28px;top:58px;bottom:auto}
   h1{font-size:clamp(38px,6.2vw,68px)}
   .hello p{max-width:27em}
   #grove li:nth-child(odd){padding-bottom:26px}

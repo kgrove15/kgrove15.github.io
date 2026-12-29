@@ -21,7 +21,7 @@
    button  The words on the button, such as "Play it".
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
-   art     The picture: "ducks", "colors", "balls" or "stars". Use "stars" for
+   art     The picture: "ducks", "colors", "balls", "pets" or "stars". Use "stars" for
              anything new.
    ============================================================ */
 
@@ -85,5 +85,17 @@ const PROJECTS = [
     color: "#d9824f",
     tree: "wide",
     art: "stars"
+  },
+  {
+    id: "pet-daycare",
+    name: "Pet Daycare",
+    kind: "Web game",
+    text: "A quiet room by a duck pond where cats, dogs and other animals live their own day around you.",
+    stage: 3,
+    link: "/pet-daycare/",
+    button: "Come in",
+    color: "#d8ab45",
+    tree: "round",
+    art: "pets"
   }
 ];

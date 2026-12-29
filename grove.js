@@ -27,12 +27,28 @@ const duck = (flip, c = "#ffd84a") => `<g transform="scale(${flip ? -1 : 1} 1)">
   + shape("M-14 1C-11 7 -2 8 3 7C8 6.500 11 4 11.600 1.500C11 8 4 10 -3 10C-9 10 -13 6 -14 1Z", dark(c, .16))
   + disc(7.500, -8.500, 6, c) + shape("M12.300 -10C16 -9.800 18 -8.500 18.500 -7.200C17 -6 14.500 -5.600 12.200 -5.800Z", "#ff8a3c")
   + disc(9.200, -9.800, 1.150, "#26313a") + line("M-7 2C-4 5 1 5 4 1.500", dark(c, .28), 1.500) + "</g>";
+const yarn = c => disc(0, 0, 12, c) + line("M-9 -7C-3 -9 5 -6 9 -1M-11.500 -1C-4 -4 4 0 7 7M-9 6C-5 3 -1 5 1 10M-4 -11C3 -10 9 -5 11.500 2", dark(c, .3), 1.800);
+const tennis = disc(0, 0, 12, "#c9d64a") + line("M-10.500 -5C-4 -4 -2 3 -5.500 10.500M10.500 5C4 4 2 -3 5.500 -10.500", "#f7f9dc", 2);
+const paw = c => oval(0, 4.500, 7.500, 6, c) + oval(-9, -2.500, 2.900, 4, c, 'transform="rotate(-24 -9 -2.500)"') + oval(-3.400, -8, 3, 4.300, c) + oval(3.400, -8, 3, 4.300, c) + oval(9, -2.500, 2.900, 4, c, 'transform="rotate(24 9 -2.500)"');
+/* A cat and a dog, sitting, about 80 units tall and standing on 0,0 */
+const cat = (c = "#8b9096", chest = "#f4efe4") => line("M15 -5C32 0 38 -10 33 -20", dark(c, .25), 7) + shape("M-19 0C-27 -16 -17 -42 0 -44C17 -42 27 -16 19 0Z", c)
+  + shape("M-8 -40C-11 -26 -8 -17 0 -15C8 -17 11 -26 8 -40Z", chest) + box(-10, -20, 8.500, 20, 4, c) + box(1.500, -20, 8.500, 20, 4, c) + oval(-5.700, -2, 5, 3, chest) + oval(5.700, -2, 5, 3, chest)
+  + line("M-20 -14L-13 -16M-21 -21L-14 -23M20 -14L13 -16M21 -21L14 -23", dark(c, .4), 2.400)
+  + shape("M-16 -55L-15 -77L-3 -67Z", c) + shape("M16 -55L15 -77L3 -67Z", c) + shape("M-13 -62L-12.500 -71L-6.500 -66Z", "#d8a29a") + shape("M13 -62L12.500 -71L6.500 -66Z", "#d8a29a")
+  + oval(0, -55, 17.500, 14.500, c) + line("M0 -68V-61M-5 -67L-4 -61M5 -67L4 -61M-16.500 -54L-12 -53M16.500 -54L12 -53", dark(c, .4), 2.200)
+  + oval(-3.500, -48, 5, 4, chest) + oval(3.500, -48, 5, 4, chest) + oval(-7, -56, 2.600, 2.900, "#a9bf6a") + oval(7, -56, 2.600, 2.900, "#a9bf6a") + oval(-7, -56, 1.100, 2.500, "#22282c") + oval(7, -56, 1.100, 2.500, "#22282c")
+  + shape("M-2.200 -52.500H2.200L0 -50Z", "#b5716a") + line("M0 -50V-48.500M-3 -47C-2 -46 -.6 -46.500 0 -48.500C.6 -46.500 2 -46 3 -47", "#5b4a44", 1.100);
+const dog = (c = "#cf9550", chest = "#ecc88d") => line("M18 -6C32 -8 38 -18 38 -27", c, 8) + shape("M-23 0C-31 -20 -18 -50 0 -52C18 -50 31 -20 23 0Z", c) + shape("M-10 -48C-14 -30 -9 -18 0 -16C9 -18 14 -30 10 -48Z", chest)
+  + box(-13, -25, 11, 25, 5, c) + box(2, -25, 11, 25, 5, c) + oval(-7.500, -2.500, 7, 3.600, chest) + oval(7.500, -2.500, 7, 3.600, chest)
+  + oval(0, -67, 18, 17, c) + shape("M-14 -80C-25 -80 -27 -62 -22 -51C-15 -52 -13 -64 -11 -74Z", dark(c, .28)) + shape("M14 -80C25 -80 27 -62 22 -51C15 -52 13 -64 11 -74Z", dark(c, .28))
+  + oval(0, -59, 9.500, 7.500, chest) + disc(-7, -70, 2.100, "#2a2320") + disc(7, -70, 2.100, "#2a2320") + oval(0, -63, 4, 2.800, "#2a2320") + line("M0 -60.500V-57M-4.500 -55.500C-3 -54.500 -.8 -55 0 -57C.8 -55 3 -54.500 4.500 -55.500", "#5b4030", 1.300);
 const cube = c => shape("M0 -14L12 -7L0 0L-12 -7Z", light(c, .5)) + shape("M-12 -7L0 0V14L-12 7Z", c) + shape("M12 -7L0 0V14L12 7Z", dark(c, .28));
 const bread = shape("M-12 1C-16 -9 -7 -12 0 -11C7 -12 16 -9 12 1L11 11H-11Z", "#c98a45") + shape("M-9 0C-12 -7 -6 -9 0 -8C6 -9 12 -7 9 0L8.500 8.500H-8.500Z", "#ffe2a8");
 const FRUIT = {
   balls: i => ball(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff"][i % 5]),
   colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
   stars: i => star(["#ffd84a", "#ffffff"][i % 2]),
+  pets: i => [tennis, yarn("#b8564b"), paw("#fff6e4")][i % 3],
   ducks: () => bread
 };
 
@@ -55,7 +71,7 @@ function tree(p, big) {
   const fruit = stage === 2 ? spots.slice(1, 4) : spots;
   const trunk = shape("M62 193C71 186 74 170 74 92L86 92C86 170 89 186 99 193Z", "#8a5433") + shape("M62 193C71 186 74 170 74 92L79 92C79 170 77 187 73 193Z", "#643921")
     + line("M80 142C90 134 96 128 100 116", "#8a5433", 5);
-  const pond = art === "ducks" ? oval(80, 190, 74, 11, "#4cc3d9") + oval(86, 188, 58, 7, "#8fe3ec") + at(34, 180, .95, duck()) + at(122, 183, 1.1, duck(1)) + at(76, 190, .7, duck(1)) : "";
+  const pond = art === "ducks" ? oval(80, 190, 74, 11, "#4cc3d9") + oval(86, 188, 58, 7, "#8fe3ec") + at(34, 180, .95, duck()) + at(122, 183, 1.1, duck(1)) + at(76, 190, .7, duck(1)) : art === "pets" ? at(32, 193, .72, cat()) : "";
   return shade + `<g transform="translate(80 192) scale(${s}) translate(-80 -192)">${trunk}<g class="sway">
     <clipPath id="${id}">${crown}</clipPath><g fill="${dark(c)}">${crown}</g>
     <g clip-path="url(#${id})"><g fill="${c}" transform="translate(13 -11)">${crown}</g><g fill="${light(c)}" transform="translate(38 -38)">${crown}</g></g>
@@ -106,6 +122,15 @@ const SCENE = {
       + at(108, 82, 1.55, shape("M-22 6L26 -18L4 18L-4 8Z", "#fff") + shape("M-4 8L26 -18L-8 5Z", "#cfc4ea") + shape("M-4 8L-6 20L4 14Z", "#a394c9"))
       + sparkle(338, 74, 1.2) + sparkle(62, 56, .9);
   },
+  pets(c) {
+    const planks = Array.from({ length: 13 }, (_, i) => `M${i * 33 + 10} 0V122`).join("");
+    const pond = disc(270, 24, 12, "#fff3b8") + shape("M196 62C222 46 246 56 268 48S310 46 330 56V90H196Z", "#7fb58a") + box(196, 74, 134, 34, 0, "#6fb7c4") + at(238, 88, .8, duck(0, "#f4efe4")) + at(294, 94, .65, duck(1, "#b98a56")) + line("M210 98h22M262 82h20M304 104h16", "#fff", 2, 'opacity=".6"');
+    return box(0, 0, 400, 126, 0, "#ddd6c1") + line(planks, "#cbc2a8", 2) + box(188, 6, 150, 110, 6, "#8a6a4a") + box(196, 14, 134, 94, 2, "#cfe8ec") + pond + box(260, 14, 6, 94, 0, "#8a6a4a") + box(180, 112, 166, 9, 4, "#75573b")
+      + box(0, 122, 400, 10, 0, "#93704d") + box(0, 132, 400, 104, 0, "#c79a68") + line("M0 158H400M0 190H400M90 132V158M250 132V158M40 158V190M330 158V190", "#ad8152", 2)
+      + oval(200, 214, 176, 46, "#7f9d8c") + oval(200, 214, 150, 38, "#e4d7b4") + oval(200, 214, 118, 29, "#bd7f63") + oval(200, 214, 88, 21, "#e4d7b4")
+      + oval(128, 212, 38, 7, "#3b2a1c", 'opacity=".3"') + oval(246, 214, 34, 6, "#3b2a1c", 'opacity=".3"') + at(124, 212, 1.450, dog()) + at(242, 214, 1.250, cat())
+      + oval(186, 222, 15, 4, "#3b2a1c", 'opacity=".3"') + at(184, 211, 1.050, tennis) + oval(320, 206, 16, 4, "#3b2a1c", 'opacity=".3"') + line("M326 203C346 214 356 196 378 208", "#a8483f", 2.200) + at(318, 195, 1.050, yarn("#b8564b"));
+  },
   stars(c, p) {
     return disc(200, 210, 150, light(c, .3)) + shape("M0 188C100 160 300 160 400 188V236H0Z", dark(c, .4)) + at(112, 8, 1.050, tree({ ...p, stage: 3, art: "stars" }, 1)) + sparkle(70, 70, 1.700) + sparkle(330, 84, 2) + sparkle(296, 36, 1.100);
   }
@@ -135,7 +160,7 @@ addEventListener("resize", fitNames);
 document.fonts?.ready.then(fitNames);
 
 const n = Math.max(1, list.length), across = most => { const c = Math.min(most, n); return [c, Math.ceil(n / c)]; };
-const [phone, tablet, wide] = [across(3), across(n > 5 ? 4 : 5), across(8)];
+const [phone, tablet, wide] = [across(3), across(n > 6 ? 4 : 6), across(8)];
 const few = n <= 3;
 document.querySelector("header").classList.toggle("few", few);
 if (n === 3) { document.querySelector("header").classList.add("three"); $("cards").className = "three"; }
