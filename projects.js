@@ -128,7 +128,7 @@ const PROJECTS = [
     name: "Big Wind Band",
     kind: "Web game",
     text: "Steer a tornado that turns whatever it picks up into music, and carry the right tune to six porches.",
-    stage: 2,
+    stage: 4,
     link: "/big-wind-band/",
     button: "Start the wind",
     color: "#b4cf3a",
