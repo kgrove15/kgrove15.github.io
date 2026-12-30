@@ -115,7 +115,7 @@ const PROJECTS = [
     name: "Pegfall",
     kind: "Web game",
     text: "Drop up to 1,000 balls through 3D pyramids, cones and other peg shapes, and see where they land.",
-    stage: 2,
+    stage: 4,
     link: "/pegfall/",
     button: "Drop some",
     color: "#3f9fd8",
