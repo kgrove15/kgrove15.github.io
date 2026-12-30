@@ -13,6 +13,7 @@ A hard-boiled whodunit. It's two in the morning, somebody pooped the bed, and fi
 - Every night has one culprit, one accomplice, one liar with a different secret, one honest suspect who gets one thing wrong, and one who tells the truth.
 - There are twenty suspects, and each case brings in five of them: Big Earl, Vivienne, Nibs, Old Walt, Dolores, Hamlet, Fast Eddie, Ma Peck, Spike Malone, Monty, Goldie, Professor Hoot, Count Flaps, Pixel, Scraps, Admiral Frost, Moonbeam, Madame Fleur, Barb and Ace Mallard.
 - The house has seven rooms, and each case uses four: the kitchen, parlor, laundry, hall, bathroom, attic and garage.
+- Each room has three things to ask about, and each thing can be found in one of three ways. The jar can be whole, smashed or taped up, and the phone can be quiet, ringing or off the hook. A photo shows two of the three things in its room. The flash washes out the third.
 - The bed has three clues: a mark in the covers, the clock and the pillow. The culprit left two of them. The third is a red herring, left earlier by the liar. The accomplice only backs up the culprit's story and never leaves a clue. Catch the liar and they own up to it.
 - Overlapping the bed clues won't name the culprit by itself. You need the stories too.
 - To make the arrest, you need the card that tells the culprit from the accomplice: a clue from the bed, or somebody who saw the accomplice elsewhere.
@@ -37,11 +38,9 @@ A story has a name too, and the same name always deals the same story. Story nam
 
 Every case has a name, like The Soggy Waffle case. It is at the top of the line-up, on the title page while the case is open, and on the last page. To play that case again, on any device, tap **Case by name** on the title page and type the two words. Capitals and spaces don't matter.
 
-You can also make up a name, such as your own. The same name always deals the same five suspects, the same rooms and the same answer. An old case number still works too, and brings back the first five suspects and the first four rooms.
+You can also make up a name, such as your own. The same name always deals the same five suspects, the same rooms and the same answer. An old case number still works too, and brings back the first five suspects and the first four rooms, with each thing in one of only two ways.
 
-The second ten suspects (Goldie to Ace Mallard) only turn up under the names the game picks now, which end in a word from the `WORD3` list, like Peppy Camel. Names the game picked before they arrived, and names you make up, deal from the first ten. That way every older case and story stays the same.
-
-Changing the number or order of the suspects, rooms or clues, or the way a case is dealt, changes which case or story a name brings up. To add more suspects without that, give them a new word list of their own, the way `WORD3` does it.
+Changing the number or order of the suspects, rooms or clues, or the way a case is dealt, changes which case or story a name brings up. That is fine to do, but raise `DEAL` in `index.html` when you do it, so that a case or story somebody has half finished is let go instead of being mixed up with the new one. The names in the history stay, and bring up new mysteries.
 
 **History** on the title page lists every case and story you start, with its name, date and time. Tap one to play it again.
 
@@ -49,7 +48,7 @@ The history, your current case, your current story and the mute setting stay in 
 
 ## Files
 
-- `index.html` is the whole game. Inside it, the second five suspects are together under `cast.js`, the ten after them under `cast2.js`, the three newer rooms and clues are under `rooms.js`, the clock and pillow are under `bedside.js`, the words for case names are under `names.js`, the history is under `history.js`, and the three-night story is under `story.js`. To update it, replace this one file.
+- `index.html` is the whole game. Inside it, the second five suspects are together under `cast.js`, the ten after them under `cast2.js`, the three newer rooms and clues are under `rooms.js`, the third way each thing can be found, with every suspect's words for it, is under `states.js`, the clock and pillow are under `bedside.js`, the words for case names are under `names.js`, the history is under `history.js`, and the three-night story is under `story.js`. To update it, replace this one file.
 - `FONTS.txt` holds the licenses of the fonts built into the page.
 
 The drawings, sounds and music are all made in the game's own code. Cartoon poop only.
