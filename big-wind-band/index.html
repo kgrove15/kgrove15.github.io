@@ -709,7 +709,7 @@ function update(dt){G.t+=dt;G.sky+=dt;if(G.night)lapse(dt);const S=G,free=S.on&&
   // porches
   let ask=null;for(const h of S.homes){const dist=Math.abs(wrap(h.x-S.x));h.prox=clamp(1-(dist-190)/420,0,1);h.near=!h.lit&&dist<390&&!S.night;if(h.near&&(!ask||dist<ask.q))ask={h,q:dist};
     let all=true;for(const a of h.asks){a.met=h.lit||met(a);if(!a.met)all=false;a.glow+=((a.met&&(h.near||h.lit)?1:0)-a.glow)*(1-Math.exp(-dt*6));a.hum*=Math.exp(-dt*5);}
-    if(!h.lit){h.close=dist<235;if(h.close&&all&&!h.lit&&free){h.hold+=dt*snd.seq.bpm/60/8;if(Math.random()<dt*34)spark(h);}else h.hold=Math.max(0,h.hold-dt*.35);if(h.hold>=1)wakeUp(h);}else{if(!S.night)h.up=Math.min(1,h.up+dt/1.1);h.rise+=dt;}
+    if(!h.lit){h.close=dist<235;if(h.close&&all&&!h.lit&&free){h.hold+=dt*snd.seq.bpm/60/4;if(Math.random()<dt*34)spark(h);}else h.hold=Math.max(0,h.hold-dt*.35);if(h.hold>=1)wakeUp(h);}else{if(!S.night)h.up=Math.min(1,h.up+dt/1.1);h.rise+=dt;}
     snd.porch[h.i]=h.lit?(h.up*(S.done?.62:.34)+.5*h.prox*h.up):0;}
   snd.porchPan=S.homes.map(h=>clamp(wrap(h.x-S.x)/900,-.8,.8));
   S.asks=[];if(ask&&free){const h=ask.h,n=clamp(1.25-ask.q/390,0,1);for(const a of h.asks)if(!a.met&&TH[a.id]&&a.lv!=='no')S.asks.push({id:a.id,h:wantH(a),near:n,pan:clamp(wrap(h.x-S.x)/500,-.7,.7),even:isIn(a.id)});}
@@ -760,8 +760,9 @@ function draw(){const tn=dusk();qn=0;gl.viewport(0,0,cv.width,cv.height);
   G.items.forEach((it,i)=>{const on=it.st==='air'||it.st==='rise';pulse[i*4]=on?clamp((F.y-it.py)/F.H,0,1):0;pulse[i*4+1]=on?it.pulse+(it.held?.6:0):0;pulse[i*4+2]=it.ang||0;const c=RGB[it.id];pcol.set(c,i*3);});
   // everything on the ground, sorted by distance, with the storm in its place among it
   const L=[];for(const o of G.deco){const w=260*V.S/o.d,x=sx(o.x,o.d);if(x>-w&&x<V.w+w)L.push([o.d,0,o]);}for(const h of G.homes)L.push([h.d,1,h]);for(const it of G.items)if(it.st==='ground'||it.st==='fly')L.push([it.d,2,it]);L.push([G.d,3]);L.sort((a,b)=>b[0]-a[0]);
-  for(const [,k,o] of L){if(k===0)drawDeco(o,tn);else if(k===1)drawHome(o,tn);else if(k===2)drawThing(o);else{for(const h of G.homes)drawLamps(h);const up=G.items.filter(i=>i.st==='air'||i.st==='rise'||i.st==='down').sort((a,b)=>a.sn-b.sn);
+  for(const [,k,o] of L){if(k===0)drawDeco(o,tn);else if(k===1)drawHome(o,tn);else if(k===2)drawThing(o);else{const up=G.items.filter(i=>i.st==='air'||i.st==='rise'||i.st==='down').sort((a,b)=>a.sn-b.sn);
       drawBits(true);flush();funnel(-1);for(const it of up)if(it.back)drawThing(it);flush();funnel(1);drawBits(false);for(const it of up)if(!it.back)drawThing(it);}}
+  for(const h of G.homes)drawLamps(h);      // what each porch wants goes over the storm and everything it carries, so it can always be read
   for(const p of G.sparks){const q=p.t/p.life;if(p.puff){const k=V.S/p.d;pic('puff',sx(p.wx,p.d)+p.x*k,gy(p.d)+p.y*k,p.r*2*k*(1+q),{tint:[.80,.68,.52],a:.6*(1-q)});}
     else if(p.h.sx!==undefined){const e=q*q*(3-2*q),x=mix(p.x0,p.h.sx+p.ox*V.S/p.h.d*.6,e)+Math.sin(q*Math.PI)*p.b*.5,y=mix(p.y0,p.h.sy-46*V.S/p.h.d,e)-Math.sin(q*Math.PI)*(30+Math.abs(p.b)*.5)*V.U;pic('glow',x,y,20*V.U,{tint:[1,.80,.42],a:.9*Math.sin(Math.PI*Math.min(1,q*1.05)),add:1});}}
   // fireflies come out as porches wake
