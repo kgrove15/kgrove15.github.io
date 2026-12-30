@@ -9,11 +9,11 @@ A hard-boiled whodunit. It's two in the morning, somebody pooped the bed, and fi
 - Tap a suspect to put them under the lamp, then step into their memory.
 - Touch things in the memory to ask about them, and touch any other animal in there to ask about that one. Lean on an answer if you don't buy it.
 - The tabs go straight to the suspects, the bed, the photos and the board from anywhere in a case. From a memory, Photos opens on that room if there's a photo of it, and Back returns you to the memory.
-- The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them.
+- The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them. **Hint** lights up a pair that disagrees and that you haven't followed up yet. Tap it again for another.
 - Every night has one culprit, one accomplice, one liar with a different secret, one honest suspect who gets one thing wrong, and one who tells the truth.
 - Ten animals live in the house, and each case brings in five of them: Big Earl, Vivienne, Nibs, Old Walt, Dolores, Hamlet, Fast Eddie, Ma Peck, Spike Malone and Monty.
 - The house has seven rooms, and each case uses four: the kitchen, parlor, laundry, hall, bathroom, attic and garage.
-- The bed has three clues: a mark in the covers, the clock and the pillow. The culprit left two of them. The third is a red herring, left earlier by the liar. Catch the liar and they own up to it.
+- The bed has three clues: a mark in the covers, the clock and the pillow. The culprit left two of them. The third is a red herring, left earlier by the liar. The accomplice only backs up the culprit's story and never leaves a clue. Catch the liar and they own up to it.
 - Overlapping the bed clues won't name the culprit by itself. You need the stories too.
 - To make the arrest, you need the card that tells the culprit from the accomplice: a clue from the bed, or somebody who saw the accomplice elsewhere.
 - Plays upright or sideways. The button beside the sound button turns full screen on and off, where the browser allows it.
