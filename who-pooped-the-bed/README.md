@@ -6,9 +6,12 @@ A hard-boiled whodunit. It's two in the morning, somebody pooped the bed, and fi
 
 ## How to play
 
+- Every case opens the same way. Mudge shows you the bed, then the three photos, and then the suspects come in.
 - Tap a suspect to put them under the lamp, then step into their memory.
 - Touch things in the memory to ask about them, and touch any other animal in there to ask about that one. Lean on an answer if you don't buy it.
-- The tabs go straight to the suspects, the bed, the photos and the board from anywhere in a case. From a memory, Photos opens on that room if there's a photo of it, and Back returns you to the memory.
+- The tabs go straight to the suspects, the bed, the photos and the board from anywhere in a case.
+- In a memory, tap **My photo** in the corner to hold the photo of that room up against it, without leaving. Tap whatever in the photo doesn't match. If the two really disagree, it gets a red circle and is pinned to the board. From there you can put it to them right away, or keep looking. If there's no photo of that room, the corner says so.
+- On the board, pinned pictures are joined by a red string. Tap one to pick up both sides. The number on the board's tab counts the pins you haven't used yet.
 - The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them. **Hint** lights up a pair that disagrees and that you haven't followed up yet. Tap it again for another. When there are none left, it takes you to the bed and explains what the accomplice leaving nothing means. After that there is one final clue that cracks the case, and it asks if you're sure first.
 - Every night has one culprit, one accomplice, one liar with a different secret, one honest suspect who gets one thing wrong, and one who tells the truth.
 - There are twenty suspects, and each case brings in five of them: Big Earl, Vivienne, Nibs, Old Walt, Dolores, Hamlet, Fast Eddie, Ma Peck, Spike Malone, Monty, Goldie, Professor Hoot, Count Flaps, Pixel, Scraps, Admiral Frost, Moonbeam, Madame Fleur, Barb and Ace Mallard.
