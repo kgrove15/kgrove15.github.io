@@ -12,8 +12,9 @@ A hard-boiled whodunit. It's two in the morning, somebody pooped the bed, and fi
 - The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them.
 - Every night has one culprit, one accomplice, one liar with a different secret, one honest suspect who gets one thing wrong, and one who tells the truth.
 - Ten animals live in the house, and each case brings in five of them: Big Earl, Vivienne, Nibs, Old Walt, Dolores, Hamlet, Fast Eddie, Ma Peck, Spike Malone and Monty.
-- The house has seven rooms, and each case uses four: the kitchen, parlor, laundry, hall, bathroom, attic and garage. The culprit may also leave one of six kinds of mark on the bed.
-- The bed has two more clues. The clock tells you if the culprit was quick or slow. The accomplice got the pillow ready, so the pillow tells you about whoever covered. Either one can come up empty.
+- The house has seven rooms, and each case uses four: the kitchen, parlor, laundry, hall, bathroom, attic and garage.
+- The bed has three clues: a mark in the covers, the clock and the pillow. The culprit left two of them. The third is a red herring, left earlier by the liar. Catch the liar and they own up to it.
+- Overlapping the bed clues won't name the culprit by itself. You need the stories too.
 - To make the arrest, you need the card that tells the culprit from the accomplice: a clue from the bed, or somebody who saw the accomplice elsewhere.
 - Plays upright or sideways. The button beside the sound button turns full screen on and off, where the browser allows it.
 
@@ -25,7 +26,7 @@ Tap **Three-night story** on the title page. It is a first version, to see if it
 
 - Three cases in one house, one a night. Each is a normal case with five suspects and four rooms, and all ten animals turn up along the way.
 - Somebody is behind it all. Every culprit you catch hands over a note, and each note says something about whoever wrote it. The notebook keeps them.
-- Night 1 is a warm-up the mark on the bed can settle. On night 2 somebody confesses, and it isn't true, and it takes the clock or the pillow or a witness. On night 3 it's Mudge's own bed, and only a witness will do.
+- Night 1 is a warm-up the bed can settle. On night 2 somebody confesses, and it isn't true, and the red herring points at the wrong animal. On night 3 it's Mudge's own bed, and only a witness will do.
 - Run out of tries and that night's note goes through the wash. The story carries on without it.
 - Accuse the wrong animal and they remember. If they're back on a later night, they won't be leaned on.
 - After night 3, name the mastermind out of all ten. You get one guess. The ending depends on that and on how many nights you solved.
