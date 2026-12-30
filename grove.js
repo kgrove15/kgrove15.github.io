@@ -106,6 +106,16 @@ const storm = back => (back ? shape("M-3 0C-9 -26 -14 -52 -31 -86H31C15 -52 7 -2
   return back ? oval(x, y, w, h, i % 2 ? "#c3cbd9" : "#aab4c6", 'opacity=".62"') + (i === 8 ? oval(x, y, w * .72, h * .6, "#7f8aa3") : "")
     : line(`M${(x - w).toFixed(1)} ${y.toFixed(1)}A${w.toFixed(1)} ${h.toFixed(1)} 0 0 0 ${(x + w).toFixed(1)} ${y.toFixed(1)}`, i % 2 ? "#ffffff" : "#e3e8f1", 1.500 + t * 1.500);
 }).join("");
+/* From Coffee Counter, in its cherry wood colors: a latte seen from above, beans, cherries, the steaming cup and the grinder with its big wheel */
+const latte = disc(0, 0, 13, "#a8643c") + disc(0, 0, 12, "#fff6e4") + disc(0, 0, 9.500, "#8a4a26") + shape("M0 7.500C-10 1 -7.500 -7 -2.800 -5.500C-1 -5 0 -3 0 -2C0 -3 1 -5 2.800 -5.500C7.500 -7 10 1 0 7.500Z", "#ffe9c9") + line("M0 -1V5M-4 -2C-4 1 -2 3 0 4M4 -2C4 1 2 3 0 4", "#c98f5f", 1.100);
+const beans = [[-5, -3, -30], [6, 4, 24]].map(([x, y, a]) => at(x, y, 1, oval(0, 0, 6, 8.500, "#5a2f1a") + line("M0 -8C2.500 -3 -2.500 3 0 8", "#a8703f", 1.800), a)).join("");
+const cherries = line("M-5 3C-5 -6 0 -11 5 -13C6 -8 7 -4 6.500 3", "#7a4a2a", 1.800) + shape("M5 -13C10 -16 15 -13 16 -9C11 -7 7 -9 5 -13Z", "#8a9a4f") + disc(-5.500, 6, 6, "#a8322b") + disc(6.500, 6, 6, "#c0402f") + oval(-7.500, 4, 1.500, 2, "#fff", 'opacity=".7"') + oval(4.500, 4, 1.500, 2, "#fff", 'opacity=".7"');
+const coffee = oval(0, -2, 27, 5, "#fff6e4") + oval(0, -2.500, 19, 3, "#d9b98c") + shape("M-18 -27H18C18 -12 12 -4 6 -3H-6C-12 -4 -18 -12 -18 -27Z", "#fff6e4") + shape("M8 -27H18C18 -12 12 -4 6 -3H1C7 -6 9 -14 8 -27Z", "#e6cfa6") + line("M17 -23C28 -26 28 -11 13 -11", "#fff6e4", 4) + line("M-17.500 -20C-6 -18.500 6 -18.500 17.500 -20M-16.500 -16.500C-6 -15 6 -15 16.500 -16.500", "#b5432f", 1.400)
+  + oval(0, -27, 18, 4, "#e6cfa6") + oval(0, -26.600, 15.500, 3, "#7a4020") + line("M-5 -33C-9 -39 -1 -42 -5 -49M5 -33C1 -39 9 -42 5 -49", "#fff", 2.600, 'opacity=".85"');
+// Curved lines like the rings in cut wood
+const grain = (x, y, w, h, c, gap = 9) => line(Array.from({ length: Math.floor(h / gap) }, (_, i) => { const v = y + gap * (i + .6), d = i % 3 - 1; return `M${x} ${v}C${x + w * .3} ${v - 5 + d * 3} ${x + w * .45} ${v + 6} ${x + w * .7} ${v + d * 2}S${x + w * .9} ${v - 3} ${x + w} ${v + 1}`; }).join(""), c, 1.500, 'opacity=".55"');
+const grinder = box(-21, -22, 42, 22, 2, "#8f4a2a") + box(-24, -25, 48, 5, 2, "#b5673c") + box(-13, -16, 26, 12, 1.500, "#b5673c") + disc(0, -10, 2.200, "#f0d9b0") + shape("M-7 -25C-6 -34 -8 -38 -11 -42H11C8 -38 6 -34 7 -25Z", "#6b3a22") + shape("M-21 -62H21C20 -50 14 -43 9 -41H-9C-14 -43 -20 -50 -21 -62Z", "#f0d9b0") + shape("M-17.500 -55H17.500C15.500 -48 12 -44 8 -42.500H-8C-12 -44 -15.500 -48 -17.500 -55Z", "#5a2f1a") + oval(0, -62, 21, 4, "#d9b98c")
+  + `<circle cx="7" cy="-31" r="14.500" fill="none" stroke="#b5432f" stroke-width="3.600"/>` + line([0, 60, 120].map(a => { const x = Math.cos(a * Math.PI / 180) * 13, y = Math.sin(a * Math.PI / 180) * 13; return `M${(7 - x).toFixed(1)} ${(-31 - y).toFixed(1)}L${(7 + x).toFixed(1)} ${(-31 + y).toFixed(1)}`; }).join(""), "#b5432f", 2.400) + disc(7, -31, 3.800, "#f0d9b0") + disc(19, -41, 3.600, "#8a3020");
 const FRUIT = {
   balls: i => numbered(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff", "#ff8a3c"][i % 6], [1, 3, 6, 9, 14, 2][i % 6]),
   colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
@@ -115,6 +125,7 @@ const FRUIT = {
   coins: i => coin(["#d27a45", "#d9dee1", "#e9c04f"][i % 3]),
   pegs: i => [score(50, "#f2a541"), ball(["#ff6b57", "#ffd23f"][i % 2]), rack][i % 3],
   storm: i => [lantern, note(), chimes][i % 3],
+  coffee: i => [cherries, latte, beans][i % 3],
   pets: i => [tennis, yarn("#b8564b"), paw("#fff6e4")][i % 3],
   ducks: () => bread
 };
@@ -148,7 +159,8 @@ function tree(p, big) {
     coins: () => at(0, 187, 1, track(2, 158)) + at(116, 187, .82, engine) + at(30, 187, 1, coinStack(4)) + at(52, 187, 1, coinStack(2)),
     case: () => at(36, 191, .95, bed),
     pegs: () => at(32, 178, 1, pegs(3, 9.500)),
-    storm: () => at(30, 193, .860, storm(1)) + at(20, 141, .540, cow, -10) + at(43, 157, .500, piano, 8) + at(30, 193, .860, storm(0))
+    storm: () => at(30, 193, .860, storm(1)) + at(20, 141, .540, cow, -10) + at(43, 157, .500, piano, 8) + at(30, 193, .860, storm(0)),
+    coffee: () => at(24, 192, .9, grinder) + at(60, 197, .62, coffee)
   }[art]?.() || "";
   return shade + `<g transform="translate(80 192) scale(${s}) translate(-80 -192)">${trunk}<g class="sway">
     <clipPath id="${id}">${crown}</clipPath><g fill="${dark(c)}">${crown}</g>
@@ -246,6 +258,19 @@ const SCENE = {
       + fence + oval(204, 222, 46, 8, "#2f5a3a", 'opacity=".55"') + at(204, 224, 2.400, storm(1)) + at(150, 104, 1.050, cow, -12) + at(238, 122, 1.150, piano, 9) + at(170, 48, 1.150, chimes, 14) + at(204, 224, 2.400, storm(0))
       + at(102, 82, 1.800, note("#fff6e4"), -8) + at(302, 82, 1.500, note("#ffe07a"), 10) + at(284, 40, 1.300, note("#fff6e4"), -6) + at(56, 74, 1.200, note("#ffe07a"), 8) + at(334, 96, 1.300, lantern) + at(366, 98, 1.300, lantern) + wheat;
   },
+  coffee() {
+    const pane = (x, w) => box(x, 20, w, 104, 0, "#5b3a2c") + [[8, 50, 24], [34, 34, 30], [66, 56, 22]].filter(([d, , k]) => d + k <= w).map(([d, t, k]) => box(x + d, 20 + t, k, 104 - t, 0, "#3f271e") + box(x + d + 5, 28 + t, 5, 7, 0, "#ffd98a") + box(x + d + 13, 42 + t, 5, 7, 0, "#ffd98a")).join("");
+    const rain = Array.from({ length: 26 }, (_, i) => `M${70 + i * 37 % 184} ${24 + i * 23 % 84}l-3 10`).join("");
+    const lamp = x => line(`M${x} 0V14`, "#5a2f1a", 2.500) + shape(`M${x - 25} 32C${x - 22} 18 ${x - 10} 13 ${x} 13S${x + 22} 18 ${x + 25} 32Z`, "#b5432f") + oval(x, 32, 25, 4, "#ffe2a0") + shape(`M${x - 25} 33L${x - 52} 150H${x + 52}L${x + 25} 33Z`, "#ffe2a0", 'opacity=".16"');
+    const press = box(-30, -14, 60, 14, 3, "#8f4a2a") + box(-26, -20, 52, 7, 2, "#3f271e") + box(8, -96, 24, 78, 5, "#d9a860") + box(24, -96, 8, 78, 4, "#b98444") + box(5, -100, 30, 8, 3, "#f0d9b0") + box(5, -52, 30, 5, 2, "#f0d9b0") + box(-20, -92, 22, 34, 4, "#d9a860") + box(-6, -92, 8, 34, 3, "#b98444") + box(-22, -60, 26, 7, 2, "#f0d9b0") + box(0, -82, 12, 8, 1, "#b98444")
+      + line("M-9 -92L-34 -122", "#3f271e", 4.500) + line("M-29 -116L-40 -129", "#b5432f", 9) + line("M-20 -56L-42 -48", "#8a3020", 7) + disc(20, -72, 6.500, "#fff6e4") + line("M20 -72l3 -4", "#b5432f", 1.600) + line("M-9 -53V-40", "#5a2f1a", 2.500);
+    return box(0, 0, 400, 236, 0, "#e3bd86") + grain(0, 0, 400, 150, "#c4935c", 10) + box(0, 128, 400, 34, 0, "#8a3020") + grain(0, 128, 400, 34, "#6b2418", 8)
+      + box(58, 12, 208, 120, 3, "#a35a34") + pane(66, 92) + pane(166, 92) + line(rain, "#e8d3ae", 1.600, 'opacity=".7"') + box(54, 126, 216, 8, 2, "#b5673c")
+      + box(290, 26, 40, 34, 1, "#8f4a2a") + box(294, 30, 32, 26, 0, "#fff1d6") + at(310, 53, .5, coffee) + lamp(112) + lamp(222)
+      + box(0, 160, 400, 76, 0, "#a8562f") + box(0, 158, 400, 8, 0, "#d08a55") + grain(0, 168, 400, 68, "#7a3a1e", 8)
+      + oval(92, 216, 48, 7, "#4a2214", 'opacity=".45"') + at(90, 216, 2, grinder) + oval(318, 208, 56, 7, "#4a2214", 'opacity=".45"') + at(322, 208, 1.500, press) + oval(204, 219, 56, 8, "#4a2214", 'opacity=".45"') + at(200, 221, 1.800, coffee)
+      + at(268, 224, 1.150, beans, 10) + at(148, 226, .8, beans, 70) + at(30, 215, 1.200, cherries, -8);
+  },
   stars(c, p) {
     return disc(200, 210, 150, light(c, .3)) + shape("M0 188C100 160 300 160 400 188V236H0Z", dark(c, .4)) + at(112, 8, 1.050, tree({ ...p, stage: 3, art: "stars" }, 1)) + sparkle(70, 70, 1.700) + sparkle(330, 84, 2) + sparkle(296, 36, 1.100);
   }
@@ -274,9 +299,11 @@ fitNames();
 addEventListener("resize", fitNames);
 document.fonts?.ready.then(fitNames);
 
-// As many trees in a row as fit, with the rows kept even, so no tree stands alone on the last one.
+// As many trees in a row as fit, with the rows kept even.
 const n = Math.max(1, list.length), across = most => { const rows = Math.ceil(n / most), c = Math.ceil(n / rows); return [c, rows]; };
 const [phone, tablet, wide] = [across(3), across(n > 8 ? 5 : n > 6 ? 4 : 6), across(8)];
+// On a phone, a last tree that would stand alone gets a neighbor from the row above.
+if (phone[1] > 1 && n % phone[0] === 1) $("grove").children[n - 2].insertAdjacentHTML("beforebegin", '<li class="gap" aria-hidden="true"></li>');
 const few = n <= 3;
 document.querySelector("header").classList.toggle("few", few);
 if (n === 3) { document.querySelector("header").classList.add("three"); $("cards").className = "three"; }

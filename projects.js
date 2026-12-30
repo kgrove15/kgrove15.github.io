@@ -22,8 +22,8 @@
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
    art     The picture: "ducks", "colors", "balls", "saucer", "coins", "pets",
-             "case", "pegs", "storm" or "stars". Use "stars" for
-             anything new.
+             "case", "pegs", "storm", "coffee" or "stars".
+             Use "stars" for anything new.
    ============================================================ */
 
 const PROJECTS = [
@@ -134,5 +134,17 @@ const PROJECTS = [
     color: "#b4cf3a",
     tree: "wide",
     art: "storm"
+  },
+  {
+    id: "coffee-counter",
+    name: "Coffee Counter",
+    kind: "Web game",
+    text: "Stand behind a cherry wood counter, grind the beans, pull the lever and hand over a warm cup while it rains.",
+    stage: 2,
+    link: "/coffee-counter/",
+    button: "Open the café",
+    color: "#e2bd8c",
+    tree: "tall",
+    art: "coffee"
   }
 ];

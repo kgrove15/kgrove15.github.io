@@ -1,0 +1,5 @@
+Everything in Coffee Counter was made for this game except its lettering. The pictures are carved in code, the tune was written for it, and every sound is made in code when the page opens.
+
+FONTS
+IM Fell English and IM Fell English SC, by Igino Marini.
+SIL Open Font License 1.1. The full text is in OFL.txt. The page holds the fonts' Latin letters.
