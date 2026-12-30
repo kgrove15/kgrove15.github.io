@@ -139,7 +139,8 @@ const ATLAS={"machine":["tools0",2,2,1072,1335,1890,318,1.6],
 "lamp1":["tools0",380,1340,375,588,-150,-300,1.25],
 "wheel":["tools0",758,1340,586,586,272,617,1.6],
 "umbrella":["tools0",1347,1340,128,528,-40,-300,1.6],
-"jarBeans":["tools0",1478,1340,269,480,44,622,1.6],
+"stirrer":["tools0",1478,1340,61,493,-16,-300,1.6],
+"jarBeans":["tools0",1542,1340,269,480,44,622,1.6],
 "handle":["tools0",2,1931,311,96,-12,-30,1.6],
 "mini_white":["tools0",316,1931,125,84,-32,-46,1.6],
 "mini_rust":["tools0",444,1931,125,84,-32,-46,1.6],
@@ -217,12 +218,12 @@ const ATLAS={"machine":["tools0",2,2,1072,1335,1890,318,1.6],
 "shand_reader":["people0",1735,1871,96,82,-52,-44,1.4],
 "guest_sleepy":["people1",2,2,572,1199,-204,-640,1.4],
 "guest_reader":["people1",577,2,572,1199,-204,-640,1.4],
-"topBoard":["top0",2,2,1558,1558,-820,-820,0.95],
+"topBoard":["top0",2,2,1536,1536,-960,-960,0.8],
+"top_white":["top0",2,1541,580,479,-244,-244,0.95],
+"top_rust":["top0",585,1541,580,479,-244,-244,0.95],
+"top_olive":["top0",1168,1541,580,479,-244,-244,0.95],
 "topTray":["top1",2,2,962,641,-500,-330,0.95],
-"top_white":["top1",967,2,580,479,-244,-244,0.95],
-"top_rust":["top1",2,646,580,479,-244,-244,0.95],
-"top_olive":["top1",585,646,580,479,-244,-244,0.95],
-"top_tan":["top1",1168,646,580,479,-244,-244,0.95]};
+"top_tan":["top1",967,2,580,479,-244,-244,0.95]};
 
 // A quiet face, drawn line by line so it can look about, blink, sip and smile. Used by the picture maker and by the game.
 const HEADY=-452;
@@ -377,6 +378,8 @@ const LOOPS={
   stream:()=>loopOf(4,n=>{const a=new Float32Array(n);for(let i=0;i<900;i++){const f=430+r01()*r01()*1500,d=.012+r01()*.035,b=make(d,t=>Math.sin(TAU*(f*t+f*3*t*t))*Math.sin(Math.PI*t/d));add(a,b,r01()*(n/SR-.05),.15+.5*r01()**2);}const w=noise(n);lowp(w,.12);highp(w,.02);return level(add(a,w,0,.5),.7);}),
   // boiling: for the end of the steaming
   rumble:()=>loopOf(3,n=>{const a=noise(n);lowp(a,.035);lowp(a,.12);for(let i=0;i<n;i++)a[i]*=1+.4*Math.sin(TAU*23*i/SR);return level(a,.8);}),
+  // a stick drawn through milk: soft and wet, with a slow swell in it
+  stir:()=>loopOf(4,n=>{const a=noise(n);lowp(a,.055);lowp(a,.2);highp(a,.012);for(let i=0;i<n;i++)a[i]*=.75+.25*Math.sin(TAU*1.5*i/SR);for(let i=0;i<70;i++){const f=300+r01()*420,d=.02+r01()*.03;add(a,make(d,t=>Math.sin(TAU*(f*t+f*2*t*t))*Math.sin(Math.PI*t/d)),r01()*(n/SR-.06),.05+.09*r01());}return level(a,.7);}),
   slide:()=>loopOf(2,n=>{const a=noise(n);lowp(a,.16);highp(a,.035);return level(a,.6);}),
   purr:()=>loopOf(2,n=>{const a=noise(n);lowp(a,.06);for(let i=0;i<n;i++){const t=i/SR,p=(t*25)%1;a[i]*=Math.exp(-p*4.2)*(.75+.25*Math.sin(TAU*.5*t));}return level(a,.8);})
 };
@@ -439,6 +442,88 @@ function band(n,t,e){const s=n%8,bar=(n/8|0)%16,pass=(n/128|0)%3,[root,v]=CH[bar
   if(f>3&&s===0)for(const m of [v[1],v[3]])play('string',m,.045,8,m%2?-.3:.3);}
 function music(){if(!snd.ready||snd.ac.state!=='running')return;const now=snd.ac.currentTime,q=snd.seq,e=60/BPM/2;if(!bank.bass44)return;if(q.t<now-.3){q.t=now+.12;}while(q.t<now+.24){band(q.n,q.t+(q.n%2?e*.22:0),e);q.t+=e;q.n++;}}
 
+/* ---------- the milk. It behaves like marbled paper: every drop pushes the ones before it aside, and a stroke drags thin points out of the rings.
+   The finger decides where, how fast and along what path. The cup only keeps its manners: whatever lands on one side of the stem also lands on the other,
+   so any path at all grows into a heart, a leaf, a tulip or a flower, and it does so under the finger and not at the end ---------- */
+const CR=206,LN=84,LS=.27;                                   // the coffee's edge, points in a line, seconds a drop takes to well up
+function latte(){const L={A:[],th:0,to:0,k:1,cx:0,cy:0,n:0,st:null,q:[],lp:null,at0:null,fy:0,any:0,kind:'rings',fold:0,tw:0,pull:0,cross:0,side:0,hit:null,hits:[],wind:0,t:0,bend:0,bendTo:0,oy:0,out:[],mean:[0,0,0],v:0};
+  // the crema's own rings, which the milk and the spoon push about too
+  for(const r of [46,84,122,160,190])L.A.push(ringOf(0,0,r,2));return L;}
+const ringOf=(x,y,r,m)=>{const p=new Float32Array(LN*2);for(let i=0;i<LN;i++){const a=i/LN*TAU-Math.PI/2;p[i*2]=x+Math.cos(a)*r;p[i*2+1]=y+Math.sin(a)*r;}return {m,p};};
+// from the cup to the design's own upright frame and back
+const soft=(x,y,R=112)=>{const l=Math.hypot(x,y)||1,k=R*Math.tanh(l/R)/l;return [x*k,y*k];};
+function toOwn(L,x,y){const X=(x-L.cx)/L.k,Y=(y-L.cy)/L.k,c=Math.cos(L.th),s=Math.sin(L.th);return [X*c+Y*s,-X*s+Y*c];}
+// the bend and the slow turn are laid over the finished design, so its stem stays straight underneath for the next stroke
+function sway(L,x,y){const o=L.oy;x+=L.bend*(1-Math.min(3,(y/140)**2));if(L.tw){const v=y-o,r=Math.hypot(x,v),q=L.tw*Math.pow(Math.max(0,1-r/235),1.15),c=Math.cos(q),e=Math.sin(q);return [x*c-v*e,o+x*e+v*c];}return [x,y];}
+function toCup(L,x,y){const c=Math.cos(L.th),s=Math.sin(L.th);[x,y]=sway(L,x,y);return [L.cx+(x*c-y*s)*L.k,L.cy+(x*s+y*c)*L.k];}
+// a growing drop, in one place or in several at once
+function swell(L,S,dA){for(const s of L.A){if(S.own.includes(s))continue;const p=s.p;for(let i=0;i<p.length;i+=2){let X=0,Y=0;for(const [cx,cy] of S.c){const dx=p[i]-cx,dy=p[i+1]-cy,k=Math.sqrt(1+dA/(dx*dx+dy*dy+.6))-1;X+=dx*k;Y+=dy*k;}p[i]+=X;p[i+1]+=Y;}}
+  S.r2+=dA;const r=Math.sqrt(S.r2);S.own.forEach((s,j)=>{const [cx,cy]=S.c[j];for(let i=0;i<LN;i++){const a=i/LN*TAU-Math.PI/2;s.p[i*2]=cx+Math.cos(a)*r;s.p[i*2+1]=cy+Math.sin(a)*r;}});}
+function stamp(L,c,r,m,d=LS){const own=c.map(([x,y])=>ringOf(x,y,.1,m));L.st={c,r,r2:.01,own,t:0,d,m};L.A.push(...own);L.n++;}
+const lean=a=>{a=((a+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;return .7*Math.tanh(a/.7);};   // any direction, as a lean from upright
+// what the finger has been doing for the last while: how far it swings, which way it goes, whether it goes round
+function habit(L){const q=L.q,n=q.length;if(n<3)return {sw:0,turn:0,ax:0,len:0,r:0};let mx=0,my=0;for(const p of q){mx+=p[0]/n;my+=p[1]/n;}let xx=0,yy=0,xy=0,len=0,turn=0,pa=null;for(let i=0;i<n;i++){const a=q[i][0]-mx,b=q[i][1]-my;xx+=a*a/n;yy+=b*b/n;xy+=a*b/n;if(i){const dx=q[i][0]-q[i-1][0],dy=q[i][1]-q[i-1][1],l=Math.hypot(dx,dy);len+=l;if(l>1.2){const an=Math.atan2(dy,dx);if(pa!==null){let d=an-pa;d-=TAU*Math.round(d/TAU);if(Math.abs(d)<1.9)turn+=d;}pa=an;}}}
+  const net=Math.hypot(q[n-1][0]-q[0][0],q[n-1][1]-q[0][1]);return {sw:Math.sqrt(Math.max(xx,yy,(xx+yy)/2+Math.hypot((xx-yy)/2,xy)))*1.35*(1-clamp(net/(len+1)-.35)),turn,ax:.5*Math.atan2(2*xy,xx-yy),len,net,r:Math.sqrt(xx+yy)};}
+function nextDrop(L,left){const m=L.n%2===0?1:0,[X,Y]=toOwn(L,...L.lp);
+  if(m){// one look at the finger for each pair of drops: milk, then the coffee that parts it from the next
+    const h=habit(L),moved=Math.hypot(L.lp[0]-L.at0[0],L.lp[1]-L.at0[1]),wig=h.sw>13,round=Math.abs(h.turn)>4.2&&h.r>14;
+    if(!L.fold&&round&&L.kind==='rings'&&left>.3){L.fold=h.len>620?7:h.len>380?6:5;L.kind='flower';L.dir=Math.sign(h.turn);L.fr=clamp(h.r*1.05,70,78);L.ph=0;}
+    if(L.fold){if(left<.14)L.now={c:[[0,L.fy]],r:27};else{const c=[];for(let i=0;i<L.fold;i++){const a=-Math.PI/2+i/L.fold*TAU+L.ph;c.push([Math.cos(a)*L.fr,L.fy+Math.sin(a)*L.fr]);}L.ph+=L.dir*.10;L.fr*=.965;L.now={c,r:L.fold>6?19:22,d:.40,petals:1};}}
+    else{// someone who may be on the way round gets a moment to show it
+      const perhaps=Math.abs(h.turn)>1.5&&h.len>50&&L.n<9;
+      if(L.kind==='rings'&&(moved>34||wig)&&!perhaps){L.kind='leaf';const go=moved>34&&!(wig&&moved<60);L.to=go?lean(Math.atan2(L.lp[0]-L.at0[0],-(L.lp[1]-L.at0[1]))):lean(h.ax)*.55;if(L.n<3)L.th=L.to;const y=toOwn(L,...L.lp)[1]-L.fy;L.dn=go&&y>0?1:-1;L.a=0;if(!go)L.fy+=26;}
+      if(L.kind==='rings')L.now={c:[[0,L.fy]],r:33};
+      else{// up the stem, or down it, never back over what is there; and the leaves change their width only gently
+        L.fy=clamp(L.fy+L.dn*clamp((Y-L.fy)*L.dn,wig||L.pair?8:12,wig?22:30),-84,98);const a=Math.max(wig?h.sw:0,L.dab?0:Math.abs(X)*.8);if(a>16)L.pair=1;L.a=L.a?mix(L.a,clamp(a,26,48),.4):clamp(a,26,48);
+        L.now=L.pair&&left>.13?{c:[[-L.a,L.fy],[L.a,L.fy]],r:26,pair:1}:{c:[[0,L.fy+(L.pair?L.dn*10:0)]],r:L.pair?36:35};}}
+    stamp(L,L.now.c,L.now.r,1,L.now.d);if(L.now.petals&&!L.petal)L.petal=L.st.own[0];}
+  else{const w=L.now;if(w.pair){const y=w.c[0][1]+L.dn*25,a=w.c[1][0]*.80;stamp(L,[[-a,y],[a,y]],15,0,LS*.7);}else if(w.c.length>2)stamp(L,w.c.map(([x,y])=>[x*.95,L.fy+(y-L.fy)*.95]),13,0,.24);else stamp(L,[[0,w.c[0][1]-(L.kind==='leaf'?9:0)]],20,0,LS*.7);}}
+// pour for a moment. P is the finger over the cup, or null
+function lattePour(L,P,dt,left){L.t+=dt;if(P){const [x,y]=soft(P.x,P.y);if(!L.at0){L.at0=[x,y];L.cx=x;L.cy=y;}if(!L.lp||P.fresh){if(L.lp)L.dab=(L.dab||0)+1;L.lp=[x,y];L.q.length=0;P.fresh=0;}
+    const e=1-Math.exp(-dt/.24);L.lp[0]+=(x-L.lp[0])*e;L.lp[1]+=(y-L.lp[1])*e;L.q.push([x,y]);while(L.q.length>Math.max(3,1.0/dt))L.q.shift();L.mean[0]+=x*dt;L.mean[1]+=y*dt;L.mean[2]+=dt;}
+  if(!L.st&&(P&&left>0||L.n%2))nextDrop(L,left);const S=L.st;if(S){const a=S.t/S.d;S.t=Math.min(S.d,S.t+dt);const b=S.t/S.d,f=t=>t*t*(3-2*t)*.5+t*.5;swell(L,S,(f(b)-f(a))*S.r*S.r);L.v++;if(S.t>=S.d)L.st=null;
+    // a leaf is drawn together a little all the while, so it has its point and its notch from the first moment
+    if(L.kind==='leaf')for(const s of L.A)for(let i=0,p=s.p;i<p.length;i+=2)p[i+1]+=13*dt*Math.exp(-(Math.sqrt(p[i]*p[i]+9)-3)/14)*gone(p[i],p[i+1]);}
+  return !!L.st;}
+
+/* ---- the last stroke. The spoon's path is read against the design. Along the stem it draws the points of the leaves together, whichever way it goes;
+   across, it bends the whole leaf after it; a flower turns; rings become a heart, or open into petals when the spoon goes round ---- */
+function strike(L,h){if(L.hit){L.hit.at=L.hit.L+80;drag(L);bake(L);}let y0=1e9,y1=-1e9;for(const s of L.A)if(s.m===1)for(let i=1;i<s.p.length;i+=2){y0=Math.min(y0,s.p[i]);y1=Math.max(y1,s.p[i]);}h.y0=y0;h.y1=y1;h.L=h.k==='stem'?y1-y0+110:220;h.at=0;h.to=0;for(const s of L.A)s.b=s.p.slice();L.hit=h;L.hits.push(h.k);L.v++;}
+function bake(L){for(const s of L.A)s.b=null;L.hit=null;}
+const gone=(x,y)=>{const r=(x*x+y*y)/36000;return Math.exp(-r*r);};
+function drag(L){const h=L.hit,z=h.z,u=ease(h.at/h.L),cy=L.fold||L.kind==='rings'?L.fy:0;if(!h)return;for(const s of L.A){const b=s.b,p=s.p;if(!b)continue;for(let i=0;i<p.length;i+=2){const x=b[i],y=b[i+1];let X=0,Y=0;
+      if(h.k==='stem'){const t=h.dy>0?y-h.y0+60:h.y1+60-y,q=clamp((h.at-t)/74+Math.min(.25,h.at/160));if(q>0){const n=Math.exp(-(Math.sqrt(x*x+9)-3)/13),e=t<0?Math.exp(-t*t/900):t>h.L?Math.exp(-((t-h.L)**2)/900):1,w=q*q*(3-2*q);
+          // drawn down the middle, or pushed up on either side of it: the same leaf, seen to move with the hand
+          Y=h.dy>0?z*(1-.62*clamp(t/h.L))*e*w*n:-z*w*(1-n)*(.45+.55*clamp(t/h.L))*gone(x,y);}}
+      else if(h.k==='petals'){const r=Math.hypot(x,y-cy),a=Math.atan2(y-cy,x)-h.a,w=clamp((r-14)/60),m=1-z*u*w*(.5-.5*Math.cos(a*L.fold))**1.3*gone(x,(y-cy)*.9);X=x*(m-1);Y=(y-cy)*(m-1);}
+      p[i]=x+X;p[i+1]=y+Y;}}L.v++;}
+function turn(L,a){const lim=L.kind==='rings'?1.5:L.fold?1.4:.40;L.tw=clamp(L.tw+a*(Math.sign(a)===Math.sign(L.tw)?1-Math.abs(L.tw)/lim:1),-lim,lim);}
+function stirDown(L,x,y){L.s={x0:x,y0:y,x,y,len:0,w:0,done:0,a:null};}
+function stirMove(L,x,y){const s=L.s;if(!s)return;const dx=x-s.x,dy=y-s.y;s.len+=Math.hypot(dx,dy);s.x=x;s.y=y;L.oy=L.fold||L.kind==='rings'?L.fy:0;const [cx,cy]=toCup(L,0,L.oy),a=Math.atan2(y-cy,x-cx),r=Math.hypot(x-cx,y-cy),X=x-s.x0,Y=y-s.y0,l=Math.hypot(X,Y);
+  if(s.a!==null&&r>26){let d=a-s.a;d-=TAU*Math.round(d/TAU);s.w+=d;if(s.round||Math.abs(s.w)>1.5&&s.len>l*1.16){if(!s.round){// it turns out to be a turn and not a stroke: what the stroke had begun lets go again
+        if(L.hit&&L.hit===s.hit){L.hit.back=1;L.pull=Math.max(0,L.pull-1);if(L.raw&&L.hits.length===1){L.kind='rings';L.raw=0;L.hits.length=0;}}if(L.kind==='rings'&&!L.fold&&!L.hits.length){L.fold=6;const h={k:'petals',z:.34,a:a-L.th,go:1};if(L.hit&&L.hit.back)L.hit.then=h;else strike(L,h);}}s.round=1;L.spin=(L.spin||0)+d*.34;}}s.a=a;
+  if(!s.k&&!s.round&&l>30&&(s.len>95||Math.abs(s.w)<.35)&&s.len<l*1.16){s.k=1;
+      if(L.kind==='rings'&&!L.fold&&!L.hits.length){L.th=L.to=Math.atan2(-X,Y);L.kind='leaf';L.raw=1;}
+      const [ax,ay]=toOwn(L,s.x0,s.y0),[bx,by]=toOwn(L,x,y),ux=bx-ax,uy=by-ay,q=ax*uy-ay*ux;
+      if(L.fold){const sg=Math.abs(q)<18*Math.hypot(ux,uy)?(Math.sign(L.tw)||L.dir||1):Math.sign(q);L.spin=(L.spin||0)+sg*.5;}
+      else if(Math.abs(uy)>Math.abs(ux)*.62){strike(L,{k:'stem',dy:Math.sign(uy),z:[L.raw&&uy>0?92:44,24,12,6][Math.min(3,L.pull++)]});s.hit=L.hit;if(!L.raw)L.to=lean(L.th+Math.atan2(-ux,Math.abs(uy))*Math.sign(uy)*.6);}
+      else{const y=(ay+by)/2,z=[20,12,8][Math.min(2,L.cross++)]*Math.sign(ux);if(Math.abs(y)<52)L.bendTo=clamp(L.bendTo+z,-22,22);else{L.to=clamp(L.to+(y<0?1:-1)*z*.011,-.8,.8);L.bendTo=clamp(L.bendTo-z*.5,-22,22);}}}
+  if(s.k&&L.hit&&!L.hit.back)L.hit.to=Math.max(L.hit.to,Math.min(L.hit.L*.96,l/L.k*1.2+40));}
+function stirUp(L){if(L.hit)L.hit.go=1;L.s=null;}
+function lastThread(L){if(L.kind==='leaf')strike(L,{k:'stem',dy:1,z:28,go:1});}
+const stirring=L=>!!(L.hit||L.spin||Math.abs(L.bendTo-L.bend)>.4);
+// everything that eases: the stroke running on by itself, the turn coming to rest, the design settling in the cup
+function latteStep(L,dt,calmly){const h=L.hit;if(h&&h.back){h.at-=dt*380;if(h.at<=0){h.at=-99;drag(L);bake(L);if(h.then)strike(L,h.then);}else drag(L);}else if(h){if(h.go||!L.s)h.to=h.L+80;const o=h.at;h.v=mix(h.v||0,clamp((h.to-h.at)*7,0,h.go?430:1500),1-Math.exp(-dt*12));h.at=Math.min(h.to,h.at+h.v*dt);if(h.at!==o)drag(L);if(h.at>=h.L+79){bake(L);L.rang=1;}}
+  if(L.spin){const d=L.spin*(1-Math.exp(-dt*5));L.spin=Math.abs(L.spin)<.004?0:L.spin-d;turn(L,d);}L.bend+=(L.bendTo-L.bend)*(1-Math.exp(-dt*4));
+  if(L.st||calmly||h)L.th+=(L.to-L.th)*(1-Math.exp(-dt*(L.n<8?5:2.2)));
+  let R=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const s of L.A)if(s.m===1){const p=s.p;for(let i=0;i<p.length;i+=4){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1];}}
+  if(x1>x0){const my=(y0+y1)/2,mx=(x0+x1)/2;for(const s of L.A)if(s.m===1){const p=s.p;for(let i=0;i<p.length;i+=4)R=Math.max(R,Math.hypot(p[i]-mx,p[i+1]-my));}
+    const w=L.mean[2]?[L.mean[0]/L.mean[2],L.mean[1]/L.mean[2]]:[0,0],want=calmly?clamp(R,158,176):Math.min(R,172),k=want/R,room=Math.max(0,186-want),l=Math.hypot(w[0],w[1])||1,o=Math.min(room*.8,l*.30)/l,c=Math.cos(L.th),s=Math.sin(L.th),bmx=mx+L.bend*.45,e=1-Math.exp(-dt*(calmly?3.2:1.5+4*clamp(R/160)**2));
+    L.k+=(k-L.k)*e;L.cx+=(w[0]*o-(bmx*c-my*s)*k-L.cx)*e;L.cy+=(w[1]*o-(bmx*s+my*c)*k-L.cy)*e;L.R=R;}
+  return L;}
+// the design as it lies in the cup: what the big cup and the small one are both drawn from
+function lay(L){const key=[L.v,L.th.toFixed(3),L.k.toFixed(3),L.cx.toFixed(1),L.cy.toFixed(1),L.bend.toFixed(1),L.tw.toFixed(3)].join();if(key===L.key)return L.out;L.key=key;const c=Math.cos(L.th)*L.k,s=Math.sin(L.th)*L.k;L.A.forEach((a,j)=>{let o=L.out[j];if(!o||o.m!==a.m)o=L.out[j]={m:a.m,p:new Float32Array(LN*2)};const p=a.p,q=o.p;for(let i=0;i<p.length;i+=2){let x=p[i],y=p[i+1];if(L.bend||L.tw)[x,y]=sway(L,x,y);let X=L.cx+x*c-y*s,Y=L.cy+x*s+y*c;const r=Math.hypot(X,Y),lim=CR-2;if(r>lim-22){const z=(lim-22*Math.exp(-(r-lim+22)/22))/r;X*=z;Y*=z;}q[i]=X;q[i+1]=Y;}});L.out.length=L.A.length;return L.out;}
+
 /* ---------- the counter: what is where, and what happens when you touch it ---------- */
 const cv=$('c'),VIEW={w:1,h:1,dpr:1,s:1,ox:0,oy:0},IMG={},calm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE=(()=>{try{return JSON.parse(localStorage.getItem('coffeecounter.v1'))||{};}catch(e){return {};}})(),save=()=>{try{localStorage.setItem('coffeecounter.v1',JSON.stringify(SAVE));}catch(e){}};
@@ -447,7 +532,7 @@ const G={open:false,step:'sign',t:0,clock:0,tick:0,served:0,coins:0,night:0,nigh
 // the things on the counter
 const T={};
 const newServe=()=>({x:2060,y:1001,h:0,k:.88,br:0,ready:0,landed:0,v:0,held:0,on:0,slosh:0,sw:0,ov:0});
-function reset(){Object.assign(T,{beans:[],drops:0,scoop:{x:142,y:602,r:0,full:1,held:0,left:0},wheel:{a:0,v:0,done:0},mound:0,loose:[],tamp:{x:430,y:1200,held:0,p:0,done:0,back:1},pf:{at:'block',x:236,y:1004,hx:-1,a:0},cups:CUPS.map((c,i)=>({id:c.id,c,x:2010+i*152,y:1215,home:[2010+i*152,1215],held:0,lift:0,gone:0})),cup:null,lever:{a:LEV0,held:0,down:0,wait:0},shot:0,fill:0,milk:0,heat:0,heating:0,art:[],left:1,last:null,pourAt:null,draw:0,serve:newServe(),jug:{x:0,to:0}});for(let i=0;i<4;i++)T.loose.push(0);}
+function reset(){Object.assign(T,{beans:[],drops:0,scoop:{x:142,y:602,r:0,full:1,held:0,left:0},wheel:{a:0,v:0,done:0},mound:0,loose:[],tamp:{x:430,y:1200,held:0,p:0,done:0,back:1},pf:{at:'block',x:236,y:1004,hx:-1,a:0},cups:CUPS.map((c,i)=>({id:c.id,c,x:2010+i*152,y:1215,home:[2010+i*152,1215],held:0,lift:0,gone:0})),cup:null,lever:{a:LEV0,held:0,down:0,wait:0},shot:0,fill:0,milk:0,heat:0,heating:0,art:[],L:latte(),milky:0,hand:{P:null,jx:128,jy:-150,tilt:-.1,h:96},stick:[-262,-190,1.02],left:1,last:null,pourAt:null,draw:0,serve:newServe(),jug:{x:0,to:0}});for(let i=0;i<4;i++)T.loose.push(0);}
 const LEV0=-2.0,LEV1=-3.34,NB=38;
 // where each bean comes to rest in the hopper, from the bottom up
 const SLOTS=(()=>{const o=[];seed(21);for(let y=628;y>505&&o.length<NB+8;y-=13.5){const k=(640-y)/170,hw=20+104*Math.pow(clamp(k),.62);for(let x=-hw+12;x<=hw-10;x+=22)o.push([440+x+rnd(-4,4)+((o.length%2)*4),y+rnd(-3,3),rnd(0,TAU),o.length%3]);}return o;})();
@@ -458,15 +543,15 @@ const SAUCER=[1800,1092],START=[1330,1170],GIVE=[1330,934],UL=(2060-1800)/730,BR
 function way(u){const x=2060-730*u;if(u<UL){const q=u/UL,e=ease(q);return {x,y:mix(1001,SAUCER[1],e),h:46*Math.sin(Math.PI*q)*(1-.25*q),k:mix(.88,pk(SAUCER[1]),e)};}const y=mix(SAUCER[1],START[1],ease((u-UL)/(1-UL)));return {x,y,h:0,k:pk(y)};}
 
 /* ---- the camera. Each step has a box that must be in sight, for tall and for wide screens ---- */
-const BOX={sign:[1010,120,640,900],order:[1012,40,636,990],beans:[34,392,626,560],grind:[60,440,600,740],tamp:[60,800,450,430],lock:[1800,520,560,470],cup:[1880,700,660,540],pull:[1800,150,500,870],steam:[2140,560,470,480],draw:[1590,470,560,640],serve:[1012,170,636,1080],watch:[1012,120,636,960]};
-const WIDE={sign:[960,100,740,800],order:[1000,150,680,830],draw:[1500,330,520,890],serve:[1000,230,680,990],watch:[1000,150,680,800],pull:[1800,238,560,780]};
+const BOX={sign:[1010,120,640,900],order:[1012,40,636,990],beans:[34,392,626,560],grind:[60,440,600,740],tamp:[60,800,450,430],lock:[1800,520,560,470],cup:[1880,700,660,540],pull:[1800,150,500,870],steam:[2140,560,470,480],draw:[1480,330,800,900],serve:[1012,170,636,1080],watch:[1012,120,636,960]};
+const WIDE={sign:[960,100,740,800],order:[1000,150,680,830],draw:[1420,250,800,960],serve:[1000,230,680,990],watch:[1000,150,680,800],pull:[1800,238,560,780]};
 const cam={x:1330,y:560,s:1,v:0};
 function goal(k){const wide=VIEW.w>VIEW.h*1.15,b=(wide&&WIDE[k])||BOX[k],pad=wide?.98:.985,s=Math.min(VIEW.w*pad/b[2],VIEW.h*pad/b[3]),m=Math.max(s,VIEW.w/W,VIEW.h/H);const hw=VIEW.w/2/m,hh=VIEW.h/2/m;return {s:m,x:clamp(b[0]+b[2]/2,hw,W-hw),y:clamp(b[1]+b[3]/2,hh,H-hh)};}
 let camK='sign',camT=1,camD=1,camA=null;
 function look(k,d=1.1){camK=k;camA={x:cam.x,y:cam.y,s:cam.s};camT=0;camD=calm?.01:d;}
 function camera(dt){const to=goal(camK);if(camT<1&&camA){camT=Math.min(1,camT+dt/camD);const e=ease(camT);cam.s=Math.exp(mix(Math.log(camA.s),Math.log(to.s),e));cam.x=mix(camA.x,to.x,e);cam.y=mix(camA.y,to.y,e);const hw=VIEW.w/2/cam.s,hh=VIEW.h/2/cam.s;cam.x=clamp(cam.x,hw,W-hw);cam.y=clamp(cam.y,hh,H-hh);}else Object.assign(cam,to);}
 const toWorld=(px,py)=>[(px-VIEW.w/2)/cam.s+cam.x,(py-VIEW.h/2)/cam.s+cam.y],toScreen=(x,y)=>[(x-cam.x)*cam.s+VIEW.w/2,(y-cam.y)*cam.s+VIEW.h/2],pan=x=>clamp((x-cam.x)/(VIEW.w/cam.s)*1.2,-.6,.6);
-const topScale=()=>Math.min(VIEW.w/600,VIEW.h/560),toTop=(px,py)=>[(px-VIEW.w/2)/topScale(),(py-VIEW.h*(VIEW.h>VIEW.w?.52:.54))/topScale()];
+const topScale=()=>Math.min(VIEW.w/820,VIEW.h/700),toTop=(px,py)=>[(px-VIEW.w/2)/topScale(),(py-VIEW.h*(VIEW.h>VIEW.w?.52:.54))/topScale()];
 
 /* ---- little loose things: beans in the air, grounds, steam, drops, coins ---- */
 const fx=o=>{if(G.fx.length<240)G.fx.push(Object.assign({t:0,life:1,vx:0,vy:0,g:0},o));};
@@ -520,17 +605,33 @@ function steam(dt,on){T.heating=on&&T.heat<1?1:0;if(T.heating){T.heat=Math.min(1
     if(p>=1){hold('hiss',0,1500,{id:'wand'});hold('rumble',0,300);hit('tock',.3);[.45,.72].forEach(d=>{hit('steel',.5,{in:d});hit('woodS',.4,{in:d});});T.knock=.45;setTimeout(()=>{if(G.step==='steam')toMilk();},1500);}}
   else{hold('hiss',0,2400,{id:'wand'});hold('rumble',0,300);}}
 
-/* ---- the milk. Each drop pushes the ones before it aside, as in marbled paper, so the rings grow like the rings of a tree ---- */
-const CR=206;
-function toMilk(){step('milk');T.jug.to=1;hit('steel',.10,{in:.1,r:1.1});setTimeout(()=>{G.topTo=1;},850);T.left=1;T.art=[];T.over=0;T.quiet=0;hit('cup',.2,{r:.9});}
-function dropIn(x,y,r,milk){const l=Math.hypot(x,y),m=CR-r*.6;if(l>m){x*=m/l;y*=m/l;}
-  for(const s of T.art)for(const p of s.p){const dx=p[0]-x,dy=p[1]-y,d=Math.hypot(dx,dy)||.01,k=Math.sqrt(1+r*r/(d*d));let a=x+dx*k,b=y+dy*k;const q=Math.hypot(a,b),lim=CR-1;if(q>lim-18){const z=lim-18*Math.exp(-(q-lim+18)/18);a*=z/q;b*=z/q;}p[0]=a;p[1]=b;}
-  const p=[];for(let i=0;i<64;i++){const a=i/64*TAU;p.push([x+Math.cos(a)*r,y+Math.sin(a)*r]);}T.art.push({m:milk,p});if(T.art.length>64)T.art.splice(0,1);}
-function comb(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.5)return;const ux=dx/l,uy=dy/l;for(const s of T.art)for(const p of s.p){const rx=p[0]-x0,ry=p[1]-y0,al=clamp(rx*ux+ry*uy,0,l),d=Math.hypot(rx-ux*al,ry-uy*al),k=l*.92*Math.exp(-d/15);let a=p[0]+ux*k,b=p[1]+uy*k;const q=Math.hypot(a,b);if(q>CR-2){a*=(CR-2)/q;b*=(CR-2)/q;}p[0]=a;p[1]=b;}T.art.v=(T.art.v||0)+1;}
-function pourMilk(dt){const P=T.pourAt;if(P&&T.left>0){const o=T.left;T.left=Math.max(0,T.left-dt/4.6);T.pp=(T.pp||0)+dt;const sp=Math.hypot(P.x-(P.lx??P.x),P.y-(P.ly??P.y));P.lx=P.x;P.ly=P.y;hold('stream',.26,1500+700*T.left,{r:mix(1.15,.72,T.left),wet:1});
-    if(T.pp>.13){T.pp=0;T.dn=(T.dn||0)+1;dropIn(P.x+rn()*3,P.y+rn()*3,T.dn%2?32+r01()*5:18+r01()*4,T.dn%2);T.art.v=(T.art.v||0)+1;if(T.dn%3===0)vib(4);}
-    if(T.left<=0){hold('stream',0,1500);hit('drip2',.3);T.over=1;T.quiet=0;}}
-  else{hold('stream',0,1500);if(T.over||T.left<.45){T.quiet+=dt;if(T.quiet>(T.over?(T.combed?.9:2.6):4)&&!P){T.over=2;if(G.step==='milk'){hit('tock',.16);G.topTo=0;T.jug.to=0;toServe();}}}}}
+/* ---- pouring the milk, and the last stroke through it. What the milk does is in latte.js ---- */
+function toMilk(){step('milk');T.jug.to=1;hit('steel',.10,{in:.1,r:1.1});setTimeout(()=>{G.topTo=1;},700);T.left=1;T.L=latte();T.art=[];T.over=0;T.quiet=0;hit('cup',.2,{r:.9});}
+// two notes out of whatever the band is playing, when the milk comes to rest
+function chime(a,b,v=.12){if(!snd.ready)return;const c=CH[(snd.seq.n/8|0)%16][1],t=snd.ac.currentTime;tone('vibes',c[a]+12,t+.02,v,3,snd.cafe,-.1);tone('vibes',c[b]+12,t+.19,v*.85,3,snd.cafe,.15);}
+function pourMilk(dt){const L=T.L,P=T.pourAt,on=P&&T.left>0;
+  if(!T.over){if(on||L.st)T.left=Math.max(0,T.left-dt/5);const was=L.n;lattePour(L,P,dt,T.left);if(L.n!==was){if(L.n%2)vib(5);T.milky=1;}
+    hold('stream',on||L.st?.26:0,1500+700*T.left,{r:mix(1.15,.72,T.left),wet:1});
+    if(!on&&!L.st&&T.left<.45)T.quiet+=dt;else T.quiet=0;
+    if(!L.st&&(T.left<=0||T.quiet>3.2)){hold('stream',0,1500);hit('drip2',.3);T.over=1;T.left=0;T.quiet=0;T.rest=.4;lastThread(L);T.auto2=T.tapPour?.001:0;T.tapPour=0;}}
+  else{T.rest-=dt;const d=ptr.grab==='milk';
+    // a finger that was pouring a moment ago picks up the stirrer without lifting
+    if(d&&!L.s&&T.rest<0)stirDown(L,ptr.tx,ptr.ty);
+    if(T.auto2)autoStir(dt);
+    const o=T.stirV||0;T.stirV=o*Math.exp(-dt*9);hold('stir',Math.min(.34,o*.0011+(L.hit||L.spin?.07:0)),420+Math.min(700,o*1.1),{r:.85+Math.min(.4,o*.0006),wet:1,ease:.09});
+    if(L.rang){L.rang=0;if(T.combed){chime(1,3);vib(6);}else chime(0,2,.08);}
+    if(!d&&!stirring(L)&&!T.auto2)T.quiet+=dt;else if(L.s||T.auto2)T.quiet=0;
+    if(T.quiet>(T.combed?1.5:3.4)&&T.over===1){T.over=2;hold('stir',0,500);hit('tock',.16);G.topTo=0;T.jug.to=0;}
+    if(T.over===2&&G.top<.4&&G.step==='milk')toServe();}
+  latteStep(L,dt,T.over>0);T.art=lay(L);inHand(dt);}
+// the jug with its lip over the cup, and the stirrer, which lies on the tray until a finger wants it
+function inHand(dt){const F=T.pourAt,J=T.hand,Q=F&&T.left>0?soft(F.x,F.y,130):null,q=1-Math.exp(-dt*(Q?36:T.over?3.4:6)),e=1-Math.exp(-dt*11),to=Q||(T.over?[420,-560]:[128,-150]);J.P=Q;J.jx=mix(J.jx,to[0],q);J.jy=mix(J.jy,to[1],q);J.tilt=mix(J.tilt,Q?mix(-.42,-.80,1-T.left):-.10,e);J.h=mix(J.h,Q?104:96,e);
+  const s=T.over===1&&(T.pick||T.L.s&&[ptr.tx,ptr.ty]),k=T.stick,z=s?[s[0],s[1],.62]:REST,r=1-Math.exp(-dt*(s?34:6));for(let i=0;i<3;i++)k[i]=mix(k[i],z[i],r);}
+const REST=[-262,-190,1.02];
+// for anyone who taps, or plays by the space bar: a different pour each time, and its own last stroke
+const POURS=[u=>[Math.sin(u*44)*32,86-u*150],u=>[2,-4],u=>[0,84-u*160],u=>[Math.cos(u*30)*58,Math.sin(u*30)*58],u=>[Math.sin(u*36)*50-10,-70+u*140]];
+function autoPour(){const f=POURS[G.served%POURS.length],[x,y]=f(1-T.left);T.pourAt=T.left>0?{x,y}:null;}
+function autoStir(dt){const L=T.L,o=T.auto2;T.auto2+=dt;const t=T.auto2-.7,at=t=>L.fold?[Math.cos(t*4)*90,Math.sin(t*4)*90]:[0,-150+t*300];if(t<0)return;const [x,y]=at(t);if(!L.s)stirDown(L,x,y);else{stirMove(L,x,y);T.stirV=300;}T.pick=[x,y];T.combed=1;if(t>(L.fold?1.5:1)){stirUp(L);T.auto2=0;T.pick=null;}}
 function toServe(){const c=T.cup;T.serve=newServe();T.serve.on=1;c.on=0;c.served=1;step('serve');}
 function bridge(dt){const s=T.serve;s.br=Math.min(1,s.br+dt/BRIDGE);const o=s.x,u=ease(s.br),p=way(u);Object.assign(s,p);const v=(s.x-o)/dt/730;
   if(!s.landed&&u>=UL){s.landed=1;hit('clink',.20,{r:.92,pan:pan(1800)});hit('cup',.16,{r:.86});vib(6);}
@@ -580,7 +681,7 @@ function down(px,py,id){if(ptr.id!==null)return;const [x,y]=toWorld(px,py);Objec
   if(s==='cup'){let b=null,bd=r(95);for(const c of T.cups){const d=Math.hypot(x-c.x,y-(c.y-50));if(!c.gone&&d<bd){b=c;bd=d;}}if(b){ptr.grab='cup';ptr.cup=b;b.held=1;ptr.ox=b.x-x;ptr.oy=b.y-y;hit('clink2',.22,{r:.95+r01()*.1});vib(6);return;}}
   if(s==='pull'){const [px0,py0]=MACH.piv,tx=px0+Math.cos(T.lever.a)*MACH.len,ty=py0+Math.sin(T.lever.a)*MACH.len;if(near(x,y,tx,ty,r(130))||near(x,y,(tx+px0)/2,(ty+py0)/2,r(120))){ptr.grab='lever';ptr.da=0;const a=ang(x,y);ptr.off=T.lever.a-a;if(Math.abs(ptr.off)>.6)ptr.off=0;hit('woodS',.14);return;}}
   if(s==='steam'&&T.heat<1&&(near(x,y,2470,650,r(120))||near(x,y,2500,930,r(150)))){ptr.grab='knob';hit('tock',.3);return;}
-  if(s==='milk'){if(!G.topTo)return;ptr.grab='milk';const [a,b]=toTop(px,py);if(!T.over)T.pourAt={x:clamp(a,-190,190),y:clamp(b,-190,190)};ptr.tx=a;ptr.ty=b;return;}
+  if(s==='milk'){if(!G.topTo)return;ptr.grab='milk';const [a,b]=toTop(px,py);ptr.tx=a;ptr.ty=b;T.tapWait=0;if(!T.over){T.quiet=0;if(!T.tapPour)T.pourAt={x:a,y:b,fresh:1};}else if(T.over===1&&!T.auto2)stirDown(T.L,a,b);return;}
   if(s==='serve'&&!T.serve.done){if(!T.serve.ready){ptr.grab='early';return;}if(near(x,y,T.serve.x,T.serve.y-40,r(150))){takeCup();return;}}
   // things to fiddle with, any time
   if(near(x,y,1062,850,r(95))){ptr.grab='cat';G.pet=1;hit('mew',.2,{r:.95+r01()*.12});return;}
@@ -590,7 +691,7 @@ function down(px,py,id){if(ptr.id!==null)return;const [x,y]=toWorld(px,py);Objec
 const ang=(x,y)=>{let a=Math.atan2(y-MACH.piv[1],x-MACH.piv[0]);if(a>0)a-=TAU;return a;};
 function moveP(px,py,id){if(ptr.id!==id)return;ptr.moved=Math.max(ptr.moved,Math.hypot(px-ptr.sx,py-ptr.sy));ptr.x=px;ptr.y=py;const [x,y]=toWorld(px,py);ptr.wx=x;ptr.wy=y;G.idle=0;
   if(ptr.grab==='wheel'){const a=Math.atan2(y-MILL.y,x-MILL.x);let d=a-ptr.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;ptr.a=a;if(Math.hypot(x-MILL.x,y-MILL.y)>26)ptr.sum=(ptr.sum||0)+d;}
-  if(ptr.grab==='milk'){const [a,b]=toTop(px,py);if(T.over===1){comb(ptr.tx,ptr.ty,a,b);T.combed=1;T.quiet=0;}else if(T.pourAt){T.pourAt.x=clamp(a,-196,196);T.pourAt.y=clamp(b,-196,196);}ptr.tx=a;ptr.ty=b;}
+  if(ptr.grab==='milk'){const [a,b]=toTop(px,py);if(T.over===1&&T.L.s){stirMove(T.L,a,b);if(T.L.s.k||T.L.s.round)T.combed=1;T.stirV=Math.min(900,(T.stirV||0)+Math.hypot(a-ptr.tx,b-ptr.ty)*2.2);}else if(T.tapPour){if(ptr.moved>10){T.tapPour=0;T.pourAt={x:a,y:b,fresh:1};}}else if(T.pourAt){T.pourAt.x=a;T.pourAt.y=b;}ptr.tx=a;ptr.ty=b;}
   if(ptr.grab==='cat'){G.pet=Math.min(1.5,(G.pet||0)+.05);}}
 function up(id){if(ptr.id!==id)return;const g0=ptr.grab,tap=ptr.moved<10&&G.clock-ptr.t<.35;ptr.id=null;ptr.grab=null;G.idle=0;
   // a plain tap does the whole movement, slowly, for anyone who would rather tap than drag
@@ -600,14 +701,14 @@ function up(id){if(ptr.id!==id)return;const g0=ptr.grab,tap=ptr.moved<10&&G.cloc
   if(g0==='lock'&&(tap||T.pf.a>.55))T.pf.auto=1;
   if(g0==='cup'){const c=ptr.cup;c.held=0;if(tap||near(c.x,c.y,2060,1000,170))c.auto=1;else if(c.y<1190||Math.abs(c.x-c.home[0])>20)c.back=1;}
   if(g0==='lever'&&tap)T.lever.auto=1;
-  if(g0==='milk'){T.pourAt=null;if(tap&&T.left>.5)T.tapPour=1;}
+  if(g0==='milk'){if(!T.tapPour)T.pourAt=null;if(T.L.s&&!T.auto2)stirUp(T.L);if(tap){if(!T.over){if(!T.tapPour)T.tapWait=.9;}else if(!T.combed)T.auto2=.5;else T.quiet+=1;}}
   if(g0==='early'&&tap)T.serve.want=1;
   if(g0==='serve'){T.serve.held=0;if(tap)T.serve.v=-420;else if((T.serve.sv||0)<-60)T.serve.v=Math.max(-900,T.serve.sv*1.1);}}
-function tapNow(){const k={sign:openShop,order:sayNext,sip:sayNext,beans:()=>{if(!T.scoop.auto){T.scoop.left=NB-T.drops;T.scoop.auto=.001;hit('rustle',.4);}},grind:()=>{T.wheel.v+=9;},tamp:()=>{T.tamp.auto=T.tamp.auto||.001;},lock:()=>{T.pf.auto=1;},cup:()=>{const c=T.cups.find(c=>c.id===G.who.p.cup)||T.cups[0];if(!T.cup)c.auto=1;},pull:()=>{T.lever.auto=1;},steam:()=>{T.autoHeat=1;},milk:()=>{T.tapPour=1;},serve:()=>{if(T.serve.ready)T.serve.v=-420;else T.serve.want=1;}}[G.step];G.idle=0;if(k)k();}
+function tapNow(){const k={sign:openShop,order:sayNext,sip:sayNext,beans:()=>{if(!T.scoop.auto){T.scoop.left=NB-T.drops;T.scoop.auto=.001;hit('rustle',.4);}},grind:()=>{T.wheel.v+=9;},tamp:()=>{T.tamp.auto=T.tamp.auto||.001;},lock:()=>{T.pf.auto=1;},cup:()=>{const c=T.cups.find(c=>c.id===G.who.p.cup)||T.cups[0];if(!T.cup)c.auto=1;},pull:()=>{T.lever.auto=1;},steam:()=>{T.autoHeat=1;},milk:()=>{if(!G.topTo)return;if(!T.over)T.tapPour=1;else if(!T.combed&&!T.auto2)T.auto2=.5;else if(T.combed)T.quiet+=1;},serve:()=>{if(T.serve.ready)T.serve.v=-420;else T.serve.want=1;}}[G.step];G.idle=0;if(k)k();}
 
 /* ---- time passing ---- */
 function update(dt){G.clock+=dt;G.t+=dt;G.idle+=dt;const tk=Math.floor(G.clock*10);G.newTick=tk!==G.tick;G.tick=tk;camera(dt);particles(dt);
-  G.night+=clamp(G.nightTo-G.night,-dt*1.1,dt*1.1);G.top+=clamp(G.topTo-G.top,-dt*2.2,dt*2.2);if(G.flip!==undefined&&G.flip<1)G.flip=Math.min(1,G.flip+dt*1.6);
+  G.night+=clamp(G.nightTo-G.night,-dt*1.1,dt*1.1);G.top+=clamp(G.topTo-G.top,-dt*1.5,dt*1.15);if(G.flip!==undefined&&G.flip<1)G.flip=Math.min(1,G.flip+dt*1.6);
   hold('rain',G.top>.5?.5:.62,2600,{bus:snd.rain,ease:.4});hold('murmur',G.open?(.030+.035*G.seats.filter(Boolean).length)*(G.top>.5?.6:1):0,900,{ease:.8,wet:1});
   if(G.pet>0){G.pet=Math.max(0,G.pet-dt*(ptr.grab==='cat'?.1:.5));hold('purr',.5*Math.min(1,G.pet),700,{ease:.2});}else hold('purr',0,700);
   // talking
@@ -636,7 +737,7 @@ function update(dt){G.clock+=dt;G.t+=dt;G.idle+=dt;const tk=Math.floor(G.clock*1
   for(const c of T.cups){const k=1-Math.exp(-dt*24);if(c.dx||c.dy){const z=Math.exp(-dt*16);c.dx*=z;c.dy*=z;if(Math.hypot(c.dx,c.dy)<.3)c.dx=c.dy=0;}if(c.held){c.x+=(ptr.wx+ptr.ox-c.x)*k;c.y+=(ptr.wy+ptr.oy-14-c.y)*k;if(near(c.x,c.y,2060,1001,46)&&!T.cup){setCup(c);if(ptr.grab==='cup')ptr.grab='none';}}else if(c.auto&&!c.on&&!c.served){if(c.at0===undefined){c.at0=0;c.fx=c.x;c.fy=c.y;}c.at0=Math.min(1,c.at0+dt/.55);const e=ease(c.at0);c.x=mix(c.fx,2060,e);c.y=mix(c.fy,1001,e)-60*Math.sin(Math.PI*e);if(c.at0>=1){c.auto=0;setCup(c);}}else if(c.back){const q=1-Math.exp(-dt*10);c.x+=(c.home[0]-c.x)*q;c.y+=(c.home[1]-c.y)*q;if(near(c.x,c.y,c.home[0],c.home[1],3)){c.back=0;hit('cup',.3);}}}
   const L=T.lever;if(st==='pull'){if(ptr.grab==='lever')leverTo(ang(ptr.wx,ptr.wy)+ptr.off,dt);else if(L.auto)leverTo(LEV1,dt*.75);else if(L.a<LEV0)L.a=Math.min(LEV0,L.a+dt*1.6);}if(st==='flow')flow(dt);
   if(st==='steam'){if(T.autoHeat)T.autoHeat+=dt;steam(dt,ptr.grab==='knob'||T.autoHeat);}if(T.knock>0){T.knock-=dt;}
-  if(st==='milk'&&G.topTo){if(T.tapPour){T.tapPour+=dt;const a=T.tapPour;T.pourAt=T.left>0?{x:Math.sin(a*2.4)*46*(a-1<3?1:.4),y:70-a*30}:null;if(T.left<=0&&!T.combed){T.combed=1;for(let i=0;i<12;i++)comb(0,-150+i*25,0,-125+i*25);T.tapPour=0;}}pourMilk(dt);}
+  if(st==='milk'&&(G.topTo||T.over)){if(T.tapWait>0&&(T.tapWait-=dt)<=0)T.tapPour=1;if(T.tapPour&&!T.over)autoPour();pourMilk(dt);}
   const sv=T.serve;if(st==='serve'&&!sv.done&&!sv.ready)bridge(dt);else if(st==='serve'&&!sv.done){sv.slosh*=Math.exp(-dt*5);sv.k=pk(sv.y);if(sv.y<1150&&w)w.reach=1;if(sv.held){const o=sv.y;slideTo(ptr.wy+ptr.oy,dt);sv.sv=mix(sv.sv||0,(sv.y-o)/Math.max(dt,.004),.3);}else if(sv.v){slideTo(sv.y+sv.v*dt,dt);if(!sv.done){sv.v*=Math.exp(-dt*1.1);if(sv.v>-46)sv.v=0;}}else sv.sp=(sv.sp||0)*.8;if(!sv.done)hold('slide',Math.min(.42,(sv.sp||0)/1500),500+Math.min(1400,(sv.sp||0)*1.6));}
   {const J=T.jug,d=clamp(J.to-J.x,-dt*1.5,dt*1.5);J.x+=d;}
   if(st==='sip'&&w&&w.sip)sipping(dt);if(w)handsMove(w,dt);
@@ -703,9 +804,9 @@ function sitters(){G.seats.forEach((s,i)=>{if(s)sitter(s,i,s.in??1);});if(G.gone
 // what is in a cup, seen from the side through its mouth
 function brew(c,x,y,s=1,milk,lean=0){if(!(T.fill>.02))return;const q=ctx,k=T.fill,ry=c.ry-2.6,rx=c.rx-5,cy=y+(-c.h+1.5+mix(ry*1.5,2.5,k))*s;q.save();q.beginPath();q.ellipse(x,y+(-c.h+1.5)*s,rx*s,ry*s,0,0,TAU);q.clip();if(lean){q.translate(x,cy);q.rotate(lean);q.translate(-x,-cy);}const f=mix(.72,1,k)+Math.abs(lean)*.25;
   const oval=(a,b)=>{q.beginPath();q.ellipse(x,cy,rx*a*s,ry*b*s,0,0,TAU);};oval(f,f);q.fillStyle='#8a4d28';q.fill();q.save();q.clip();
-  if(milk&&T.art.length){const h=rx*f/CR*s,v=ry*f/CR*s;q.translate(x,cy);q.scale(h,v);for(const a of T.art){poly(q,a.p);q.fillStyle=a.m?PAPER:'#a5633a';q.fill();}}
+  if(milk&&T.milky){const h=rx*f/CR*s,v=ry*f/CR*s;q.translate(x,cy);q.scale(h,v);for(const a of T.art)if(a.m<2){poly(q,a.p);q.fillStyle=a.m?PAPER:'#a5633a';q.fill();}}
   else{q.lineWidth=1.8;q.strokeStyle='#c98a50';for(const a of [.86,.6,.34]){oval(f*a,f*a);q.stroke();}}q.restore();oval(f,f);q.lineWidth=1.8;q.strokeStyle='#d6a26a';q.stroke();q.restore();}
-function poly(q,p){const n=p.length;q.beginPath();q.moveTo((p[0][0]+p[n-1][0])/2,(p[0][1]+p[n-1][1])/2);for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];q.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}q.closePath();}
+function poly(q,p){const n=p.length;q.beginPath();q.moveTo((p[0]+p[n-2])/2,(p[1]+p[n-1])/2);for(let i=0;i<n;i+=2){const j=i+2<n?i+2:0;q.quadraticCurveTo(p[i],p[i+1],(p[i]+p[j])/2,(p[i+1]+p[j+1])/2);}q.closePath();}
 
 /* ---- the mill ---- */
 function drawMill(){const c=ctx,w=T.wheel;spr('mill');spr('hopBack');
@@ -734,7 +835,7 @@ function pourStream(){if(G.step!=='flow')return;const p=T.shot,c=ctx;if(p<.11||p
   for(const s of [-1,1]){const x=2060+s*17,j=jit(s+4)*1.6,x1=x-s*3+j;c.beginPath();c.moveTo(x-w*.7,866);c.quadraticCurveTo(x+j-w*.3,900,x1-w*.38,y1);c.lineTo(x1+w*.38,y1);c.quadraticCurveTo(x+j+w*.3,900,x+w*.7,866);c.closePath();c.fillStyle=col[0];c.fill();c.strokeStyle=col[1];c.lineWidth=Math.max(1,w*.34);c.beginPath();c.moveTo(x+w*.15,868);c.quadraticCurveTo(x+j,900,x1,y1);c.stroke();}
   c.save();c.beginPath();c.ellipse(2060,1001-(cp.h-1.500)*CUPS_ON,(cp.rx-5)*CUPS_ON,(cp.ry-2.600)*CUPS_ON,0,0,TAU);c.clip();c.strokeStyle='#e0b271';c.lineWidth=1.8;const r=(G.tick%4)/4;c.globalAlpha=1-r;c.beginPath();c.ellipse(2060,y1,12+r*30,3+r*7,0,0,TAU);c.stroke();c.restore();}
 const CUPS_ON=.88;
-function drawCups(front){for(const c of T.cups){if(c.served||T.late&&T.late.cup===c.id)continue;const up=c.held||c.auto;if(!!front!==!!up)continue;const r=c.held?clamp((ptr.wx+ptr.ox-c.x)*.004,-.18,.18):0;const k=c===T.cup?CUPS_ON:up?mix(1,CUPS_ON,clamp((1200-c.y)/190)):1;shadow(c.x,c.y,58*k,up?.0:.3);const X=c.x+(c.dx||0),Y=c.y+(c.dy||0);spr('cup_'+c.id,X,Y,r,k);if(c===T.cup)brew(c.c,X,Y,k);}}
+function drawCups(front){for(const c of T.cups){if(c.served||T.late&&T.late.cup===c.id)continue;const up=c.held||c.auto;if(!!front!==!!up)continue;const r=c.held?clamp((ptr.wx+ptr.ox-c.x)*.004,-.18,.18):0;const k=c===T.cup?CUPS_ON:up?mix(1,CUPS_ON,clamp((1200-c.y)/190)):1;shadow(c.x,c.y,58*k,up?.0:.3);const X=c.x+(c.dx||0),Y=c.y+(c.dy||0);spr('cup_'+c.id,X,Y,r,k);if(c===T.cup)brew(c.c,X,Y,k,1);}}
 function shadow(x,y,r,a){if(!a)return;const c=ctx;c.globalAlpha=a;c.fillStyle=INK.esp;c.beginPath();c.ellipse(x+10,y+2,r*1.1,r*.17,0,0,TAU);c.fill();c.globalAlpha=1;}
 /* ---- small signs that something can be touched: three cut strokes, and after a while a finger that shows the way ---- */
 function glint(x,y,r){if(G.idle<.8||ptr.grab)return;const c=ctx,k=(G.tick%12)/12,a=Math.sin(k*Math.PI);if(a<.15)return;c.lineCap='round';for(let i=0;i<3;i++){const t=-1.05+(i-1)*.42,q=r+6+k*9;for(const [w,l] of [[8,INK.esp],[4.4,PAPER]]){c.strokeStyle=l;c.lineWidth=w*a;c.beginPath();c.moveTo(x+Math.cos(t)*q,y+Math.sin(t)*q);c.lineTo(x+Math.cos(t)*(q+18*a),y+Math.sin(t)*(q+18*a));c.stroke();}}}
@@ -773,17 +874,20 @@ function world(){const c=ctx,k=VIEW.dpr*cam.s;c.setTransform(k,0,0,k,(VIEW.w/2-c
   targets();showWay();}
 
 /* ---- looking down into the cup ---- */
+let still=null,stillK='';
 function above(){const c=ctx,k=topScale(),a=ease(G.top),cc=T.cup?T.cup.c:CUPS[0],[mx,my]=toScreen(T.serve.on?T.serve.x:2060,1001-cc.h*.88),z=mix(cc.rx*.88*cam.s/(CR*k),1,a);c.setTransform(VIEW.dpr,0,0,VIEW.dpr,0,0);c.save();c.globalAlpha=clamp(a*1.6);c.translate(mix(mx,VIEW.w/2,a),mix(my,VIEW.h*(VIEW.h>VIEW.w?.52:.54),a));c.scale(k*z,k*z);g=c;
-  const cover=Math.max(1,VIEW.w/k/1620,VIEW.h/k/1500);spr('topBoard',0,0,0,cover/z*(1+(1-a)*.7));spr('topTray');if(T.cup)spr('top_'+T.cup.id);
-  c.save();c.beginPath();c.arc(0,0,CR-1,0,TAU);c.clip();for(const s of T.art){poly(c,s.p);c.fillStyle=s.m?PAPER:'#a5633a';c.fill();c.lineWidth=s.m?2.6:1.8;c.strokeStyle=s.m?'#8a4d28':'#d6a26a';c.stroke();}
-  // a few long cuts across the milk, so it is carved like everything else
-  if(T.art.length){c.globalCompositeOperation='multiply';c.strokeStyle='rgba(190,130,70,.42)';c.lineWidth=1.5;c.beginPath();for(let i=0;i<26;i++){const r=14+i*7.6,q=(i*2.399)%TAU;c.moveTo(Math.cos(q)*r,Math.sin(q)*r);c.arc(0,0,r,q,q+.7+(i%4)*.3);}c.stroke();c.globalCompositeOperation='source-over';}
+  const cover=Math.max(1,VIEW.w/k/1900,VIEW.h/k/1830);const under=()=>{spr('topBoard',0,0,0,cover/z*(1+(1-a)*.7));spr('topTray');if(T.cup)spr('top_'+T.cup.id);};
+  // once the view is still, everything under the milk is kept as one picture, which spares a slower phone half the work
+  if(G.top<1)under();else{const id=[cv.width,cv.height,VIEW.w,VIEW.h,T.cup&&T.cup.id].join();if(!still||stillK!==id){still=still||canvasOf(1,1);still.width=cv.width;still.height=cv.height;const q=still.getContext('2d'),keep=ctx;q.setTransform(c.getTransform());ctx=q;under();ctx=keep;stillK=id;}c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(still,0,0);c.restore();}
+  c.save();c.beginPath();c.arc(0,0,CR-1,0,TAU);c.clip();c.lineJoin='round';for(const s of T.art){poly(c,s.p);if(s.m<2){c.fillStyle=s.m?PAPER:'#a5633a';c.fill();}c.lineWidth=s.m===1?3:s.m?1.9:2;c.strokeStyle=s.m===1?'#8a4d28':'#d6a26a';c.stroke();}
   c.restore();c.lineWidth=4;c.strokeStyle='rgba(46,27,18,.55)';c.beginPath();c.arc(0,0,CR,0,TAU);c.stroke();
   // the jug: it keeps to the outside, with only its lip over the cup
-  const P=T.pourAt,jx=P?P.x:mix(T.jx??70,T.over?250:90,.12),jy=P?P.y:mix(T.jy??-90,T.over?-330:-150,.12);T.jx=jx;T.jy=jy;const tilt=P?mix(-.42,-.78,1-T.left):-.12,lx=-62*1.5,ly=-146*1.5,co=Math.cos(tilt),si=Math.sin(tilt),h=P?74:96;
-  if(P&&T.left>0){const w=8+jit(1);c.beginPath();c.moveTo(jx-w*.6,jy-h+4);c.quadraticCurveTo(jx-w-3,jy-h*.5,jx-w*.7,jy);c.ellipse(jx,jy,w,w*.55,0,Math.PI,0,true);c.quadraticCurveTo(jx+w*.5,jy-h*.5,jx+w*.8,jy-h+4);c.closePath();c.fillStyle=PAPER;c.fill();c.lineWidth=2.6;c.strokeStyle=INK.bark;c.stroke();}
-  if(!(T.over&&jy<-320))spr('pitcher',jx-(lx*co-ly*si),jy-h-(lx*si+ly*co),tilt,1.5);
-  if(!P&&G.step==='milk'&&G.idle>1.6&&!T.tapPour){const t=(G.idle%3.2)/2.6;if(t<1){const x=T.over?0:Math.sin(t*9)*50,y=T.over?mix(-130,130,ease(t)):mix(70,-10,t);spr('finger',x,y,-.12,1.1,1.1,Math.min(1,t*8)*Math.min(1,(1-t)*8));}}
+  const {P,jx,jy,tilt,h}=T.hand,K=1.12,lx=-62*K,ly=-146*K,co=Math.cos(tilt),si=Math.sin(tilt);
+  if(P){const w=8+jit(1);c.beginPath();c.moveTo(jx-w*.6,jy-h+4);c.quadraticCurveTo(jx-w-3,jy-h*.5,jx-w*.7,jy);c.ellipse(jx,jy,w,w*.55,0,Math.PI,0,true);c.quadraticCurveTo(jx+w*.5,jy-h*.5,jx+w*.8,jy-h+4);c.closePath();c.fillStyle=PAPER;c.fill();c.lineWidth=2.6;c.strokeStyle=INK.bark;c.stroke();}
+  if(!T.over||jy>-520)spr('pitcher',jx-(lx*co-ly*si),jy-h-(lx*si+ly*co),tilt,K);
+  // the stirrer lies on the tray until a finger wants it
+  spr('stirrer',...T.stick);
+  if(!P&&G.step==='milk'&&T.over<2&&G.top>=1&&G.idle>1.6&&!T.tapPour&&!T.auto2&&!T.L.st){const t=(G.idle%3.2)/2.6;if(t<1){const x=T.over?0:Math.sin(t*12)*44,y=T.over?mix(-140,140,ease(t)):mix(80,-50,t);spr('finger',x,y,-.12,1.5,1.5,Math.min(1,t*8)*Math.min(1,(1-t)*8));}}
   c.restore();}
 
 /* ---- words and the order slip, always at a size that can be read ---- */
@@ -838,8 +942,8 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(.
 const ready=(im,f)=>{if(typeof createImageBitmap==='function')createImageBitmap(im).then(f,()=>f(im));else f(im);};
 const SHEETS=['day','tools0','tools1','people0','people1','top0','top1','evening'];
 function begin(){reset();resize();new ResizeObserver(resize).observe(cv);window.addEventListener('resize',resize);let n=0;const need=SHEETS.length-1,done=()=>{$('bar').style.width=Math.round(n/need*100)+'%';if(n===need){$('load').classList.add('off');setTimeout(()=>{$('load').hidden=true;},500);$('app').classList.add('on');requestAnimationFrame(ms=>{last=ms;frame(ms);});setTimeout(warm,60);setInterval(()=>{if(!document.hidden&&G.open)music();},60);$('hint').textContent=HELP.sign;
-      const f=new Image();f.onload=()=>ready(f,b=>{IMG.evening=b;});f.src=ART+'evening.webp?v=aa351c83';}};
-  for(const s of SHEETS.slice(0,need)){const im=new Image();im.onload=()=>ready(im,b=>{IMG[s]=b;n++;done();});im.onerror=()=>{$('wait').textContent='One of the pictures didn\u2019t arrive. Reloading the page should help.';};im.src=ART+s+'.webp?v=aa351c83';}
+      const f=new Image();f.onload=()=>ready(f,b=>{IMG.evening=b;});f.src=ART+'evening.webp?v=e0131765';}};
+  for(const s of SHEETS.slice(0,need)){const im=new Image();im.onload=()=>ready(im,b=>{IMG[s]=b;n++;done();});im.onerror=()=>{$('wait').textContent='One of the pictures didn\u2019t arrive. Reloading the page should help.';};im.src=ART+s+'.webp?v=e0131765';}
   if(document.fonts&&document.fonts.load)for(const f of [FONT,FONTC])document.fonts.load('24px '+f).catch(()=>{});}
 begin();
 
