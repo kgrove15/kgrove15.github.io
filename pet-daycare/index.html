@@ -1332,7 +1332,7 @@ function toolHold(q,dt){const h=HELD,t=h.t,k=1-exp(-20*dt);h.age=(h.age||0)+dt;h
   if(t.o){ // rope or sock
     floorAim(q,1.0,_fa);_fa.y=clamp(_fa.y+.30,.26,.75);const w=h.want||(h.want=_fa.clone());h.wv=(h.wv||V3()).copy(_fa).sub(w).divideScalar(max(dt,.004));w.copy(_fa);h.pull=h.pull||V3();if(!t.tug)h.pull.multiplyScalar(exp(-9*dt));_fa.add(h.pull);h.p.lerp(_fa,k);t.pos.copy(h.p);return;}
   if(h.kind==='wand'){q.up=70;floorAim(q,1.45,_fa);_fa.y=clamp(_fa.y+.40,.40,1.15);h.p.lerp(_fa,k);WAND.tip.copy(h.p);WAND.pos.copy(h.p);camera.updateMatrixWorld();stick(_v3d.set(.10,-.34,-.42).applyMatrix4(camera.matrixWorld),h.p);return;}
-  if(h.kind==='tin'){floorAim(q,1.35,_fa);const [bx,bz]=BOWLS[0],d=hypot(_fa.x-bx,_fa.z-bz),over=d<.26;if(over&&BOWLT[0].over)BOWLT[0].flip();if(over){_fa.x=lerp(_fa.x,bx,.85);_fa.z=lerp(_fa.z,bz,.85);}_fa.y+=over?.20:.10;h.p.lerp(_fa,k);h.tilt=damp(h.tilt||0,over?1.9:.12+min(.5,h.sp/2500),over?6:9,dt);t.mesh.position.copy(h.p);const a=atan2(EYE.x-h.p.x,EYE.z-h.p.z);t.mesh.rotation.set(0,a,-h.tilt,'YXZ');t.pos.copy(h.p);
+  if(h.kind==='tin'){floorAim(q,1.35,_fa);const [bx,bz]=BOWLS[0],d=hypot(_fa.x-bx,_fa.z-bz),over=d<.26&&!!(HAND.q||HAND.aim);if(over&&BOWLT[0].over)BOWLT[0].flip();if(over){_fa.x=lerp(_fa.x,bx,.85);_fa.z=lerp(_fa.z,bz,.85);}_fa.y+=over?.20:.10;h.p.lerp(_fa,k);h.tilt=damp(h.tilt||0,over?1.9:.12+min(.5,h.sp/2500),over?6:9,dt);t.mesh.position.copy(h.p);const a=atan2(EYE.x-h.p.x,EYE.z-h.p.z);t.mesh.rotation.set(0,a,-h.tilt,'YXZ');t.pos.copy(h.p);
     if(over)t.mesh.position.addScaledVector(_t.set(-cos(a),0,sin(a)),.10);if(over&&h.tilt>1.45&&BOWLT[0].u<.05){if(FOOD.level<1){FOOD.level=min(1,FOOD.level+dt*.75);if(chance(dt*40))bit('kib',V3(bx+rand(-.02,.02),h.p.y+.02,bz+rand(-.02,.02)),V3(rand(-.2,.2),-.4,rand(-.2,.2)),.012,chance(.5)?'#a9764a':'#8f5f3c',.35);h.rt=(h.rt||0)-dt;if(h.rt<0){h.rt=.09;snd('kibble',.8);}dinner(true);}}
     else if(h.sp>700){h.rt=(h.rt||0)-dt;if(h.rt<0){h.rt=.13;snd('kibble',.5);dinner(false);}}return;}
   // brush and sponge ride on the coat under your finger
@@ -1396,7 +1396,7 @@ function* tugWar(p,t,on){const b=p.body,L=b.live,str=PULL[p.id]||.3,end=()=>t.P[
       const sh=yk>0&&str>.3?sin(T*24)*min(1,yk*5):0;L.hy=.26*sh;L.hr=.22*sh;L.sp=yk>0?-.07:0;b.T.zo=yk>0?-.34:-.20;b.T.ph=yk>0?.80:.88;L.tw=.5;L.tf=10;
       W_+=dt*(max(0,away)*.75+any*.16-.20*str-(yk>0?.22*str:0)-.05);W_=max(W_,-1);gr-=dt;if(gr<0){gr=rand(.5,1.1);growl(p,yk>0?1:.6);}
       if(W_>.85){t.tug=null;snd('pop',.8);L.hy=L.hr=L.sp=L.tw=0;b.v=0;p.lost=(p.lost||0)+1;b.rate=9;pose(b,'crouch',{zo:-.3});yield* wait(.18);break;}
-      if(W_<=-1){t.tug=null;const q=PT.get(h.by);if(q)q.mode='none';HELD=null;t.held=p;p.carry=t;snd('pop',.6);break;}}
+      if(W_<=-1){t.tug=null;if(HAND.q)HAND.q.mode='none';HELD=null;t.held=p;p.carry=t;snd('pop',.6);break;}}
     L.hy=L.hr=L.sp=L.tw=0;b.v=0;if(t.tug===p){t.tug=null;if(!t.held){t.held=p;p.carry=t;}}
     if(p.carry===t){p.lost=0;yield* parade(p,t);return;}
     if(!mine())break;voice(p,'play');b.rate=8;pose(b,p.sp==='dog'?'bow':'stalk');L.tw=.55;L.tf=12;yield* wait(rand(.5,.9));L.tw=0;p.energy-=.03;if((p.lost||0)>4){p.lost=0;break;}pose(b,'stand');yield* wait(.1);}
@@ -1509,16 +1509,30 @@ const WANDNEAR=36,WANDMISS=64;
 function addWand(x,y,L){let bd=1e9,bk=0;const see=v=>{if(!inFront(v))return;const k=camera.position.distanceTo(v),s=scr(v),d=hypot(s.x-x,s.y-y);if(d<bd){bd=d;bk=k;}};
   for(let i=0;i<=12;i++)see(_v3d.set(0,i/12,0).applyMatrix4(WSTICK.matrixWorld));for(const v of WSTR.P)see(v);see(FEATH.position);
   if(bd<WANDMISS)L.push([bd<WANDNEAR?bd/WANDNEAR:1+bd/WANDMISS,bk,()=>({kind:'wand',t:WAND})]);}
-function pickAt(x,y){const L=[];const add=(v,r,f)=>{if(!inFront(v))return;const s=scr(v),d=hypot(s.x-x,s.y-y),k=camera.position.distanceTo(v),px=max(r/k/(2*Math.tan(FOV*PI/360))*H*1.25,24);if(d<px)L.push([d/px,k,f]);};
+function pickAt(x,y,peek){const L=[];const add=(v,r,f)=>{if(!inFront(v))return;const s=scr(v),d=hypot(s.x-x,s.y-y),k=camera.position.distanceTo(v),px=max(r/k/(2*Math.tan(FOV*PI/360))*H*1.25,24);if(d<px)L.push([d/px,k,f]);};
   for(const t of TOYS)add(t.pos,t.r,()=>({kind:t.kind,t}));if(JARS.fall)add(JAR.position.clone(),.09,()=>'jar');else add(jarPos0().setY(CRATE.y+.07),.07,()=>({kind:'treat',t:newTreat()}));for(const t of TOOLS)if(t!==WAND)add(t.pos,t.r,()=>({kind:t.kind,t}));addWand(x,y,L);for(const t of STR){if(t.held&&t.held.body&&dist(t.held,EYE.x,EYE.z)>1.75)continue;let b=t.P[1],bd=1e9;for(const i of [1,3,5,7]){const v=t.P[i],s=scr(v),d=hypot(s.x-x,s.y-y);if(d<bd){bd=d;b=v;}}add(b,.055,()=>({kind:t.kind,t}));}for(const t of TIPS)if(t.down)add(t.pos,t.r,()=>'tip'+TIPS.indexOf(t));for(const t of BOWLT)add(V3(t.x,.035,t.z),.10,()=>'bowl'+t.i);add(PEN.position.clone(),.065,()=>'pen');for(const t of TREATS)if(!t.held)add(t.pos,.02,()=>({kind:'treat',t}));
   for(const c of COLLARS){if(!c.on)add(c.home.clone().add(V3(0,-.055,0)),.05,()=>({kind:'collar',t:c}));else add(c.home,.05,()=>'back'+c.i);}
-  if(!L.length)return null;L.sort((a,b)=>a[0]-b[0]);const h=hitPet(x,y,0);if(h&&(L[0][0]>1||h.t<L[0][1]-.06))return null;return L[0][2]();}
+  if(!L.length)return null;L.sort((a,b)=>a[0]-b[0]);const h=hitPet(x,y,0);if(h&&(L[0][0]>1||h.t<L[0][1]-.06))return null;return peek?true:L[0][2]();}
+/* your hand: what you pick up stays in it, low on the right, until you throw it, use it or put it back */
+const HAND={x:0,y:0,up:0,type_:'touch',q:null,aim:null},handHome=()=>HELD.kind==='wand'?[W*(W>H?.46:.40),H*.72]:W>H?[W*.64,H*.90]:[W*.68,H*.80];
+function handStep(dt){if(!HELD){HAND.q=null;return;}const q=HAND.q&&PT.has(HAND.q.id)?HAND.q:null;let x,y;if(q){x=q.x+q.ox;y=q.y+q.oy;}else{HAND.q=null;if(HAND.aim&&T<HAND.aim.t){const v=scr(HAND.aim.v);x=v.x;y=v.y+46*lift(HAND);}else{HAND.aim=null;[x,y]=handHome();}}const k=1-exp(-(q?45:8)*dt);HAND.x+=(x-HAND.x)*k;HAND.y+=(y-HAND.y)*k;}
+function take(q,not){
+  const k=pickAt(q.x,q.y);if(k&&!(not&&k.t===not)){if(k==='pen'){PENHELD=true;snd('pick');return;}if(k==='jar'){jarUp();return;}if(typeof k==='string'&&k.startsWith('bowl')){BOWLT[+k.slice(4)].flip();return;}if(typeof k==='string'&&k.startsWith('tip')){TIPS[+k.slice(3)].up();return;}if(typeof k==='string'){takeOff(COLLARS[+k.slice(4)]);snd('pick');return;}
+    HELD=k;const p0=k.t.held;if(p0&&p0!=='you')p0.carry=null;k.t.held='you';if(k.t.vel)k.t.vel.set(0,0,0);k.t.fly=0;k.t.used=(k.t.used||0)+1;HAND.up=0;HAND.q=null;HAND.aim=null;HAND.type_=q.type_;HAND.x=q.x;HAND.y=q.y;snd('pick');k.p=k.t.pos.clone();const tool=k.t.o||TOOLS.includes(k.t);k.t.inB=null;if(tool)toolPick(k,p0);return;}}
+// a tap with something in your hand: throw it there, give it, pour it, or put it back
+function useAt(q){const h=HELD,t=h.t,p=hitPet(q.x,q.y,.03),near=v=>inFront(v)&&(v=scr(v),hypot(v.x-q.x,v.y-q.y)<64);
+  if(h.kind==='treat'&&p&&reach(p.p)&&!p.p.busy&&p.p.shy<9&&!p.p.body.snake)return feed(p.p);
+  if(!h.tool)return release({x:q.x,y:q.y+46*lift(q),type_:q.type_,tr:[[T-1,q.x,q.y]]});
+  if(t.o){if(t.kind==='sock'&&!LAUNDRY.down&&near(V3(LAUNDRY.x,.12,LAUNDRY.z))){t.tug=null;HELD=null;t.held=null;t.inB=LAUNDRY;snd('pat',.6);return;}const g=hitRoom(aimRay(q.x,q.y)).p;h.wv=V3(g.x-h.p.x,0,g.z-h.p.z).multiplyScalar(1.5);h.wv.y=1.1;return toolDrop();}
+  if(h.kind==='tin'&&near(V3(BOWLS[0][0],.05,BOWLS[0][1]))){HAND.aim={v:V3(BOWLS[0][0],.02,BOWLS[0][1]),t:T+2.6};return;}
+  if(p&&h.kind!=='tin'){if(!reach(p.p))call(p.p);return;}
+  const other=pickAt(q.x,q.y,1);toolDrop();if(other)take(q,t);}
 canvas.addEventListener('pointerdown',e=>{wake();e.preventDefault();VIEW.moved=1;try{canvas.setPointerCapture(e.pointerId);}catch(_){}
   const q={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:T,mode:'look',type_:e.pointerType,tr:[[T,e.clientX,e.clientY]],far:0};PT.set(e.pointerId,q);VIEW.vy=VIEW.vp=0;
-  if([...PT.values()].some(o=>o!==q&&(o.mode==='hold'||o.mode==='laser')))return; // a second finger turns the view
   if(PENHELD){const s=scr(PEN.position);if(hypot(s.x-q.x,s.y-q.y)<max(56,H*.09)||pickAtPenHome(q.x,q.y)){putPen();q.mode='none';return;}q.mode='laser';return;}
-  const k=pickAt(q.x,q.y);if(k){if(k==='pen'){PENHELD=true;snd('pick');q.mode='none';return;}if(k==='jar'){jarUp();q.mode='none';return;}if(typeof k==='string'&&k.startsWith('bowl')){BOWLT[+k.slice(4)].flip();q.mode='none';return;}if(typeof k==='string'&&k.startsWith('tip')){TIPS[+k.slice(3)].up();q.mode='none';return;}if(typeof k==='string'){takeOff(COLLARS[+k.slice(4)]);snd('pick');q.mode='none';return;}
-    HELD=k;const p0=k.t.held;if(p0&&p0!=='you')p0.carry=null;k.t.held='you';if(k.t.vel)k.t.vel.set(0,0,0);k.t.fly=0;k.t.used=(k.t.used||0)+1;k.by=q.id;q.mode='hold';snd('pick');k.p=k.t.pos.clone();const tool=k.t.o||TOOLS.includes(k.t);k.t.inB=null;if(tool)toolPick(k,p0);return;}
+  // with something in your hand: a drag that starts on the thing itself moves it, the brush and the sponge work on an animal, and any other drag turns the view
+  if(HELD){const near=v=>inFront(v)&&(v=scr(v),hypot(v.x-q.x,v.y-q.y)<48),on=near(HELD.p)||HELD.kind==='wand'&&near(FEATH.position),h=(HELD.kind==='brush'||HELD.kind==='sponge')&&hitPet(q.x,q.y);if(on||h&&reach(h.p)){q.mode='carry';q.ox=on?HAND.x-q.x:0;q.oy=on?HAND.y-q.y:0;q.on=on;HAND.q=q;}return;}
+  if(pickAt(q.x,q.y,1)){q.item=1;return;} // things are picked up by a tap, when the finger lifts. A drag only looks around
   const h=hitPet(q.x,q.y);if(h){q.pet=h.p;if(reach(h.p)){q.mode='pet';stroke(q,h,.3);}else q.mode='call';}});
 const reach=p=>p.lapped||dist(p,EYE.x,EYE.z)<1.40;
 const pickAtPenHome=(x,y)=>{const v=V3(CRATE.x-.06,CRATE.y+.01,CRATE.z);if(!inFront(v))return false;const s=scr(v);return hypot(s.x-x,s.y-y)<38;};
@@ -1527,8 +1541,10 @@ canvas.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q)retu
   if(q.mode==='look'||q.mode==='call'){if(q.mode==='call'&&q.far>12)q.mode='look';if(q.far<5)return;const k=FOV*PI/180/H*1.15;VIEW.yaw+=dx*k;VIEW.pitch=clamp(VIEW.pitch-dy*k,-1.12,.55);q.vy=dx*k;q.vp=-dy*k;q.vt=T;}
   else if(q.mode==='pet'){const h=hitPet(q.x,q.y,.05);if(h&&(h.p===q.pet||reach(h.p))){q.pet=h.p;const m=hypot(dx,dy);stroke(q,h,min(1,m/14));if((q.rub=(q.rub||0)+m)>70){q.rub=0;snd('rub',.45);}}}});
 function done(e){const q=PT.get(e.pointerId);if(!q)return;PT.delete(e.pointerId);const tap=e.type!=='pointercancel'&&q.far<10&&T-q.t0<.45;
+  if(q.mode==='carry'){if(HAND.q===q)HAND.q=null;if(e.type==='pointercancel'||!HELD)return;if(q.far<10){if(q.on&&T-q.t0<.45)useAt(q);}else if(!HELD.tool&&flicked(q))release(q);return;}
+  if(q.mode==='look'&&q.far<10&&e.type!=='pointercancel'&&(HELD||q.item)){if(HELD){if(tap)useAt(q);}else take(q);return;}
   if(q.mode==='look'){if(tap)knock(q.x,q.y);else if(q.vt!==undefined&&T-q.vt<.06){VIEW.vy=clamp(q.vy*60,-5,5);VIEW.vp=clamp(q.vp*60,-3,3);}}
-  else if(q.mode==='call'){call(q.pet);}else if(q.mode==='hold'&&HELD&&HELD.by===q.id)release(q);else if(q.mode==='laser')DOT.on=false;}
+  else if(q.mode==='call'){call(q.pet);}else if(q.mode==='laser')DOT.on=false;}
 canvas.addEventListener('pointerup',done);canvas.addEventListener('pointercancel',done);canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // a far animal looks up when you reach for it, and usually comes
 function call(p){if(!p||!p.here)return;look(p,()=>EYE,2.4);if(p.busy)return;if(p.asleep){p.body.T.eye=.6;p.body.eR=.6;if(chance(.45))act(p,(function*(){yield* wait(rand(.6,1.4));yield* wakeUp(p);yield* come(p);})(),2,'come');else p.stir=1.8;return;}if(p.leaveIn<40)p.leaveIn=rand(60,140);if(p.prio<2&&p.shy<4&&chance(p.sp==='dog'?.95:.75))act(p,come(p),2,'come');}
@@ -1538,6 +1554,7 @@ function stroke(q,h,k){const p=h.p,b=p.body;p.touch=.45;p.stroked=T;(p.hAt||(p.h
   if(p.busy)return;if(p.asleep){if(p.fill>6&&chance(.02)){p.asleep=false;b.T.eye=.4;act(p,enjoy(p),2.6,'enjoy');}return;}if(p.doing!=='enjoy'&&(p.prio<2.6)&&!(p.lapped&&p.mellow&&p.fill<4))act(p,enjoy(p),2.6,'enjoy');}
 // where a held thing hovers: a little above the finger so you can see it
 function holdAt(q){const up=lift(q)*46,r=aimRay(q.x,q.y-up),h=hitRoom(r),k=HELD.kind,far=k==='collar'?1.5:.95;const d=clamp(h.t-.05,.25,far*.72);return r.o.clone().addScaledVector(r.d,d);}
+const flicked=q=>{const a=q.tr.find(e=>e[0]>T-.13)||q.tr[0],b=q.tr[q.tr.length-1];return T-b[0]<.08&&hypot(b[1]-a[1],b[2]-a[2])/max(.016,b[0]-a[0])>min(W,H)*.9;};
 function release(q){const h=HELD,t=h.t;if(h.tool)return toolDrop();HELD=null;const a=q.tr.find(e=>e[0]>T-.13)||q.tr[0],b=q.tr[q.tr.length-1],dt=max(.016,b[0]-a[0]),vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt,fast=T-b[0]<.08&&hypot(vx,vy)>min(W,H)*.9;
   if(h.kind==='collar'){const p=nearHead(q,64,3.2);t.held=null;if(p&&!p.collar&&!p.busy){wear(t,p);snd('chime',.5);look(p,()=>EYE,2);p.leaveIn=1e9;if(p.sp==='dog'){p.body.live.tw=.5;p.body.live.tf=9;}if(p.prio<2&&!p.asleep)act(p,(function*(){yield* up(p);if(p.sp==='duck')yield* stretch(p);else yield* shake(p);yield* wait(1);})(),2,'collar');}else{t.pos.copy(t.home);}return;}
   t.held=null;t.pos.copy(h.p);const up=lift(q)*46,r=aimRay(q.x,q.y-(fast?up*.5:up)),f=hitRoom(r);let tx=f.p.x,tz=f.p.z;
@@ -1547,10 +1564,11 @@ function release(q){const h=HELD,t=h.t;if(h.tool)return toolDrop();HELD=null;con
   else lob(t,tx,0,tz,.55);}
 function lob(t,x,y,z,T1){const d=hypot(x-t.pos.x,z-t.pos.z);T1=clamp(T1+d*.08,.35,.85);const g=t.kind==='puff'?5.5:9.8,k=t.kind==='puff'?1.35:1;t.vel.set((x-t.pos.x)/T1*k,(y+.03-t.pos.y+.5*g*T1*T1)/T1,(z-t.pos.z)/T1*k);}
 function nearHead(q,px,far=1.7){let b=null,bd=px;for(const p of PETS){if(!p.here)continue;const m=p.body.at('head',V3());if(!inFront(m)||m.distanceTo(EYE)>far)continue;for(const v of [m,p.body.mouth(V3()),p.body.at(p.sp==='duck'?'n1':p.body.snake?'s1':'neck',V3())]){const s=scr(v),d=min(hypot(s.x-q.x,s.y-(q.y-lift(q)*46)),hypot(s.x-q.x,s.y-q.y)+8);if(d<bd){bd=d;b=p;}}}return b;}
+function feed(p){const t=HELD.t;HELD=null;dropTreat(t);if(p.asleep){p.asleep=false;p.body.T.eye=1;}act(p,fromHand(p),2.7,'treat');}
 function* fromHand(p){p.busy=false;const b=p.body;b.rate=8;yield* chew(p);}
-function hands(dt){const hp=[...PT.values()];for(const q of hp){if((q.mode==='hold'||q.mode==='laser')){const e=W*.13;const v=H*.12,vt=max(v,64);if(q.x>e&&q.x<W-e&&q.y<H-v&&q.y>vt)q.inn=1;q.hold=(q.hold||0)+dt;if(!q.inn&&q.hold<.8)continue;const k=q.x<e?-(1-q.x/e):q.x>W-e?1-(W-q.x)/e:0;if(k)VIEW.yaw+=k*1.7*dt;const u=q.y>H-v?-(1-(H-q.y)/v):q.y<vt?1-max(0,q.y)/vt:0;if(u)VIEW.pitch=clamp(VIEW.pitch+u*.8*dt,-1.0,.5);}
+function hands(dt){const hp=[...PT.values()];for(const q of hp){if((q.mode==='carry'||q.mode==='laser')){const e=W*.13;const v=H*.12,vt=max(v,64);if(q.x>e&&q.x<W-e&&q.y<H-v&&q.y>vt)q.inn=1;q.hold=(q.hold||0)+dt;if(!q.inn&&q.hold<.8)continue;const k=q.x<e?-(1-q.x/e):q.x>W-e?1-(W-q.x)/e:0;if(k)VIEW.yaw+=k*1.7*dt;const u=q.y>H-v?-(1-(H-q.y)/v):q.y<vt?1-max(0,q.y)/vt:0;if(u)VIEW.pitch=clamp(VIEW.pitch+u*.8*dt,-1.0,.5);}
     if(q.mode==='pet'){const h=hitPet(q.x,q.y,.05);if(h&&h.p===q.pet&&T-(h.p.stroked||0)>.10)h.p.touch=max(h.p.touch,.2);}}
-  if(HELD){const q=PT.get(HELD.by);if(!q&&HELD.tool)toolDrop();else if(HELD.tool)toolHold(q,dt);else if(!q){const h=HELD;HELD=null;h.t.held=null;if(h.kind==='collar')h.t.pos.copy(h.t.home);}else{const v=holdAt(q);HELD.p.lerp(v,1-exp(-22*dt));HELD.t.pos.copy(HELD.p);if(HELD.kind==='treat'){const p=nearHead(q,58);if(p&&!p.busy&&p.shy<9&&!p.body.snake){HELD.near=(HELD.near||0)+dt;look(p,()=>HELD?HELD.p:EYE,.6);if(HELD.near>.30){const t=HELD.t;HELD=null;q.mode='none';dropTreat(t);if(p.asleep){p.asleep=false;p.body.T.eye=1;}act(p,fromHand(p),2.7,'treat');}}else HELD.near=0;}}}
+  handStep(dt);if(HELD){const q=HAND;if(HELD.tool)toolHold(q,dt);else{const v=holdAt(q);HELD.p.lerp(v,1-exp(-22*dt));HELD.t.pos.copy(HELD.p);if(HELD.kind==='treat'){const p=HAND.q&&nearHead(q,58);if(p&&!p.busy&&p.shy<9&&!p.body.snake){HELD.near=(HELD.near||0)+dt;look(p,()=>HELD?HELD.p:EYE,.6);if(HELD.near>.30){HAND.q.mode='none';feed(p);}}else HELD.near=0;}}}
   // the pen sits in the corner of your view and points at the dot
   if(PENHELD){const q=hp.find(q=>q.mode==='laser');const kx=Math.tan(FOV*PI/360),z=.40;if(q){const h=hitRoom(aimRay(q.x,q.y-dotLift()*(q.type_==='mouse'?.0:1)));const g=h.p.addScaledVector(h.n,.006);if(DOT.on){DOT.vel.lerp(_t.copy(g).sub(DOT.pos).divideScalar(max(dt,.004)),.3);}else DOT.vel.set(0,0,0);DOT.pos.copy(g);DOT.last.copy(g);DOT.n=h.n;DOT.on=true;DOT.see=g;{const b=hitPet(q.x,q.y-dotLift()*(q.type_==='mouse'?.0:1),0);if(b&&b.t<h.t){DOT.see=b.at.addScaledVector(ray.d,-.012);DOT.n=ray.d.clone().negate();}}}else DOT.on=false;
     camera.updateMatrixWorld();_v.set(kx*z*W/H*.80,-kx*z*.74,-z).applyMatrix4(camera.matrixWorld);PEN.position.copy(_v);const to=DOT.on?DOT.pos:_t.set(kx*.2,-.1,-2).applyMatrix4(camera.matrixWorld);PEN.up.set(0,1,0);PEN.lookAt(to);PEN.rotateY(PI);}
