@@ -1331,7 +1331,7 @@ const _fa=V3();
 function toolHold(q,dt){const h=HELD,t=h.t,k=1-exp(-20*dt);h.age=(h.age||0)+dt;h.sp=damp(h.sp||0,hypot(q.x-(h.lx??q.x),q.y-(h.ly??q.y))/max(dt,.004),9,dt);h.lx=q.x;h.ly=q.y;
   if(t.o){ // rope or sock
     floorAim(q,1.0,_fa);_fa.y=clamp(_fa.y+.30,.26,.75);const w=h.want||(h.want=_fa.clone());h.wv=(h.wv||V3()).copy(_fa).sub(w).divideScalar(max(dt,.004));w.copy(_fa);h.pull=h.pull||V3();if(!t.tug)h.pull.multiplyScalar(exp(-9*dt));_fa.add(h.pull);h.p.lerp(_fa,k);t.pos.copy(h.p);return;}
-  if(h.kind==='wand'){q.up=70;floorAim(q,1.45,_fa);_fa.y=clamp(_fa.y+.40,.40,1.15);h.p.lerp(_fa,k);WAND.tip.copy(h.p);WAND.pos.copy(h.p);camera.updateMatrixWorld();stick(_v3d.set(.10,-.34,-.42).applyMatrix4(camera.matrixWorld),h.p);return;}
+  if(h.kind==='wand'){q.up=70;floorAim(q,1.45,_fa);const hang=HAND.q?.40:.51;_fa.y=clamp(_fa.y+hang,hang,1.15);h.p.lerp(_fa,k);WAND.tip.copy(h.p);WAND.pos.copy(h.p);camera.updateMatrixWorld();stick(_v3d.set(.10,-.34,-.42).applyMatrix4(camera.matrixWorld),h.p);return;}
   if(h.kind==='tin'){floorAim(q,1.35,_fa);const [bx,bz]=BOWLS[0],d=hypot(_fa.x-bx,_fa.z-bz),over=d<.26&&!!(HAND.q||HAND.aim);if(over&&BOWLT[0].over)BOWLT[0].flip();if(over){_fa.x=lerp(_fa.x,bx,.85);_fa.z=lerp(_fa.z,bz,.85);}_fa.y+=over?.20:.10;h.p.lerp(_fa,k);h.tilt=damp(h.tilt||0,over?1.9:.12+min(.5,h.sp/2500),over?6:9,dt);t.mesh.position.copy(h.p);const a=atan2(EYE.x-h.p.x,EYE.z-h.p.z);t.mesh.rotation.set(0,a,-h.tilt,'YXZ');t.pos.copy(h.p);
     if(over)t.mesh.position.addScaledVector(_t.set(-cos(a),0,sin(a)),.10);if(over&&h.tilt>1.45&&BOWLT[0].u<.05){if(FOOD.level<1){FOOD.level=min(1,FOOD.level+dt*.75);if(chance(dt*40))bit('kib',V3(bx+rand(-.02,.02),h.p.y+.02,bz+rand(-.02,.02)),V3(rand(-.2,.2),-.4,rand(-.2,.2)),.012,chance(.5)?'#a9764a':'#8f5f3c',.35);h.rt=(h.rt||0)-dt;if(h.rt<0){h.rt=.09;snd('kibble',.8);}dinner(true);}}
     else if(h.sp>700){h.rt=(h.rt||0)-dt;if(h.rt<0){h.rt=.13;snd('kibble',.5);dinner(false);}}return;}
@@ -1490,7 +1490,7 @@ let SAVE={sfx:60,music:0,tune:'Nap time',collars:{}};try{SAVE={...SAVE,...JSON.p
 const save=()=>{try{localStorage.setItem('petroom1',JSON.stringify(SAVE));}catch(e){}};
 let HELD=null,PENHELD=false,W=1,H=1,FOV=55;const PT=new Map(),touchUI=matchMedia&&matchMedia('(pointer:coarse)').matches;
 camera.rotation.order='YXZ';VIEW.vy=VIEW.vp=0;VIEW.moved=0;
-function size(){W=canvas.clientWidth||window.innerWidth;H=canvas.clientHeight||window.innerHeight;renderer.setPixelRatio(pr);renderer.setSize(W,H,false);const a=W/H;FOV=a>1?clamp(56-(a-1.6)*4,46,58):clamp(60+(1-a)*14,60,70);camera.fov=FOV;camera.aspect=a;camera.updateProjectionMatrix();U.px.value=2*Math.tan(FOV*PI/360)/H*1.15;}
+function size(){W=canvas.clientWidth||window.innerWidth;H=canvas.clientHeight||window.innerHeight;renderer.setPixelRatio(pr);renderer.setSize(W,H,false);const a=W/H;FOV=a>1?clamp(65-(a-1.6)*4,55,67):clamp(68+(1-a)*14,68,77);camera.fov=FOV;camera.aspect=a;camera.updateProjectionMatrix();U.px.value=2*Math.tan(FOV*PI/360)/H*1.15;}
 // the room follows its box: turning the phone, full screen, or the back gesture out of it. Drawn again at once, so nothing flashes
 function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||w===W&&h===H)return;size();if(running)renderer.render(scene,camera);}
 addEventListener('resize',fit);if(window.ResizeObserver)new window.ResizeObserver(fit).observe(canvas);
