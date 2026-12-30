@@ -594,7 +594,8 @@ function beansStep(dt){const s=T.scoop,H=2,h=dt/H;let e=0;beanHits=0;const x0=s.
         for(const [i,j] of [['x','y'],['px','py']]){const a=b[i]-px,c=b[j]-py;b[i]=nx+a*dc-c*ds;b[j]=ny+a*ds+c*dc;}}
       const m=b.t?.945:.992;let vx=(b.x-b.px)*m,vy=(b.y-b.py)*m;const l=Math.hypot(vx,vy);if(b.t&&l<.05){vx=vy=0;}else if(b.t)vx+=(r01()-.5)*.16;if(l>14){vx*=14/l;vy*=14/l;}b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+1500*h*h;b.a+=vx*.055;e+=l;b.t=0;
       // the heap slides in over the lip while you dig
-      if(dig&&!b.in&&!b.z&&n<34&&s.sub){const a=mouth[0]-b.x,c=mouth[1]-b.y,d=Math.hypot(a,c);const low=n<20?1:0;if(d<(low?210:120)&&b.y<mouth[1]+(low?95:30)){const k=low?1.5:1;b.x+=a/d*.9*k;b.y+=c/d*(c<0&&low?.30:.7);}}}
+      if(dig&&!b.in&&!b.z&&n<34&&s.sub){let a=mouth[0]-b.x,c=mouth[1]-b.y;const d=Math.hypot(a,c)||1;if(n<12){// beans that lie under the bowl come round its edge
+          const [lx,ly]=toBowl({x:nx,y:ny,r:nr},b.x,b.y);if(ly>RIM-8){const e=fromBowl({x:nx,y:ny,r:nr},(lx<0?-1:1)*(BA+BR+4),RIM-26),u=e[0]-b.x,v=e[1]-b.y,l=Math.hypot(u,v)||1;a=u/l*d;c=v/l*d*2.2;}}const low=n<20?1:0;if(d<(low?210:120)&&b.y<mouth[1]+(low?95:30)){const k=n<12?2.4:low?1.5:1;b.x+=a/d*.9*k;b.y+=c/d*(c<0&&low?.30:.7);}}}
     s.x=nx;s.y=ny;s.r=nr;
     for(let k=0;k<4;k++){pairs();for(const b of BEANS)hold1(b,s,k);}}
   s.ox=s.x;s.oy=s.y;s.or=s.r;beanE=mix(beanE,e/BEANS.length/H,.4);
@@ -618,20 +619,32 @@ function hold1(b,s,k){if(b.z){if(b.t&&b.fresh)land(b);const w=hopw(b.y),w1=hopw(
 function land(b){if(!b.fresh)return;b.fresh=0;T.drops++;if(beanHits++<3){const v=Math.hypot(b.x-b.px,b.y-b.py);hit((T.drops<16?'glass':'bean')+(T.drops%(T.drops<16?3:6)),Math.min(.34,.10+v*.03),{r:.82+r01()*.4,pan:pan(HX)});if(T.drops%5===0)vib(5);}}
 /* ---- the hand on the scoop ---- */
 const DIG=[[0,772,700,0],[.35,820,812,-.35],[.75,762,868,-.6],[1.05,742,850,-.3],[1.5,740,650,0],[2.05,480,330,0],[2.4,476,318,-2.25],[3.25,476,318,-2.25],[3.6,560,420,0],[4.0,772,640,0]];
-function scoopStep(dt){const s=T.scoop,st=G.step,vx0=s.x,vy0=s.y;let tx,ty,tr=null,k=22;s.sub=s.y>BIN.top+18&&inBin(s);const n=s.n||0,got=hopCount(),full=got>=NEED||(s.tips||0)>2&&got>24;
-  if(s.held){tx=ptr.wx+ptr.ox;ty=ptr.wy+ptr.oy;}
+// the hopper is solid to a scoop with beans in it: a finger that comes in too low takes the scoop up its side and over the rim, and the beans land inside
+const RIMY=320,WX0=590,WX1=700;
+const overRim=x=>x<=WX0?RIMY:x>=WX1?1e9:RIMY+((x-WX0)/(WX1-WX0))*345,backTo=y=>y<=RIMY?-1e9:y>=665?WX1:WX0+(y-RIMY)/345*(WX1-WX0);
+const lean=x=>{const c=462+42*Math.tanh((Math.min(x,WX0)-462)/70);return x<=WX0?c:x>=WX1?x:mix(c,WX1,(x-WX0)/(WX1-WX0));};
+// spilled beans hop back into the bin when it runs low, so there are always enough
+function gather(dt,s){let inb=0;const out=[];for(const b of BEANS){if(b.z||b.in)continue;if(b.x>BIN.x0&&b.x<BIN.x1&&b.y>BIN.top-10)inb++;else if(b.t&&Math.abs(b.y-b.py)<1)out.push(b);}
+  if(inb+(s.air||0)<62)s.sweep=1;if(!out.length||inb>92)s.sweep=0;if(!s.sweep||s.sub)return;s.gt=Math.min(4,(s.gt||0)+dt*34);while(s.gt>1&&out.length&&G.fx.length<150){s.gt--;const b=out.splice(r01()*out.length|0,1)[0],i=BEANS.indexOf(b);BEANS.splice(i,1);
+    const X=BIN.x0+40+r01()*(BIN.x1-BIN.x0-80),Y=BIN.top-16,g=1700,vy=-Math.sqrt(2*g*Math.max(60,b.y-Y+70+r01()*60)),t=(-vy+Math.sqrt(Math.max(0,vy*vy-2*g*(b.y-Y))))/g;s.air=(s.air||0)+1;
+    fx({k:'bean',i:b.k,x:b.x,y:b.y,vx:(X-b.x)/t,vy,g,a:b.a,va:rn()*10,life:3,floor:Y,land:()=>{s.air--;const n=bean(X+rn()*3,Y);n.py=Y-3;BEANS.push(n);beanLive=.5;if(r01()<.4)hit('bean'+(r01()*6|0),.10+.08*r01(),{r:.8+r01()*.4});}});}}
+function scoopStep(dt){const s=T.scoop,st=G.step,vx0=s.x,vy0=s.y;let tx,ty,tr=null,k=22;s.sub=s.y>BIN.top+18&&inBin(s);const n=s.n||0,got=hopCount(),tips=s.tips||0,full=got>=(tips>4?8:tips>3?15:tips>2?24:NEED);
+  if(s.held)s.go=s.x<WX1+10&&n>0?2.4:0;const load=(s.held||s.go>0)&&(n>0||s.tip);if(s.held){tx=ptr.wx+ptr.ox;ty=ptr.wy+ptr.oy;if(load){tx=lean(tx);ty=clamp(ty,215,overRim(tx));}}
   else if(s.auto&&st==='beans'){s.auto+=dt;let a=s.auto;if(a>=4){if(!full&&!s.over)s.auto=a=.001;else{s.auto=0;}}let i=0;while(i<DIG.length-2&&DIG[i+1][0]<a)i++;const A=DIG[i],B=DIG[i+1],e=ease((a-A[0])/(B[0]-A[0]));tx=mix(A[1],B[1],e);ty=mix(A[2],B[2],e);tr=mix(A[3],B[3],e);k=60;}
-  else{[tx,ty,tr]=SREST;k=n?3.5:7;if(!inBin(s)&&Math.abs(s.x-tx)>70)ty=Math.min(ty,BIN.top-90);}
+  // let go on the way to the grinder, it finishes the trip by itself; let go near the bin, it settles back in
+  else if(st==='beans'&&s.go>0&&n>0){s.go-=dt;tx=lean(476);ty=Math.min(318,overRim(s.x));k=9;s.tip=1;}
+  else{s.go=0;[tx,ty,tr]=SREST;k=n?3.5:7;if(!inBin(s)&&Math.abs(s.x-tx)>70)ty=Math.min(ty,BIN.top-90);}
   // the bin has sides and a bottom, and the beans push back
   if(ty>BIN.top-74){if(s.x>BIN.x0+30&&s.x<BIN.x1-20)tx=clamp(tx,BIN.x0+BA+4,BIN.x1-BA-4);else if(Math.abs(tx-782)>92)ty=BIN.top-74;ty=Math.min(ty,BIN.floor-BB-4+RIM+14);}
-  const q=1-Math.exp(-dt*(s.sub?Math.min(k,11):k));let dx=(tx-s.x)*q,dy=(ty-s.y)*q;const l=Math.hypot(dx,dy),m=(s.sub?900:2300)*dt;if(l>m){dx*=m/l;dy*=m/l;}s.x+=dx;s.y+=dy;s.vx=mix(s.vx||0,dx/dt,.25);s.vy=mix(s.vy||0,dy/dt,.25);
+  const q=1-Math.exp(-dt*(s.sub?Math.min(k,11):k));let dx=(tx-s.x)*q,dy=(ty-s.y)*q;const l=Math.hypot(dx,dy),m=(s.sub?s.held&&n<12&&dy<0?210:900:2300)*dt;if(l>m){dx*=m/l;dy*=m/l;}if(load&&s.x>WX0-4)dx=Math.max(dx,Math.min(0,backTo(s.y+dy)-s.x));s.x+=dx;s.y+=dy;s.vx=mix(s.vx||0,dx/dt,.25);s.vy=mix(s.vy||0,dy/dt,.25);
   // it tips by itself over the hopper, leans into the heap while digging and comes level as it lifts
-  const over=s.held&&Math.abs(s.x-470)<165&&s.y<HTOP+16&&(n>0||s.r<-.8);if(over)s.tip=1;else if(s.tip){s.tip=0;s.tips=(s.tips||0)+1;}
+  const over=(s.held||s.go>0)&&Math.abs(s.x-470)<165&&s.y<HTOP+16&&(n>0||s.r<-.8);if(over)s.tip=1;else if(s.tip){s.tip=0;s.tips=(s.tips||0)+1;}
   if(tr===null)tr=over?-2.25:s.sub&&s.vy>-60?(Math.hypot(s.vx,s.vy)>40?-.55:-.25):clamp(s.vx*-.00016,-.14,.14);
   s.r+=clamp((tr-s.r)*(1-Math.exp(-dt*(over?7:9))),-dt*4.2,dt*4.2);
   // sound: the heap rattles and hisses as it is pushed about
   const mv=s.sub?Math.hypot(s.vx,s.vy):0;hold('dig',Math.min(.42,mv*.0007+Math.max(0,beanE-.25)*.10),900+Math.min(2600,mv*4+beanE*500),{r:.86+Math.min(.35,mv*.0004),pan:0,ease:.05});if(mv>260&&r01()<dt*20)vib(4);
-  if(st==='beans'&&!s.over&&full&&(n<4||got>74)){s.over=1;setTimeout(()=>{if(G.step==='beans'){s.held=0;if(ptr.grab==='scoop')ptr.grab='none';step('grind');}},750);}}
+  if(st==='beans')gather(dt,s);s.idle=s.held||s.auto||s.go>0?0:(s.idle||0)+dt;
+  if(st==='beans'&&!s.over&&full&&(n<4||got>74||s.idle>.5)){s.over=1;setTimeout(()=>{if(G.step==='beans'){s.held=0;if(ptr.grab==='scoop')ptr.grab='none';step('grind');}},750);}}
 // the grinder draws them down one after another
 function feed(dt){if(!T.nb){T.nb=hopCount();binFull=0;}const left=Math.round((T.nb||0)*(1-T.mound));let n=hopCount();const w=Math.min(1,(T.wheel.sp||0)/8);if(w>.05)for(const b of BEANS)if(b.z){const d=Math.max(0,1-(HBOT-b.y)/130);{const j=(r01()-.5)*w*(.4+1.6*d);b.x+=j;b.px+=j;b.py-=w*.10*r01();}if(d>.1){const a=(b.x-HX)/60;b.a+=w*.12*(a<0?-1:1);}}
   while(n>left){let m=null;for(const b of BEANS)if(b.z&&(!m||b.y>m.y))m=b;if(!m)break;BEANS.splice(BEANS.indexOf(m),1);n--;fx({k:'eat',i:m.k,x:m.x,y:m.y,a:m.a,vx:(HX-m.x)*7,vy:(650-m.y)*7,life:.14});for(let i=0;i<3;i++)fx({k:'chip',x:m.x+rn()*6,y:m.y+4,vx:rn()*90,vy:-60-r01()*90,g:900,life:.32+r01()*.15,s:.7+r01()*.6});}}
