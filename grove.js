@@ -68,6 +68,29 @@ const plane = shape("M-22 6L26 -18L4 18L-4 8Z", "#fff") + shape("M-4 8L26 -18L-8
 const numbered = (c, n) => disc(0, 0, 12.500, c) + shape("M-11 5.900A12.500 12.500 0 0 0 12.100 3A14.500 14.500 0 0 1 -11 5.900Z", dark(c, .35)) + line("M3 -10.200C6 -9.500 8.500 -7.500 9.800 -4.500", "#fff", 1.800) + disc(0, 0, 7, "#fff") + `<text y="3.700" text-anchor="middle" font-family="National Park,system-ui,sans-serif" font-weight="800" font-size="10.500" fill="#2b1a3a">${n}</text>`;
 const cube = c => shape("M0 -14L12 -7L0 0L-12 -7Z", light(c, .5)) + shape("M-12 -7L0 0V14L-12 7Z", c) + shape("M12 -7L0 0V14L12 7Z", dark(c, .28));
 const bread = shape("M-12 1C-16 -9 -7 -12 0 -11C7 -12 16 -9 12 1L11 11H-11Z", "#c98a45") + shape("M-9 0C-12 -7 -6 -9 0 -8C6 -9 12 -7 9 0L8.500 8.500H-8.500Z", "#ffe2a8");
+/* The peg pyramid from Pegfall: n by n columns under rows of pegs, u units to a column, standing on 0,0 */
+const SHADES = ["#f6edd6", "#f4dc7e", "#f2a541", "#ea5f45", "#b32d5e"];
+const pegs = (n, u) => {
+  const m = n / 2, top = n * 1.9, at3 = (x, y, z) => [(x - y) * .87 * u, ((x + y - n) * .44 - z) * u].map(v => +v.toFixed(1)), join = (...q) => "M" + q.map(v => at3(...v).join(" ")).join("L");
+  const block = (x, y, w, h, z, c) => shape(join([x, y + w, z + h], [x + w, y + w, z + h], [x + w, y + w, z], [x, y + w, z]) + "Z", dark(c, .12)) + shape(join([x + w, y, z + h], [x + w, y + w, z + h], [x + w, y + w, z], [x + w, y, z]) + "Z", dark(c, .3)) + shape(join([x, y, z + h], [x + w, y, z + h], [x + w, y + w, z + h], [x, y + w, z + h]) + "Z", c);
+  let out = block(-.3, -.3, n + .6, .35, -.35, "#f6edd6");
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+    const far = Math.hypot(x + .5 - m, y + .5 - m) / (m * 1.42);
+    out += block(x + .05, y + .05, .9, .25 + 1.15 * (1 - far) + (x * 5 + y * 3) % 4 * .1, 0, SHADES[Math.min(4, Math.floor(far * 5))]);
+  }
+  const low = n * .5, drops = ["#ff6b57", "#ffd23f", "#b48cf2", "#8fe3e0"];
+  const glass = 'opacity=".8"', lines = [[0, 0], [n, 0], [n, n], [0, n]];
+  out += line(lines.map(([x, y]) => join([x, y, low], [m + (x - m) * .16, m + (y - m) * .16, top])).join("") + join([0, 0, low], [n, 0, low], [n, n, low], [0, n, low]) + "Z", "#fff", Math.max(1, u * .07), glass);
+  for (let k = n; k >= 1; k--) for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
+    const [x, y] = at3(m + i - (k - 1) / 2, m + j - (k - 1) / 2, low + (n - k + .5) * (top - low) / (n + .4));
+    if (i === k - 1 || j === k - 1) out += disc(x, y, u * .13, "#fff");
+  }
+  for (let i = 0; i < n + 2; i++) { const z = low + (top - low) * (.12 + .8 * i / (n + 2)), r = (1 - (z - low) / (top - low)) * m * .8, a = i * 2.4 + .6, [x, y] = at3(m + Math.cos(a) * r, m + Math.sin(a) * r, z); out += at(x, y, u * .024, ball(drops[i % 4])); }
+  const [tx, ty] = at3(m, m, top);
+  return out + shape(`M${tx - u * .95} ${ty - u * .95}L${tx} ${ty - u * .5}L${tx + u * .95} ${ty - u * .95}L${tx + u * .4} ${ty + u * .1}L${tx} ${ty + u * .3}L${tx - u * .4} ${ty + u * .1}Z`, "#ea5f45") + shape(`M${tx - u * .95} ${ty - u * .95}L${tx} ${ty - u * 1.4}L${tx + u * .95} ${ty - u * .95}L${tx} ${ty - u * .5}Z`, "#ffb39c") + shape(`M${tx - u * .62} ${ty - u * .95}L${tx} ${ty - u * 1.24}L${tx + u * .62} ${ty - u * .95}L${tx} ${ty - u * .66}Z`, "#a83c2b");
+};
+const score = (n, c) => cube(c) + `<text x="-6" y="7.500" transform="skewY(30) translate(0 3.500)" text-anchor="middle" font-size="9" font-weight="700" fill="#3a1a10">${n}</text>`;
+const rack = [[0, -9], [-5, 0], [5, 0], [-10, 9], [0, 9], [10, 9]].map(([x, y]) => disc(x, y, 3.200, "#fff")).join("");
 const FRUIT = {
   balls: i => numbered(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff", "#ff8a3c"][i % 6], [1, 3, 6, 9, 14, 2][i % 6]),
   colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
@@ -75,6 +98,7 @@ const FRUIT = {
   case: i => [lens, paw("#fff6e4"), ask][i % 3],
   saucer: i => [planet, burger, crayon][i % 3],
   coins: i => coin(["#d27a45", "#d9dee1", "#e9c04f"][i % 3]),
+  pegs: i => [score(50, "#f2a541"), ball(["#ff6b57", "#ffd23f"][i % 2]), rack][i % 3],
   pets: i => [tennis, yarn("#b8564b"), paw("#fff6e4")][i % 3],
   ducks: () => bread
 };
@@ -106,7 +130,8 @@ function tree(p, big) {
     balls: () => [[22, 183, .95, "#ff6b57"], [44, 185, .75, "#ffd23f"], [34, 168, .7, "#8fe3ff"], [112, 185, .75, "#ff9ed0"], [134, 181, 1.1, "#5fe0a0"]].map(([x, y, r, k]) => at(x, y, r, ball(k))).join(""),
     saucer: () => at(28, 156, .8, beam(45, 24) + at(0, 27, .62, duck()) + ufo),
     coins: () => at(0, 187, 1, track(2, 158)) + at(116, 187, .82, engine) + at(30, 187, 1, coinStack(4)) + at(52, 187, 1, coinStack(2)),
-    case: () => at(36, 191, .95, bed)
+    case: () => at(36, 191, .95, bed),
+    pegs: () => at(32, 178, 1, pegs(3, 9.500))
   }[art]?.() || "";
   return shade + `<g transform="translate(80 192) scale(${s}) translate(-80 -192)">${trunk}<g class="sway">
     <clipPath id="${id}">${crown}</clipPath><g fill="${dark(c)}">${crown}</g>
@@ -187,6 +212,10 @@ const SCENE = {
     return box(0, 0, 400, 236, 0, "#f3cfa0") + disc(300, 62, 34, "#fff0c4") + shape("M0 128V84C20 60 40 92 62 70S104 86 128 64S176 92 200 72S250 90 276 74S330 92 352 70S388 80 400 70V128Z", "#4f7d57") + box(0, 122, 400, 60, 0, "#c9b061")
       + shape("M0 176H400V236H0Z", "#92897c") + stones + at(0, 184, 1, `<g transform="scale(2.200)">${track(-4, 190)}</g>`)
       + at(290, 184, 2.350, engine) + at(56, 184, 2.200, coinStack(6)) + at(110, 184, 2.200, coinStack(3)) + at(150, 184, 2.200, coinStack(1)) + at(58, 62, 1.900, coin("#d27a45"), -12) + at(116, 46, 1.500, coin("#d9dee1"), 10);
+  },
+  pegs() {
+    return box(0, 0, 400, 236, 0, "#24777d") + disc(200, 120, 150, "#2f8a8f") + disc(200, 120, 104, "#3a9a9d") + oval(212, 204, 96, 22, "#0f4a50", 'opacity=".45"') + at(200, 182, 1, pegs(5, 16))
+      + [[48, 60, 1.700, "#ffd23f"], [92, 122, 1.200, "#ff6b57"], [38, 168, 1.400, "#b48cf2"], [352, 52, 1.300, "#8fe3e0"], [320, 112, 1.700, "#ff9ed0"], [364, 172, 1.200, "#ffd23f"]].map(([x, y, s, k]) => at(x, y, s, ball(k))).join("");
   },
   stars(c, p) {
     return disc(200, 210, 150, light(c, .3)) + shape("M0 188C100 160 300 160 400 188V236H0Z", dark(c, .4)) + at(112, 8, 1.050, tree({ ...p, stage: 3, art: "stars" }, 1)) + sparkle(70, 70, 1.700) + sparkle(330, 84, 2) + sparkle(296, 36, 1.100);

@@ -22,7 +22,7 @@
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
    art     The picture: "ducks", "colors", "balls", "saucer", "coins", "pets",
-             "case" or "stars". Use "stars" for anything new.
+             "case", "pegs" or "stars". Use "stars" for anything new.
    ============================================================ */
 
 const PROJECTS = [
@@ -109,5 +109,17 @@ const PROJECTS = [
     color: "#b5473f",
     tree: "cloud",
     art: "case"
+  },
+  {
+    id: "pegfall",
+    name: "Pegfall",
+    kind: "Web game",
+    text: "Drop up to 1,000 balls through 3D pyramids, cones and other peg shapes, and see where they land.",
+    stage: 2,
+    link: "/pegfall/",
+    button: "Drop some",
+    color: "#3f9fd8",
+    tree: "pine",
+    art: "pegs"
   }
 ];
