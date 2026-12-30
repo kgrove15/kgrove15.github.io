@@ -22,7 +22,8 @@
    color   The color of its tree and card.
    tree    The tree's shape: "round", "cloud", "tall", "wide" or "pine".
    art     The picture: "ducks", "colors", "balls", "saucer", "coins", "pets",
-             "case", "pegs" or "stars". Use "stars" for anything new.
+             "case", "pegs", "storm" or "stars". Use "stars" for
+             anything new.
    ============================================================ */
 
 const PROJECTS = [
@@ -121,5 +122,17 @@ const PROJECTS = [
     color: "#3f9fd8",
     tree: "pine",
     art: "pegs"
+  },
+  {
+    id: "big-wind-band",
+    name: "Big Wind Band",
+    kind: "Web game",
+    text: "Steer a tornado that turns whatever it picks up into music, and carry the right tune to six porches.",
+    stage: 2,
+    link: "/big-wind-band/",
+    button: "Start the wind",
+    color: "#b4cf3a",
+    tree: "wide",
+    art: "storm"
   }
 ];

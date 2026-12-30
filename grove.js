@@ -91,6 +91,21 @@ const pegs = (n, u) => {
 };
 const score = (n, c) => cube(c) + `<text x="-6" y="7.500" transform="skewY(30) translate(0 3.500)" text-anchor="middle" font-size="9" font-weight="700" fill="#3a1a10">${n}</text>`;
 const rack = [[0, -9], [-5, 0], [5, 0], [-10, 9], [0, 9], [10, 9]].map(([x, y]) => disc(x, y, 3.200, "#fff")).join("");
+/* The storm and the things it plays, from Big Wind Band. The storm is about 60 units wide and 90 tall, standing on 0,0 */
+const note = (c = "#5b3a6e") => oval(-4, 8, 5.500, 4.200, c, 'transform="rotate(-20 -4 8)"') + line("M.8 7V-11C2 -5 9 -5 8 2", c, 2.600);
+const lantern = line("M0 -14V-9", "#6b4029", 2) + oval(0, 0, 11, 10, "#ffb84d") + oval(0, 0, 5.500, 10, "#ffe3a0") + line("M-9.500 -5C-4 -3.500 4 -3.500 9.500 -5M-9.500 5C-4 6.500 4 6.500 9.500 5", "#e08a2e", 1.200) + box(-5, -11.500, 10, 3, 1.200, "#6b4029") + box(-5, 8.500, 10, 3, 1.200, "#6b4029");
+const chimes = box(-11, -12, 22, 4, 2, "#8a5433") + [[-8, 15], [-2.700, 19], [2.700, 17], [8, 13]].map(([x, h]) => line(`M${x} -8v3`, "#8a5433", 1) + box(x - 1.700, -5.500, 3.400, h, 1.500, "#e8eef0") + box(x + .3, -5.500, 1.400, h, .7, "#aebcc2")).join("");
+const cow = shape("M-17 -5C-17 -12 -12 -13 -4 -13H12C17 -13 18 -9 18 -3V3H-15Z", "#fffaf0") + shape("M-10 -13H1C2 -6 -3 -3 -7 -5S-12 -10 -10 -13ZM8 -13C15 -14 18 -10 18 -4C13 -2 8 -6 8 -13Z", "#8a4a2f") + line("M18 -8C22 -6 21 0 22 4", "#fffaf0", 2)
+  + [-13, -7, 9, 14].map(x => box(x, 1, 4, 10, 1.200, "#fffaf0") + box(x, 9, 4, 3, .8, "#4a3228")).join("") + oval(3, 3.500, 4.500, 2.800, "#ffb3b8") + shape("M-27 -14C-27 -19 -14 -19 -14 -14L-16 -3C-17 0 -24 0 -25 -3Z", "#fffaf0") + shape("M-20 -17.500C-15 -18 -14 -15 -14.500 -10C-18 -9 -20 -12 -20 -17.500Z", "#8a4a2f")
+  + oval(-20.500, -2.500, 5, 3.300, "#ffb3b8") + oval(-28, -14, 3.500, 2, "#8a4a2f") + oval(-13, -14, 3.500, 2, "#8a4a2f") + disc(-23.500, -10, 1.200, "#2a2320") + disc(-17.500, -10, 1.200, "#2a2320") + line("M-25 -17.500l-1.500 -4M-16 -17.500l1.500 -4", "#e9d9a8", 1.800);
+const piano = box(-19, -20, 38, 38, 2, "#8a4f2c") + box(-21, -22, 42, 5, 1.500, "#a5653c") + box(-15, -14, 30, 11, 1.500, "#6e3c20") + box(-7, -13, 14, 9, 1, "#fff6e4") + line("M-4.500 -10h9M-4.500 -7h9", "#8a7a6a", 1) + box(-22, 0, 44, 5, 1, "#a5653c") + box(-20, 1, 40, 5, .5, "#fffdf5")
+  + line("M-15 1V6M-10 1V6M-5 1V6M0 1V6M5 1V6M10 1V6M15 1V6", "#b9ad98", .8) + line("M-12.500 1V4M-7.500 1V4M2.500 1V4M7.500 1V4M12.500 1V4", "#2a2320", 2) + box(-19, 6, 38, 10, 0, "#6e3c20") + box(-20, 14, 5, 6, 1, "#a5653c") + box(15, 14, 5, 6, 1, "#a5653c");
+// back is the half of the storm behind the things it carries, and the other half goes in front of them
+const storm = back => (back ? shape("M-3 0C-9 -26 -14 -52 -31 -86H31C15 -52 7 -26 5 0Z", "#c3cbd9", 'opacity=".5"') : "") + Array.from({ length: 9 }, (_, i) => {
+  const t = i / 8, y = -4 - t * 82, w = 4 + 27 * t ** 1.350, x = Math.sin(i * 1.150) * 3.200, h = w * .27;
+  return back ? oval(x, y, w, h, i % 2 ? "#c3cbd9" : "#aab4c6", 'opacity=".62"') + (i === 8 ? oval(x, y, w * .72, h * .6, "#7f8aa3") : "")
+    : line(`M${(x - w).toFixed(1)} ${y.toFixed(1)}A${w.toFixed(1)} ${h.toFixed(1)} 0 0 0 ${(x + w).toFixed(1)} ${y.toFixed(1)}`, i % 2 ? "#ffffff" : "#e3e8f1", 1.500 + t * 1.500);
+}).join("");
 const FRUIT = {
   balls: i => numbered(["#ff6b57", "#ffd23f", "#5fe0a0", "#ff9ed0", "#8fe3ff", "#ff8a3c"][i % 6], [1, 3, 6, 9, 14, 2][i % 6]),
   colors: i => cube(["#ff4d6d", "#ffd23f", "#38d39f", "#33c6ff", "#ff8a3c", "#f7f3ff"][i % 6]),
@@ -99,6 +114,7 @@ const FRUIT = {
   saucer: i => [planet, burger, crayon][i % 3],
   coins: i => coin(["#d27a45", "#d9dee1", "#e9c04f"][i % 3]),
   pegs: i => [score(50, "#f2a541"), ball(["#ff6b57", "#ffd23f"][i % 2]), rack][i % 3],
+  storm: i => [lantern, note(), chimes][i % 3],
   pets: i => [tennis, yarn("#b8564b"), paw("#fff6e4")][i % 3],
   ducks: () => bread
 };
@@ -131,7 +147,8 @@ function tree(p, big) {
     saucer: () => at(28, 156, .8, beam(45, 24) + at(0, 27, .62, duck()) + ufo),
     coins: () => at(0, 187, 1, track(2, 158)) + at(116, 187, .82, engine) + at(30, 187, 1, coinStack(4)) + at(52, 187, 1, coinStack(2)),
     case: () => at(36, 191, .95, bed),
-    pegs: () => at(32, 178, 1, pegs(3, 9.500))
+    pegs: () => at(32, 178, 1, pegs(3, 9.500)),
+    storm: () => at(30, 193, .860, storm(1)) + at(20, 141, .540, cow, -10) + at(43, 157, .500, piano, 8) + at(30, 193, .860, storm(0))
   }[art]?.() || "";
   return shade + `<g transform="translate(80 192) scale(${s}) translate(-80 -192)">${trunk}<g class="sway">
     <clipPath id="${id}">${crown}</clipPath><g fill="${dark(c)}">${crown}</g>
@@ -217,6 +234,18 @@ const SCENE = {
     return box(0, 0, 400, 236, 0, "#24777d") + disc(200, 120, 150, "#2f8a8f") + disc(200, 120, 104, "#3a9a9d") + oval(212, 204, 96, 22, "#0f4a50", 'opacity=".45"') + at(200, 182, 1, pegs(5, 16))
       + [[48, 60, 1.700, "#ffd23f"], [92, 122, 1.200, "#ff6b57"], [38, 168, 1.400, "#b48cf2"], [352, 52, 1.300, "#8fe3e0"], [320, 112, 1.700, "#ff9ed0"], [364, 172, 1.200, "#ffd23f"]].map(([x, y, s, k]) => at(x, y, s, ball(k))).join("");
   },
+  storm() {
+    const light = (x, y) => box(x, y, 15, 19, 1.500, "#ffd978") + line(`M${x + 7.500} ${y}v19M${x} ${y + 9}h15`, "#fff6e4", 1.800);
+    const fence = Array.from({ length: 15 }, (_, i) => box(i * 28 + 2, 190, 6, 28, 2, "#7b5a45")).join("") + box(0, 195, 400, 4.500, 1, "#8d6a52") + box(0, 206, 400, 4.500, 1, "#8d6a52");
+    const wheat = [[14, 232], [30, 236], [372, 234], [390, 230]].map(([x, y]) => line(`M${x} ${y}q-1 -18 -5 -28M${x} ${y}q1 -18 5 -30M${x} ${y}v-34`, "#e0b04c", 3.500)).join("");
+    return box(0, 0, 400, 236, 0, "#453a78") + shape("M0 74C90 58 180 88 280 68S370 60 400 70V236H0Z", "#8a4f8f") + shape("M0 108C110 94 190 122 290 102S370 98 400 106V236H0Z", "#e07a6a") + shape("M0 138C120 128 220 150 400 134V236H0Z", "#ffb469")
+      + [[30, 26], [84, 50], [128, 18], [286, 24], [330, 52], [378, 22], [352, 14]].map(([x, y], i) => disc(x, y, 1.300 + i % 3 * .4, "#fff", 'opacity=".85"')).join("")
+      + shape("M0 166C40 142 70 158 104 150S170 160 210 150S300 158 330 146S380 150 400 158V236H0Z", "#3f6b58") + shape("M0 184C100 172 300 172 400 184V236H0Z", "#5f9a55")
+      + shape("M26 188V140L38 122L62 112L86 122L98 140V188Z", "#c0392f") + line("M24 142L38 122L62 112L86 122L100 142", "#fff1df", 4) + box(46, 156, 32, 32, 0, "#8f241d") + line("M46 156H78V188H46ZM46 156L78 188M78 156L46 188", "#fff1df", 2.500) + box(55, 130, 14, 14, 1, "#ffd978")
+      + shape("M296 188V142H372V188Z", "#f4ecdc") + shape("M288 146L308 116H360L380 146Z", "#5b7083") + light(306, 154) + light(346, 154) + box(328, 154, 13, 34, 1, "#a8483f")
+      + fence + oval(204, 222, 46, 8, "#2f5a3a", 'opacity=".55"') + at(204, 224, 2.400, storm(1)) + at(150, 104, 1.050, cow, -12) + at(238, 122, 1.150, piano, 9) + at(170, 48, 1.150, chimes, 14) + at(204, 224, 2.400, storm(0))
+      + at(102, 82, 1.800, note("#fff6e4"), -8) + at(302, 82, 1.500, note("#ffe07a"), 10) + at(284, 40, 1.300, note("#fff6e4"), -6) + at(56, 74, 1.200, note("#ffe07a"), 8) + at(334, 96, 1.300, lantern) + at(366, 98, 1.300, lantern) + wheat;
+  },
   stars(c, p) {
     return disc(200, 210, 150, light(c, .3)) + shape("M0 188C100 160 300 160 400 188V236H0Z", dark(c, .4)) + at(112, 8, 1.050, tree({ ...p, stage: 3, art: "stars" }, 1)) + sparkle(70, 70, 1.700) + sparkle(330, 84, 2) + sparkle(296, 36, 1.100);
   }
@@ -245,8 +274,9 @@ fitNames();
 addEventListener("resize", fitNames);
 document.fonts?.ready.then(fitNames);
 
-const n = Math.max(1, list.length), across = most => { const c = Math.min(most, n); return [c, Math.ceil(n / c)]; };
-const [phone, tablet, wide] = [across(3), across(n > 6 ? 4 : 6), across(8)];
+// As many trees in a row as fit, with the rows kept even, so no tree stands alone on the last one.
+const n = Math.max(1, list.length), across = most => { const rows = Math.ceil(n / most), c = Math.ceil(n / rows); return [c, rows]; };
+const [phone, tablet, wide] = [across(3), across(n > 8 ? 5 : n > 6 ? 4 : 6), across(8)];
 const few = n <= 3;
 document.querySelector("header").classList.toggle("few", few);
 if (n === 3) { document.querySelector("header").classList.add("three"); $("cards").className = "three"; }

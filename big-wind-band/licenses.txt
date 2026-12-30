@@ -1,0 +1,5 @@
+Everything in Big Wind Band was made for this game except its lettering. The songs were written for it, every sound is made in code when the page opens, and the pictures are painted in code.
+
+FONT
+Grandstander, Copyright 2020 The Grandstander Project Authors (https://github.com/Etcetera-Type-Co/Grandstander).
+SIL Open Font License 1.1. The full text is in OFL.txt. The page holds the font's Latin letters.
