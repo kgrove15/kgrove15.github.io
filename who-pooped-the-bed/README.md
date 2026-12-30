@@ -9,7 +9,7 @@ A hard-boiled whodunit. It's two in the morning, somebody pooped the bed, and fi
 - Tap a suspect to put them under the lamp, then step into their memory.
 - Touch things in the memory to ask about them, and touch any other animal in there to ask about that one. Lean on an answer if you don't buy it.
 - The tabs go straight to the suspects, the bed, the photos and the board from anywhere in a case. From a memory, Photos opens on that room if there's a photo of it, and Back returns you to the memory.
-- The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them. **Hint** lights up a pair that disagrees and that you haven't followed up yet. Tap it again for another.
+- The board lines the stories up beside your photos. Tap two in the same row that disagree, and put it to them. **Hint** lights up a pair that disagrees and that you haven't followed up yet. Tap it again for another. When there are none left, it takes you to the bed and explains what the accomplice leaving nothing means. After that there is one final clue that cracks the case, and it asks if you're sure first.
 - Every night has one culprit, one accomplice, one liar with a different secret, one honest suspect who gets one thing wrong, and one who tells the truth.
 - Ten animals live in the house, and each case brings in five of them: Big Earl, Vivienne, Nibs, Old Walt, Dolores, Hamlet, Fast Eddie, Ma Peck, Spike Malone and Monty.
 - The house has seven rooms, and each case uses four: the kitchen, parlor, laundry, hall, bathroom, attic and garage.
@@ -41,11 +41,13 @@ You can also make up a name, such as your own. The same name always deals the sa
 
 Changing the number or order of the suspects, rooms or clues, or the way a case is dealt, changes which case or story a name brings up.
 
-Your current case, your current story and the mute setting stay in your own browser.
+**History** on the title page lists every case and story you start, with its name, date and time. Tap one to play it again.
+
+The history, your current case, your current story and the mute setting stay in your own browser.
 
 ## Files
 
-- `index.html` is the whole game. Inside it, the five newer suspects are together under `cast.js`, the three newer rooms and clues are under `rooms.js`, the clock and pillow are under `bedside.js`, the words for case names are under `names.js`, and the three-night story is under `story.js`. To update it, replace this one file.
+- `index.html` is the whole game. Inside it, the five newer suspects are together under `cast.js`, the three newer rooms and clues are under `rooms.js`, the clock and pillow are under `bedside.js`, the words for case names are under `names.js`, the history is under `history.js`, and the three-night story is under `story.js`. To update it, replace this one file.
 - `FONTS.txt` holds the licenses of the fonts built into the page.
 
 The drawings, sounds and music are all made in the game's own code. Cartoon poop only.
